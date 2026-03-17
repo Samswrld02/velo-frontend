@@ -28,7 +28,6 @@ export async function uploadLogo(
   const { data } = await api.post<Organization>(
     `/organizations/${id}/logo`,
     form,
-    { headers: { "Content-Type": "multipart/form-data" } },
   );
   return data;
 }

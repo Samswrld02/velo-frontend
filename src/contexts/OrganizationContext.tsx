@@ -13,7 +13,7 @@ import { getOrganizations } from "@/api/organizations";
 import { useAuth } from "@/contexts/AuthContext";
 
 // Helper function to convert hex to HSL
-const hexToHSL = (hex: string): string => {
+export const hexToHSL = (hex: string): string => {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   if (!result) return "0 0% 0%";
 
@@ -89,13 +89,16 @@ export function OrganizationProvider({
     if (!user) {
       setOrganizations([]);
       setCurrentOrganizationState(null);
+      localStorage.removeItem("currentOrganizationId");
       setLoading(false);
       return;
     }
 
+    let cancelled = false;
     setLoading(true);
     getOrganizations()
       .then((orgs) => {
+        if (cancelled) return;
         setOrganizations(orgs);
 
         const storedId = localStorage.getItem("currentOrganizationId");
@@ -111,10 +114,17 @@ export function OrganizationProvider({
         }
       })
       .catch((err) => {
+        if (cancelled) return;
         console.error("Error fetching organizations:", err);
         toast.error("Fout bij ophalen van organisaties.");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [user, applyBrandColors]);
 
   const setCurrentOrganization = useCallback(
