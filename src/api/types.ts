@@ -1,0 +1,241 @@
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  is_admin: boolean;
+  email_signature: string | null;
+  preferences: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  email: string | null;
+  logo_url: string | null;
+  brand_colors: { primary: string; secondary: string };
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Ticket {
+  id: string;
+  ticket_number: number;
+  subject: string;
+  description: string | null;
+  status: "new" | "in_progress" | "resolved" | "closed";
+  priority: "low" | "normal" | "high" | "critical";
+  type: "incident" | "question" | "task" | "change";
+  channel: "email" | "portal" | "api" | "phone" | "chat";
+  tags: string[];
+  organization_id: string;
+  inbox_id: string | null;
+  requester_id: string | null;
+  assignee_id: string | null;
+  sla_deadline: string | null;
+  sla_breached: boolean;
+  gmail_thread_id: string | null;
+  created_at: string;
+  updated_at: string;
+  requester?: Contact;
+  assignees?: User[];
+  inbox?: Inbox;
+  messages_count?: number;
+}
+
+export interface TicketMessage {
+  id: string;
+  ticket_id: string;
+  body: string;
+  author_type: "agent" | "contact" | "system";
+  visibility: "public" | "internal";
+  author_id: string | null;
+  gmail_message_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Contact {
+  id: string;
+  email: string;
+  name: string | null;
+  phone: string | null;
+  function_title: string | null;
+  flagged: boolean;
+  organization_id: string;
+  trello_board_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Inbox {
+  id: string;
+  name: string;
+  email_address: string;
+  connection_type: "gmail" | "dns";
+  organization_id: string;
+  last_synced_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TicketTag {
+  id: string;
+  name: string;
+  color: string;
+  organization_id: string;
+}
+
+export interface TicketNotepadEntry {
+  id: string;
+  ticket_id: string;
+  type: "text" | "code" | "file" | "image";
+  content: string | null;
+  file_url: string | null;
+  order_index: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Notification {
+  id: string;
+  type: "new_ticket" | "ticket_closed" | "new_reply";
+  ticket_id: string | null;
+  inbox_id: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface EmailTemplate {
+  id: string;
+  name: string;
+  subject: string;
+  body: string;
+  available_variables: string[];
+  organization_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InboxAutomationRule {
+  id: string;
+  inbox_id: string;
+  name: string;
+  event_type: string;
+  conditions: Record<string, unknown>;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InboxAutomationAction {
+  id: string;
+  rule_id: string;
+  action_type: string;
+  action_config: Record<string, unknown>;
+  template_id: string | null;
+  order_index: number;
+}
+
+export interface EmailBlockPattern {
+  id: string;
+  pattern: string;
+  match_type: "contains" | "starts_with" | "exact" | "regex";
+  organization_id: string;
+  created_at: string;
+}
+
+export interface CrmPipeline {
+  id: string;
+  name: string;
+  organization_id: string;
+  stages?: CrmPipelineStage[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CrmPipelineStage {
+  id: string;
+  pipeline_id: string;
+  name: string;
+  order_index: number;
+  is_won: boolean;
+  is_lost: boolean;
+}
+
+export interface CrmDeal {
+  id: string;
+  name: string;
+  value: number | null;
+  stage_id: string;
+  pipeline_id: string;
+  contact_id: string | null;
+  organization_id: string;
+  rotting_days: number | null;
+  is_rotting: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CrmActivity {
+  id: string;
+  type: "task" | "call" | "meeting" | "follow_up" | "email";
+  title: string;
+  description: string | null;
+  due_at: string | null;
+  is_completed: boolean;
+  is_overdue: boolean;
+  deal_id: string | null;
+  contact_id: string | null;
+  organization_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CronJob {
+  id: string;
+  name: string;
+  function_name: string;
+  interval_minutes: number;
+  is_active: boolean;
+  last_run_at: string | null;
+  next_run_at: string | null;
+}
+
+export interface CronExecutionLog {
+  id: string;
+  job_id: string;
+  started_at: string;
+  completed_at: string | null;
+  status: "running" | "success" | "failed";
+  records_processed: number | null;
+  error_message: string | null;
+  execution_time_ms: number | null;
+}
+
+export interface ActivityLog {
+  id: string;
+  action: string;
+  description: string;
+  ticket_id: string | null;
+  inbox_id: string | null;
+  organization_id: string;
+  details: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+}
+
+export interface ApiError {
+  message: string;
+  errors?: Record<string, string[]>;
+}
