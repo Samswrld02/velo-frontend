@@ -33,6 +33,13 @@ export interface Ticket {
   inbox_id: string | null;
   requester_id: string | null;
   assignee_id: string | null;
+  category: string | null;
+  custom_fields: Record<string, unknown> | null;
+  created_by: string | null;
+  first_response_at: string | null;
+  resolved_at: string | null;
+  closed_at: string | null;
+  due_at: string | null;
   sla_deadline: string | null;
   sla_breached: boolean;
   gmail_thread_id: string | null;
@@ -61,10 +68,16 @@ export interface Contact {
   email: string;
   name: string | null;
   phone: string | null;
+  company_name: string | null;
   function_title: string | null;
-  flagged: boolean;
+  priority: string | null;
+  is_flagged: boolean;
+  locale: string | null;
+  external_ref: string | null;
   organization_id: string;
   trello_board_id: string | null;
+  trello_board_name: string | null;
+  trello_board_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -75,7 +88,13 @@ export interface Inbox {
   email_address: string;
   connection_type: "gmail" | "dns";
   organization_id: string;
+  reply_from_email: string | null;
+  is_active: boolean;
+  gmail_connected: boolean;
+  discord_webhook_url: string | null;
+  discord_log_webhook_url: string | null;
   last_synced_at: string | null;
+  users?: User[];
   created_at: string;
   updated_at: string;
 }
@@ -85,6 +104,7 @@ export interface TicketTag {
   name: string;
   color: string;
   organization_id: string;
+  created_at: string;
 }
 
 export interface TicketNotepadEntry {
@@ -103,6 +123,9 @@ export interface Notification {
   type: "new_ticket" | "ticket_closed" | "new_reply";
   ticket_id: string | null;
   inbox_id: string | null;
+  customer_name: string | null;
+  subject: string | null;
+  ticket_number: number | null;
   is_read: boolean;
   created_at: string;
 }

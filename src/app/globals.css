@@ -45,6 +45,14 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-status-new: hsl(var(--status-new));
+  --color-status-in-progress: hsl(var(--status-in-progress));
+  --color-status-resolved: hsl(var(--status-resolved));
+  --color-status-closed: hsl(var(--status-closed));
+  --color-priority-low: hsl(var(--priority-low));
+  --color-priority-normal: hsl(var(--priority-normal));
+  --color-priority-high: hsl(var(--priority-high));
+  --color-priority-critical: hsl(var(--priority-critical));
 }
 
 @layer base {
@@ -69,6 +77,14 @@
     --input: 220 13% 91%;
     --ring: 145 52% 55%;
     --radius: 0.5rem;
+    --status-new: 263 70% 50%;
+    --status-in-progress: 221 83% 53%;
+    --status-resolved: 142 71% 45%;
+    --status-closed: 215 14% 34%;
+    --priority-low: 220 9% 46%;
+    --priority-normal: 221 83% 53%;
+    --priority-high: 33 100% 50%;
+    --priority-critical: 0 84% 60%;
   }
 
   .dark {
@@ -91,6 +107,14 @@
     --border: 222 47% 11%;
     --input: 222 47% 11%;
     --ring: 145 52% 65%;
+    --status-new: 263 70% 60%;
+    --status-in-progress: 221 83% 63%;
+    --status-resolved: 142 71% 55%;
+    --status-closed: 215 14% 44%;
+    --priority-low: 220 9% 56%;
+    --priority-normal: 221 83% 63%;
+    --priority-high: 33 100% 60%;
+    --priority-critical: 0 84% 70%;
   }
 
   * {

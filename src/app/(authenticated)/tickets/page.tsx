@@ -1,3 +1,413 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Plus, Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { TicketList } from "@/components/tickets/TicketList";
+import { TicketFilters } from "@/components/tickets/TicketFilters";
+import { NewTicketSheet } from "@/components/tickets/NewTicketSheet";
+import {
+  getTickets,
+  getTags,
+  getOpenTicketCount,
+  exportTicketsAsCsv,
+} from "@/api/tickets";
+import { getProfiles, updateProfile } from "@/api/profiles";
+import { useAuth } from "@/contexts/AuthContext";
+import { useOrganization } from "@/contexts/OrganizationContext";
+import api from "@/api/client";
+import type { Inbox, Ticket } from "@/api/types";
+
+interface TicketFilterPreferences {
+  ticketFilters?: {
+    [inboxId: string]: {
+      statuses: string[];
+      priorities: string[];
+      assigneeFilter?: string;
+    };
+  };
+}
+
 export default function TicketsPage() {
-  return <div>Tickets</div>;
+  const router = useRouter();
+  const { user } = useAuth();
+  const { currentOrganization } = useOrganization();
+
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string[]>([]);
+  const [priorityFilter, setPriorityFilter] = useState<string[]>([]);
+  const [assigneeFilter, setAssigneeFilter] = useState("all");
+  const [selectedInboxId, setSelectedInboxId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [showNewTicket, setShowNewTicket] = useState(false);
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+
+  const initializedOrgIdRef = useRef<string | null>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchInput), 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Fetch inboxes
+  const { data: inboxes = [] } = useQuery({
+    queryKey: ["inboxes", currentOrganization?.id],
+    queryFn: async () => {
+      const response = await api.get("/inboxes");
+      return (response.data?.data ?? response.data) as Inbox[];
+    },
+    enabled: !!currentOrganization,
+  });
+
+  // Set initial inbox when inboxes/org load
+  useEffect(() => {
+    if (!currentOrganization || inboxes.length === 0) return;
+
+    if (initializedOrgIdRef.current !== currentOrganization.id) {
+      const stored =
+        typeof window !== "undefined"
+          ? localStorage.getItem(`tickets.inbox.${currentOrganization.id}`)
+          : null;
+      const initialId =
+        stored && inboxes.some((i) => i.id === stored)
+          ? stored
+          : inboxes[0].id;
+
+      setSelectedInboxId(initialId);
+      initializedOrgIdRef.current = currentOrganization.id;
+      return;
+    }
+
+    // If selected inbox no longer exists, fall back
+    if (selectedInboxId && !inboxes.some((i) => i.id === selectedInboxId)) {
+      setSelectedInboxId(inboxes[0].id);
+    }
+  }, [currentOrganization?.id, inboxes, selectedInboxId]);
+
+  // Persist selected inbox per org
+  useEffect(() => {
+    if (currentOrganization?.id && selectedInboxId) {
+      localStorage.setItem(
+        `tickets.inbox.${currentOrganization.id}`,
+        selectedInboxId,
+      );
+    }
+  }, [currentOrganization?.id, selectedInboxId]);
+
+  // Load saved filter preferences when inbox changes
+  useEffect(() => {
+    if (!currentOrganization || !selectedInboxId || !user) return;
+
+    const prefs = user.preferences as TicketFilterPreferences | null;
+    if (prefs?.ticketFilters?.[selectedInboxId]) {
+      const saved = prefs.ticketFilters[selectedInboxId];
+      setStatusFilter(saved.statuses || []);
+      setPriorityFilter(saved.priorities || []);
+      setAssigneeFilter(saved.assigneeFilter || "all");
+    } else {
+      setStatusFilter([]);
+      setPriorityFilter([]);
+      setAssigneeFilter("all");
+    }
+    setPreferencesLoaded(true);
+  }, [currentOrganization?.id, selectedInboxId, user]);
+
+  // Save filter preferences (debounced)
+  useEffect(() => {
+    if (!preferencesLoaded || !currentOrganization || !selectedInboxId || !user)
+      return;
+
+    clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(async () => {
+      try {
+        const currentPrefs =
+          (user.preferences as TicketFilterPreferences) || {};
+        const ticketFilters = { ...currentPrefs.ticketFilters };
+
+        ticketFilters[selectedInboxId] = {
+          statuses: statusFilter,
+          priorities: priorityFilter,
+          assigneeFilter: assigneeFilter,
+        };
+
+        await updateProfile(user.id, {
+          preferences: {
+            ...currentPrefs,
+            ticketFilters,
+          },
+        });
+      } catch {
+        // Filter saving is best-effort
+      }
+    }, 1000);
+
+    return () => clearTimeout(saveTimerRef.current);
+  }, [
+    statusFilter,
+    priorityFilter,
+    assigneeFilter,
+    selectedInboxId,
+    preferencesLoaded,
+    currentOrganization?.id,
+    user,
+  ]);
+
+  // Fetch tags for colour map
+  const { data: tags = [] } = useQuery({
+    queryKey: ["tags", currentOrganization?.id],
+    queryFn: getTags,
+    enabled: !!currentOrganization,
+    staleTime: 60_000,
+  });
+
+  const tagColorMap = useMemo(
+    () => Object.fromEntries(tags.map((t) => [t.name, t.color])),
+    [tags],
+  );
+
+  // Fetch open ticket counts per inbox (for tab badges)
+  const inboxIds = useMemo(() => inboxes.map((i) => i.id), [inboxes]);
+
+  const { data: openCounts = {} } = useQuery({
+    queryKey: ["open-ticket-counts", inboxIds],
+    queryFn: async () => {
+      const entries = await Promise.all(
+        inboxIds.map(async (id) => {
+          const count = await getOpenTicketCount(id);
+          return [id, count] as const;
+        }),
+      );
+      return Object.fromEntries(entries) as Record<string, number>;
+    },
+    enabled: inboxIds.length > 0,
+    staleTime: 10_000,
+  });
+
+  // Fetch profiles for assignee filter
+  const { data: profiles = [] } = useQuery({
+    queryKey: ["profiles", currentOrganization?.id],
+    queryFn: getProfiles,
+    enabled: !!currentOrganization,
+    staleTime: 30_000,
+  });
+
+  const assigneeOptions = useMemo(
+    () => profiles.map((p) => ({ id: p.id, name: p.name })),
+    [profiles],
+  );
+
+  // Build ticket query params
+  const ticketParams = useMemo(() => {
+    const params: Parameters<typeof getTickets>[0] = {
+      sort: "-created_at",
+      page,
+      per_page: 25,
+    };
+    if (selectedInboxId) params.inbox_id = selectedInboxId;
+    if (statusFilter.length > 0) params.status = statusFilter;
+    if (priorityFilter.length > 0) params.priority = priorityFilter;
+    if (debouncedSearch) params.search = debouncedSearch;
+    if (assigneeFilter === "mine" && user?.id) {
+      params.assignee_id = user.id;
+    } else if (assigneeFilter !== "all" && assigneeFilter !== "mine") {
+      params.assignee_id = assigneeFilter;
+    }
+    return params;
+  }, [
+    selectedInboxId,
+    statusFilter,
+    priorityFilter,
+    debouncedSearch,
+    assigneeFilter,
+    user?.id,
+    page,
+  ]);
+
+  // Fetch tickets
+  const {
+    data: ticketsData,
+    isLoading: ticketsLoading,
+    error: ticketsError,
+  } = useQuery({
+    queryKey: ["tickets", ticketParams],
+    queryFn: () => getTickets(ticketParams),
+    enabled: !!currentOrganization && !!selectedInboxId,
+    placeholderData: (prev) => prev,
+    staleTime: 5_000,
+  });
+
+  // Show error toast
+  useEffect(() => {
+    if (ticketsError) {
+      toast.error("Fout bij laden van tickets");
+    }
+  }, [ticketsError]);
+
+  const tickets = ticketsData?.data ?? [];
+  const meta = ticketsData?.meta;
+
+  // Handlers
+  const handleInboxChange = useCallback((inboxId: string) => {
+    setSelectedInboxId(inboxId);
+    setPage(1);
+    setPreferencesLoaded(false);
+  }, []);
+
+  const handleStatusChange = useCallback((statuses: string[]) => {
+    setStatusFilter(statuses);
+    setPage(1);
+  }, []);
+
+  const handlePriorityChange = useCallback((priorities: string[]) => {
+    setPriorityFilter(priorities);
+    setPage(1);
+  }, []);
+
+  const handleAssigneeChange = useCallback((value: string) => {
+    setAssigneeFilter(value);
+    setPage(1);
+  }, []);
+
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchInput(value);
+    setPage(1);
+  }, []);
+
+  const handleTicketSelect = useCallback(
+    (ticket: Ticket) => {
+      router.push(`/tickets/${ticket.id}`);
+    },
+    [router],
+  );
+
+  const handleExport = useCallback(() => {
+    if (tickets.length === 0) return;
+    const orgName =
+      currentOrganization?.name?.replace(/\s+/g, "-") || "org";
+    exportTicketsAsCsv(tickets, `${orgName}-tickets-export.csv`);
+  }, [tickets, currentOrganization?.name]);
+
+  const handleOpenNewTicket = useCallback(() => {
+    setShowNewTicket(true);
+  }, []);
+
+  const handleCloseNewTicket = useCallback(() => {
+    setShowNewTicket(false);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <main className="container mx-auto px-4 py-8">
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-3xl font-bold">Tickets</h2>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={handleExport}
+              disabled={tickets.length === 0}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button onClick={handleOpenNewTicket}>
+              <Plus className="h-4 w-4 mr-2" />
+              Nieuw ticket
+            </Button>
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <TicketFilters
+            searchTerm={searchInput}
+            onSearchChange={handleSearchChange}
+            statusFilter={statusFilter}
+            onStatusChange={handleStatusChange}
+            priorityFilter={priorityFilter}
+            onPriorityChange={handlePriorityChange}
+            assigneeFilter={assigneeFilter}
+            onAssigneeFilterChange={handleAssigneeChange}
+            assigneeOptions={assigneeOptions}
+            currentUserId={user?.id ?? null}
+          />
+        </div>
+
+        {inboxes.length === 0 ? (
+          <div className="text-center py-12 text-muted-foreground">
+            Geen inboxen beschikbaar voor deze organisatie
+          </div>
+        ) : !selectedInboxId ? (
+          <div className="text-center py-12 text-muted-foreground">
+            Inboxen laden...
+          </div>
+        ) : (
+          <Tabs value={selectedInboxId} onValueChange={handleInboxChange}>
+            <TabsList className="mb-6">
+              {inboxes.map((inbox) => (
+                <TabsTrigger key={inbox.id} value={inbox.id}>
+                  {inbox.name}
+                  <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-primary/10">
+                    {openCounts[inbox.id] ?? 0}
+                  </span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {inboxes.map((inbox) => (
+              <TabsContent key={inbox.id} value={inbox.id}>
+                <ScrollArea className="h-[calc(100vh-320px)]">
+                  <TicketList
+                    tickets={tickets}
+                    tagColorMap={tagColorMap}
+                    loading={ticketsLoading && !ticketsData}
+                    onSelect={handleTicketSelect}
+                  />
+                </ScrollArea>
+
+                {meta && meta.last_page > 1 && (
+                  <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                    <p className="text-sm text-muted-foreground">
+                      Pagina {meta.current_page} van {meta.last_page} (
+                      {meta.total} tickets)
+                    </p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={meta.current_page <= 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      >
+                        Vorige
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={meta.current_page >= meta.last_page}
+                        onClick={() => setPage((p) => p + 1)}
+                      >
+                        Volgende
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </TabsContent>
+            ))}
+          </Tabs>
+        )}
+
+        <NewTicketSheet
+          open={showNewTicket}
+          onClose={handleCloseNewTicket}
+          inboxes={inboxes}
+          defaultInboxId={selectedInboxId ?? undefined}
+        />
+      </main>
+    </div>
+  );
 }
