@@ -1,5 +1,11 @@
 import api from "./client";
-import type { Ticket, TicketTag, PaginatedResponse } from "./types";
+import type {
+  Ticket,
+  TicketTag,
+  TicketNotepadEntry,
+  TicketAssignee,
+  PaginatedResponse,
+} from "./types";
 
 export interface TicketQueryParams {
   inbox_id?: string;
@@ -132,6 +138,77 @@ export async function createTag(data: {
 }): Promise<TicketTag> {
   const response = await api.post("/tags", data);
   return response.data;
+}
+
+// --- Notepad ---
+
+export async function getTicketNotepadEntries(
+  ticketId: string,
+): Promise<TicketNotepadEntry[]> {
+  const { data } = await api.get(`/tickets/${ticketId}/notepad`);
+  return Array.isArray(data) ? data : data.data ?? [];
+}
+
+export async function createNotepadEntry(
+  ticketId: string,
+  payload: Record<string, unknown> | FormData,
+): Promise<TicketNotepadEntry> {
+  const { data } = await api.post(`/tickets/${ticketId}/notepad`, payload);
+  return data;
+}
+
+export async function updateNotepadEntry(
+  ticketId: string,
+  entryId: string,
+  updates: { content?: string; language?: string; order_index?: number },
+): Promise<TicketNotepadEntry> {
+  const { data } = await api.patch(
+    `/tickets/${ticketId}/notepad/${entryId}`,
+    updates,
+  );
+  return data;
+}
+
+export async function deleteNotepadEntry(
+  ticketId: string,
+  entryId: string,
+): Promise<void> {
+  await api.delete(`/tickets/${ticketId}/notepad/${entryId}`);
+}
+
+export async function reorderNotepadEntries(
+  ticketId: string,
+  entryIds: string[],
+): Promise<void> {
+  await api.patch(`/tickets/${ticketId}/notepad/reorder`, {
+    entries: entryIds,
+  });
+}
+
+// --- Assignees ---
+
+export async function getTicketAssignees(
+  ticketId: string,
+): Promise<TicketAssignee[]> {
+  const { data } = await api.get(`/tickets/${ticketId}/assignees`);
+  return Array.isArray(data) ? data : data.data ?? [];
+}
+
+export async function addTicketAssignee(
+  ticketId: string,
+  userId: string,
+): Promise<TicketAssignee> {
+  const { data } = await api.post(`/tickets/${ticketId}/assignees`, {
+    user_id: userId,
+  });
+  return data;
+}
+
+export async function removeTicketAssignee(
+  ticketId: string,
+  assigneeId: string,
+): Promise<void> {
+  await api.delete(`/tickets/${ticketId}/assignees/${assigneeId}`);
 }
 
 // --- CSV Export (client-side) ---
