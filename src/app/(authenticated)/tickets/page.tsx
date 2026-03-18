@@ -176,7 +176,7 @@ export default function TicketsPage() {
         };
 
         await updateProfile(user.id, {
-          preferences: updatedPrefs,
+          preferences: updatedPrefs as Record<string, unknown>,
         });
         savedPreferencesRef.current = updatedPrefs;
       } catch {
