@@ -1,6 +1,16 @@
 import api from "./client";
 import type { Contact, PaginatedResponse } from "./types";
 
+export interface ContactInput {
+  name: string;
+  email: string;
+  phone?: string | null;
+  company_name?: string | null;
+  function_title?: string | null;
+  priority?: string;
+  is_flagged?: boolean;
+}
+
 export async function getContacts(params?: {
   search?: string;
   is_flagged?: boolean;
@@ -24,30 +34,14 @@ export async function getContacts(params?: {
   return response.data;
 }
 
-export async function createContact(data: {
-  name: string;
-  email: string;
-  phone?: string;
-  company_name?: string;
-  function_title?: string;
-  priority?: string;
-  is_flagged?: boolean;
-}): Promise<Contact> {
+export async function createContact(data: ContactInput): Promise<Contact> {
   const response = await api.post("/contacts", data);
   return response.data;
 }
 
 export async function updateContact(
   id: string,
-  data: {
-    name?: string;
-    email?: string;
-    phone?: string;
-    company_name?: string;
-    function_title?: string;
-    priority?: string;
-    is_flagged?: boolean;
-  },
+  data: Partial<ContactInput>,
 ): Promise<Contact> {
   const response = await api.patch(`/contacts/${id}`, data);
   return response.data;

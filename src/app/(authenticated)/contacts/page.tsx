@@ -382,6 +382,23 @@ function ContactRow({
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-1">
+          {contact.trello_board_id && (
+            <span
+              title={contact.trello_board_name ?? "Trello"}
+              className="inline-flex items-center text-muted-foreground"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="1" y="1" width="22" height="22" rx="3" ry="3" fill="none" stroke="currentColor" strokeWidth="2" />
+                <rect x="4.5" y="4.5" width="6" height="13" rx="1.5" />
+                <rect x="13.5" y="4.5" width="6" height="9" rx="1.5" />
+              </svg>
+            </span>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"

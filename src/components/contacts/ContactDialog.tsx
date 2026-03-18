@@ -5,7 +5,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { AxiosError } from "axios";
 
-import { createContact, updateContact } from "@/api/contacts";
+import {
+  createContact,
+  updateContact,
+  type ContactInput,
+} from "@/api/contacts";
 import type { ApiError, Contact } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -85,10 +89,8 @@ export function ContactDialog({
         setForm(initialFormState);
       }
       setErrors({});
-      createMutation.reset();
-      updateMutation.reset();
     }
-  }, [open, contact]); // eslint-disable-line react-hooks/exhaustive-deps -- reset mutations on dialog open only
+  }, [open, contact]);
 
   const validate = useCallback((): boolean => {
     const newErrors: FormErrors = {};
@@ -118,7 +120,7 @@ export function ContactDialog({
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: { id: string; payload: Record<string, unknown> }) =>
+    mutationFn: (data: { id: string; payload: Partial<ContactInput> }) =>
       updateContact(data.id, data.payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contacts"] });
@@ -136,9 +138,11 @@ export function ContactDialog({
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
+      createMutation.reset();
+      updateMutation.reset();
       if (!validate()) return;
 
-      const payload: Record<string, unknown> = {
+      const payload: ContactInput = {
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim() || null,
@@ -151,7 +155,7 @@ export function ContactDialog({
       if (isEditing && contact) {
         updateMutation.mutate({ id: contact.id, payload });
       } else {
-        createMutation.mutate(payload as Parameters<typeof createContact>[0]);
+        createMutation.mutate(payload);
       }
     },
     [form, isEditing, contact, validate, createMutation, updateMutation],
