@@ -3,12 +3,16 @@ import type { Contact, PaginatedResponse } from "./types";
 
 export async function getContacts(params?: {
   search?: string;
+  is_flagged?: boolean;
   page?: number;
   per_page?: number;
 }): Promise<PaginatedResponse<Contact>> {
   const searchParams = new URLSearchParams();
   if (params?.search) {
     searchParams.append("filter[search]", params.search);
+  }
+  if (params?.is_flagged) {
+    searchParams.append("filter[is_flagged]", "1");
   }
   if (params?.page) {
     searchParams.append("page", params.page.toString());
@@ -18,4 +22,37 @@ export async function getContacts(params?: {
   }
   const response = await api.get(`/contacts?${searchParams.toString()}`);
   return response.data;
+}
+
+export async function createContact(data: {
+  name: string;
+  email: string;
+  phone?: string;
+  company_name?: string;
+  function_title?: string;
+  priority?: string;
+  is_flagged?: boolean;
+}): Promise<Contact> {
+  const response = await api.post("/contacts", data);
+  return response.data;
+}
+
+export async function updateContact(
+  id: string,
+  data: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    company_name?: string;
+    function_title?: string;
+    priority?: string;
+    is_flagged?: boolean;
+  },
+): Promise<Contact> {
+  const response = await api.patch(`/contacts/${id}`, data);
+  return response.data;
+}
+
+export async function deleteContact(id: string): Promise<void> {
+  await api.delete(`/contacts/${id}`);
 }
