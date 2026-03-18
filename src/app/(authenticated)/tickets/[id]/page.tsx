@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useCallback } from "react";
+import { use, useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useAuth } from "@/contexts/AuthContext";
+import type { TicketNotepadEntry } from "@/api/types";
 import {
   getTicket,
   updateTicket,
@@ -79,15 +81,19 @@ export default function TicketDetailPage({
   const router = useRouter();
   const queryClient = useQueryClient();
 
+  // --- Auth ---
+  const { user } = useAuth();
+
   // --- State ---
   const [replyBody, setReplyBody] = useState("");
   const [noteBody, setNoteBody] = useState("");
   const [composerTab, setComposerTab] = useState<string>("reply");
+  const [mainTab, setMainTab] = useState<string>("thread");
   const [trelloOpen, setTrelloOpen] = useState(false);
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
 
   // --- Queries ---
-  const { data: ticket, isLoading: isLoadingTicket } = useQuery({
+  const { data: ticket, isLoading: isLoadingTicket, isError: isTicketError } = useQuery({
     queryKey: ["ticket", id],
     queryFn: () => getTicket(id),
   });
@@ -106,6 +112,14 @@ export default function TicketDetailPage({
     queryKey: ["ticket-assignees", id],
     queryFn: () => getTicketAssignees(id),
   });
+
+  // --- Error handling ---
+  useEffect(() => {
+    if (isTicketError) {
+      toast.error("Ticket niet gevonden.");
+      router.replace("/tickets");
+    }
+  }, [isTicketError, router]);
 
   // --- Mutations ---
   const updateMutation = useMutation({
@@ -176,13 +190,8 @@ export default function TicketDetailPage({
   });
 
   const addNotepadMutation = useMutation({
-    mutationFn: (payload: Record<string, unknown> | FormData) => {
-      const body =
-        payload instanceof FormData
-          ? payload
-          : { entry_type: payload.entry_type, content: "" };
-      return createNotepadEntry(id, body);
-    },
+    mutationFn: (payload: Record<string, unknown> | FormData) =>
+      createNotepadEntry(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-notepad", id] });
     },
@@ -313,9 +322,20 @@ export default function TicketDetailPage({
 
   const handleNotepadReorder = useCallback(
     (entryIds: string[]) => {
+      // Optimistic update: reorder cached entries immediately
+      queryClient.setQueryData<TicketNotepadEntry[]>(
+        ["ticket-notepad", id],
+        (old) => {
+          if (!old) return old;
+          const map = new Map(old.map((e) => [e.id, e]));
+          return entryIds
+            .map((eid) => map.get(eid))
+            .filter((e): e is TicketNotepadEntry => !!e);
+        },
+      );
       reorderNotepadMutation.mutate(entryIds);
     },
-    [reorderNotepadMutation],
+    [queryClient, id, reorderNotepadMutation],
   );
 
   const handleTrelloClick = useCallback((messageId: string) => {
@@ -345,6 +365,10 @@ export default function TicketDetailPage({
 
   const handleOpenTrello = useCallback(() => {
     setTrelloOpen(true);
+  }, []);
+
+  const handleMainTabChange = useCallback((value: string | null) => {
+    if (value) setMainTab(value);
   }, []);
 
   // --- Loading state ---
@@ -410,95 +434,134 @@ export default function TicketDetailPage({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main content */}
-        <div className="lg:col-span-2 space-y-4">
-          {/* Email Thread */}
-          <div className="rounded-lg border bg-card">
-            <div className="flex items-center gap-2 p-3 border-b">
-              <Mail className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-sm font-medium">Berichten</h2>
-              <span className="text-xs text-muted-foreground">
-                ({messages.length})
-              </span>
-            </div>
-            {isLoadingMessages ? (
-              <div className="p-4 space-y-3">
-                <Skeleton className="h-24" />
-                <Skeleton className="h-24" />
-              </div>
-            ) : (
-              <EmailThread
-                messages={messages}
-                onTrelloClick={handleTrelloClick}
-                onDeleteMessage={handleDeleteMessage}
-              />
-            )}
-          </div>
+        {/* Main content — three-tab layout */}
+        <div className="lg:col-span-2">
+          <Tabs value={mainTab} onValueChange={handleMainTabChange}>
+            <TabsList variant="line">
+              <TabsTrigger value="thread">E-mailthread</TabsTrigger>
+              <TabsTrigger value="notepad">Notitieblok</TabsTrigger>
+              <TabsTrigger value="automation">Automatisering</TabsTrigger>
+            </TabsList>
 
-          {/* Composer */}
-          <div className="rounded-lg border bg-card">
-            <Tabs
-              value={composerTab}
-              onValueChange={handleComposerTabChange}
-            >
-              <div className="border-b px-3 pt-2">
-                <TabsList variant="line">
-                  <TabsTrigger value="reply">Antwoord</TabsTrigger>
-                  <TabsTrigger value="note">Interne notitie</TabsTrigger>
-                </TabsList>
+            {/* Tab: E-mailthread */}
+            <TabsContent value="thread" className="space-y-4 mt-4">
+              {/* Email Thread */}
+              <div className="rounded-lg border bg-card">
+                <div className="flex items-center gap-2 p-3 border-b">
+                  <Mail className="h-4 w-4 text-muted-foreground" />
+                  <h2 className="text-sm font-medium">Berichten</h2>
+                  <span className="text-xs text-muted-foreground">
+                    ({messages.length})
+                  </span>
+                </div>
+                {isLoadingMessages ? (
+                  <div className="p-4 space-y-3">
+                    <Skeleton className="h-24" />
+                    <Skeleton className="h-24" />
+                  </div>
+                ) : (
+                  <EmailThread
+                    messages={messages}
+                    onTrelloClick={handleTrelloClick}
+                    onDeleteMessage={handleDeleteMessage}
+                  />
+                )}
               </div>
 
-              <TabsContent value="reply" className="p-3 space-y-3">
-                <RichTextEditor
-                  content={replyBody}
-                  onChange={handleReplyChange}
-                  placeholder="Typ je antwoord..."
-                />
-                <div className="flex justify-end">
-                  <Button
-                    size="sm"
-                    onClick={handleSendReply}
-                    disabled={
-                      replyMutation.isPending ||
-                      !replyBody.trim() ||
-                      replyBody.trim() === "<p></p>"
-                    }
-                    className="gap-1.5"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    Versturen
-                  </Button>
-                </div>
-              </TabsContent>
+              {/* Composer */}
+              <div className="rounded-lg border bg-card">
+                <Tabs
+                  value={composerTab}
+                  onValueChange={handleComposerTabChange}
+                >
+                  <div className="border-b px-3 pt-2">
+                    <TabsList variant="line">
+                      <TabsTrigger value="reply">Antwoord</TabsTrigger>
+                      <TabsTrigger value="note">Interne notitie</TabsTrigger>
+                    </TabsList>
+                  </div>
 
-              <TabsContent value="note" className="p-3 space-y-3">
-                <div className="rounded-md bg-yellow-50 dark:bg-yellow-950/20 p-2 text-xs text-yellow-800 dark:text-yellow-200">
-                  Interne notities zijn alleen zichtbaar voor medewerkers.
-                </div>
-                <RichTextEditor
-                  content={noteBody}
-                  onChange={handleNoteChange}
-                  placeholder="Typ je interne notitie..."
+                  <TabsContent value="reply" className="p-3 space-y-3">
+                    <RichTextEditor
+                      content={replyBody}
+                      onChange={handleReplyChange}
+                      placeholder="Typ je antwoord..."
+                    />
+                    {user?.email_signature && (
+                      <div className="rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground italic whitespace-pre-wrap">
+                        {user.email_signature}
+                      </div>
+                    )}
+                    <div className="flex justify-end">
+                      <Button
+                        size="sm"
+                        onClick={handleSendReply}
+                        disabled={
+                          replyMutation.isPending ||
+                          !replyBody.trim() ||
+                          replyBody.trim() === "<p></p>"
+                        }
+                        className="gap-1.5"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        Versturen
+                      </Button>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="note" className="p-3 space-y-3">
+                    <div className="rounded-md bg-yellow-50 dark:bg-yellow-950/20 p-2 text-xs text-yellow-800 dark:text-yellow-200">
+                      Interne notities zijn alleen zichtbaar voor medewerkers.
+                    </div>
+                    <RichTextEditor
+                      content={noteBody}
+                      onChange={handleNoteChange}
+                      placeholder="Typ je interne notitie..."
+                    />
+                    <div className="flex justify-end">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={handleSendNote}
+                        disabled={
+                          noteMutation.isPending ||
+                          !noteBody.trim() ||
+                          noteBody.trim() === "<p></p>"
+                        }
+                        className="gap-1.5"
+                      >
+                        <StickyNote className="h-3.5 w-3.5" />
+                        Notitie toevoegen
+                      </Button>
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </div>
+            </TabsContent>
+
+            {/* Tab: Notitieblok */}
+            <TabsContent value="notepad" className="mt-4">
+              <div className="rounded-lg border bg-card p-4 space-y-3">
+                <h3 className="text-sm font-medium">Kladblok</h3>
+                <TicketNotepad
+                  entries={notepadEntries}
+                  onAdd={handleNotepadAdd}
+                  onUpdate={handleNotepadUpdate}
+                  onDelete={handleNotepadDelete}
+                  onReorder={handleNotepadReorder}
                 />
-                <div className="flex justify-end">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={handleSendNote}
-                    disabled={
-                      noteMutation.isPending ||
-                      !noteBody.trim() ||
-                      noteBody.trim() === "<p></p>"
-                    }
-                    className="gap-1.5"
-                  >
-                    <StickyNote className="h-3.5 w-3.5" />
-                    Notitie toevoegen
-                  </Button>
-                </div>
-              </TabsContent>
-            </Tabs>
-          </div>
+              </div>
+            </TabsContent>
+
+            {/* Tab: Automatisering */}
+            <TabsContent value="automation" className="mt-4">
+              <div className="rounded-lg border bg-card p-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Wordt binnenkort beschikbaar.
+                </p>
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
 
         {/* Sidebar */}
@@ -536,10 +599,10 @@ export default function TicketDetailPage({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="low">Low</SelectItem>
-                    <SelectItem value="normal">Normal</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
-                    <SelectItem value="critical">Critical</SelectItem>
+                    <SelectItem value="low">Laag</SelectItem>
+                    <SelectItem value="normal">Normaal</SelectItem>
+                    <SelectItem value="high">Hoog</SelectItem>
+                    <SelectItem value="critical">Kritiek</SelectItem>
                   </SelectContent>
                 </Select>
               </SidebarField>
@@ -657,18 +720,6 @@ export default function TicketDetailPage({
             <TagSelector
               currentTags={ticket.tags ?? []}
               onChange={handleTagsChange}
-            />
-          </div>
-
-          {/* Notepad */}
-          <div className="rounded-lg border bg-card p-4 space-y-3">
-            <h3 className="text-sm font-medium">Kladblok</h3>
-            <TicketNotepad
-              entries={notepadEntries}
-              onAdd={handleNotepadAdd}
-              onUpdate={handleNotepadUpdate}
-              onDelete={handleNotepadDelete}
-              onReorder={handleNotepadReorder}
             />
           </div>
         </div>

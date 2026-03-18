@@ -206,8 +206,8 @@ export function TicketNotepad({
   onDelete,
   onReorder,
 }: TicketNotepadProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null!);
-  const imageInputRef = useRef<HTMLInputElement>(null!);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),

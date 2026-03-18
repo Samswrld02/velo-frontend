@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
+import DOMPurify from "dompurify";
 import { formatDistanceToNow, format } from "date-fns";
 import { nl } from "date-fns/locale";
 import {
@@ -205,7 +206,7 @@ export function EmailThreadMessage({
           )}
           <div
             className="prose prose-sm dark:prose-invert max-w-none break-words [&_img]:max-w-full [&_img]:h-auto"
-            dangerouslySetInnerHTML={{ __html: message.body }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(message.body) }}
           />
         </div>
       )}
