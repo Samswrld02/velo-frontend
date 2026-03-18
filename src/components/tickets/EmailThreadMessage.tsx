@@ -30,6 +30,7 @@ interface EmailThreadMessageProps {
   message: TicketMessage;
   defaultExpanded?: boolean;
   onTrelloClick?: () => void;
+  onDelete?: (id: string) => void;
 }
 
 function getAuthorName(message: TicketMessage): string {
@@ -49,16 +50,21 @@ function getAuthorInitial(name: string): string {
 }
 
 function stripAndTruncate(html: string, maxLength = 100): string {
-  // Strip HTML tags
-  const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  // Strip after signature markers
+  // Strip HTML tags but preserve newlines from block elements
+  const withNewlines = html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:p|div|li|h[1-6]|tr|blockquote)>/gi, "\n")
+    .replace(/<[^>]*>/g, " ");
+  // Strip after signature markers (check BEFORE collapsing whitespace)
   const sigIndex = Math.min(
-    ...["\n--\n", "\n___", "\n— "]
-      .map((m) => text.indexOf(m))
+    ...["\n--\n", "\n-- \n", "\n___", "\n— "]
+      .map((m) => withNewlines.indexOf(m))
       .filter((i) => i >= 0)
-      .concat([text.length]),
+      .concat([withNewlines.length]),
   );
-  const cleaned = text.slice(0, sigIndex).trim();
+  const beforeSig = withNewlines.slice(0, sigIndex);
+  // Now collapse whitespace for display
+  const cleaned = beforeSig.replace(/\s+/g, " ").trim();
   if (cleaned.length <= maxLength) return cleaned;
   return cleaned.slice(0, maxLength) + "…";
 }
@@ -67,6 +73,7 @@ export function EmailThreadMessage({
   message,
   defaultExpanded = false,
   onTrelloClick,
+  onDelete,
 }: EmailThreadMessageProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
 
@@ -86,6 +93,10 @@ export function EmailThreadMessage({
   const handleTrelloClick = useCallback(() => {
     onTrelloClick?.();
   }, [onTrelloClick]);
+
+  const handleDelete = useCallback(() => {
+    onDelete?.(message.id);
+  }, [onDelete, message.id]);
 
   return (
     <div
@@ -174,6 +185,12 @@ export function EmailThreadMessage({
               <DropdownMenuItem onClick={handleTrelloClick}>
                 <ExternalLink className="h-4 w-4 mr-2" />
                 Toevoegen aan Trello
+              </DropdownMenuItem>
+            )}
+            {onDelete && (
+              <DropdownMenuItem onClick={handleDelete}>
+                <Trash2 className="h-4 w-4 mr-2" />
+                Verwijderen
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

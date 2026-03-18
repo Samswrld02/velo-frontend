@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
@@ -46,6 +46,16 @@ export function RichTextEditor({
     editable,
     onUpdate: handleUpdate,
   });
+
+  // Tiptap's useEditor only reads `content` as the initial value — it does not
+  // react to subsequent prop changes. Clear the editor when the parent resets
+  // the content to empty (e.g. after sending a reply).
+  useEffect(() => {
+    if (!editor) return;
+    if (content === "" || content === "<p></p>") {
+      editor.commands.clearContent(true);
+    }
+  }, [editor, content]);
 
   const handleBold = useCallback(() => {
     editor?.chain().focus().toggleBold().run();

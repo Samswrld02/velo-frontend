@@ -11,7 +11,7 @@ import {
   createTicketTrelloConnection,
   deleteTicketTrelloConnection,
 } from "@/api/trello";
-import type { Ticket } from "@/api/types";
+import type { Ticket, TicketMessage } from "@/api/types";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +35,7 @@ interface TrelloModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   messageId?: string;
+  messages?: TicketMessage[];
 }
 
 export function TrelloModal({
@@ -42,6 +43,7 @@ export function TrelloModal({
   open,
   onOpenChange,
   messageId,
+  messages = [],
 }: TrelloModalProps) {
   const [selectedBoardId, setSelectedBoardId] = useState<string>("");
   const [selectedListId, setSelectedListId] = useState<string>("");
@@ -77,10 +79,18 @@ export function TrelloModal({
       const board = boards.find((b) => b.id === selectedBoardId);
       if (!board) throw new Error("Board niet gevonden");
 
+      // Use linked message body as description if available, fall back to ticket description
+      const linkedMessage = messageId
+        ? messages.find((m) => m.id === messageId)
+        : undefined;
+      const description = linkedMessage
+        ? linkedMessage.body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+        : (ticket.description ?? undefined);
+
       const card = await createTrelloCard({
         list_id: selectedListId,
         name: `#${ticket.ticket_number} — ${ticket.subject}`,
-        description: ticket.description ?? undefined,
+        description,
       });
 
       await createTicketTrelloConnection(ticket.id, {

@@ -77,7 +77,6 @@ export function TagSelector({ currentTags, onChange }: TagSelectorProps) {
   const handleCreateTag = useCallback(() => {
     const name = newTagName.trim();
     if (!name) return;
-    // Generate a random color for the new tag
     const colors = [
       "#3b82f6",
       "#ef4444",
@@ -88,7 +87,12 @@ export function TagSelector({ currentTags, onChange }: TagSelectorProps) {
       "#06b6d4",
       "#f97316",
     ];
-    const color = colors[Math.floor(Math.random() * colors.length)];
+    // Deterministic color based on tag name hash
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = (hash * 31 + name.charCodeAt(i)) | 0;
+    }
+    const color = colors[Math.abs(hash) % colors.length];
     createMutation.mutate({ name, color });
   }, [newTagName, createMutation]);
 

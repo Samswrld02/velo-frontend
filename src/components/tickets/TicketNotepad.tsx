@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import {
   DndContext,
   closestCenter,
@@ -25,6 +25,7 @@ import {
   FileText,
   Code,
   ImageIcon,
+  Upload,
 } from "lucide-react";
 import type { TicketNotepadEntry } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ import { cn } from "@/lib/utils";
 
 interface TicketNotepadProps {
   entries: TicketNotepadEntry[];
-  onAdd: (entryType: "text" | "code") => void;
+  onAdd: (entryType: "text" | "code" | "file" | "image", file?: File) => void;
   onUpdate: (entryId: string, content: string) => void;
   onDelete: (entryId: string) => void;
   onReorder: (entryIds: string[]) => void;
@@ -166,6 +167,14 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
           </div>
         )}
 
+        {entry.entry_type === "image" && entry.file_url && (
+          <img
+            src={entry.file_url}
+            alt={entry.file_name ?? "Afbeelding"}
+            className="mt-1 max-w-full h-auto rounded-md max-h-48 object-contain"
+          />
+        )}
+
         {entry.entry_type === "file" && entry.file_url && (
           <a
             href={entry.file_url}
@@ -197,6 +206,9 @@ export function TicketNotepad({
   onDelete,
   onReorder,
 }: TicketNotepadProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null!);
+  const imageInputRef = useRef<HTMLInputElement>(null!);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -226,6 +238,32 @@ export function TicketNotepad({
   const handleAddCode = useCallback(() => {
     onAdd("code");
   }, [onAdd]);
+
+  const handleFileClick = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
+
+  const handleImageClick = useCallback(() => {
+    imageInputRef.current?.click();
+  }, []);
+
+  const handleFileChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) onAdd("file", file);
+      e.target.value = "";
+    },
+    [onAdd],
+  );
+
+  const handleImageChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) onAdd("image", file);
+      e.target.value = "";
+    },
+    [onAdd],
+  );
 
   return (
     <div className="space-y-2">
@@ -257,6 +295,20 @@ export function TicketNotepad({
         </p>
       )}
 
+      <input
+        ref={fileInputRef}
+        type="file"
+        className="hidden"
+        onChange={handleFileChange}
+      />
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleImageChange}
+      />
+
       <div className="flex gap-1.5">
         <Button
           variant="ghost"
@@ -275,6 +327,24 @@ export function TicketNotepad({
         >
           <Plus className="h-3.5 w-3.5" />
           Code
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 gap-1 text-xs"
+          onClick={handleFileClick}
+        >
+          <Upload className="h-3.5 w-3.5" />
+          Bestand
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 gap-1 text-xs"
+          onClick={handleImageClick}
+        >
+          <ImageIcon className="h-3.5 w-3.5" />
+          Afbeelding
         </Button>
       </div>
     </div>

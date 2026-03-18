@@ -10,9 +10,10 @@ const COLLAPSE_THRESHOLD = 3;
 interface EmailThreadProps {
   messages: TicketMessage[];
   onTrelloClick?: (messageId: string) => void;
+  onDeleteMessage?: (messageId: string) => void;
 }
 
-export function EmailThread({ messages, onTrelloClick }: EmailThreadProps) {
+export function EmailThread({ messages, onTrelloClick, onDeleteMessage }: EmailThreadProps) {
   const [expanded, setExpanded] = useState(false);
 
   const shouldCollapse = messages.length > COLLAPSE_THRESHOLD;
@@ -47,6 +48,7 @@ export function EmailThread({ messages, onTrelloClick }: EmailThreadProps) {
             ? () => onTrelloClick(visibleMessages[0].id)
             : undefined
         }
+        onDelete={onDeleteMessage}
       />
 
       {/* Hidden messages indicator */}
@@ -75,6 +77,7 @@ export function EmailThread({ messages, onTrelloClick }: EmailThreadProps) {
           onTrelloClick={
             onTrelloClick ? () => onTrelloClick(message.id) : undefined
           }
+          onDelete={onDeleteMessage}
         />
       ))}
     </div>

@@ -29,3 +29,10 @@ export async function createInternalNote(
   });
   return data;
 }
+
+export async function deleteMessage(
+  ticketId: string,
+  messageId: string,
+): Promise<void> {
+  await api.delete(`/tickets/${ticketId}/messages/${messageId}`);
+}

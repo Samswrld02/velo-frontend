@@ -15,14 +15,12 @@ import {
 import { Input } from "@/components/ui/input";
 
 interface AssigneeSelectorProps {
-  ticketId: string;
   assignees: TicketAssignee[];
   onAdd: (userId: string) => void;
   onRemove: (assigneeId: string) => void;
 }
 
 export function AssigneeSelector({
-  ticketId,
   assignees,
   onAdd,
   onRemove,

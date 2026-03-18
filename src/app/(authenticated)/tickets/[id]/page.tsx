@@ -16,8 +16,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { getTicket, updateTicket } from "@/api/tickets";
 import {
+  getTicket,
+  updateTicket,
   getTicketNotepadEntries,
   createNotepadEntry,
   updateNotepadEntry,
@@ -27,7 +28,7 @@ import {
   addTicketAssignee,
   removeTicketAssignee,
 } from "@/api/tickets";
-import { getMessages, sendReply, createInternalNote } from "@/api/messages";
+import { getMessages, sendReply, createInternalNote, deleteMessage } from "@/api/messages";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -143,6 +144,17 @@ export default function TicketDetailPage({
     },
   });
 
+  const deleteMessageMutation = useMutation({
+    mutationFn: (messageId: string) => deleteMessage(id, messageId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
+      toast.success("Bericht verwijderd");
+    },
+    onError: () => {
+      toast.error("Kon bericht niet verwijderen");
+    },
+  });
+
   const addAssigneeMutation = useMutation({
     mutationFn: (userId: string) => addTicketAssignee(id, userId),
     onSuccess: () => {
@@ -164,8 +176,13 @@ export default function TicketDetailPage({
   });
 
   const addNotepadMutation = useMutation({
-    mutationFn: (entryType: "text" | "code") =>
-      createNotepadEntry(id, { entry_type: entryType, content: "" }),
+    mutationFn: (payload: Record<string, unknown> | FormData) => {
+      const body =
+        payload instanceof FormData
+          ? payload
+          : { entry_type: payload.entry_type, content: "" };
+      return createNotepadEntry(id, body);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-notepad", id] });
     },
@@ -259,9 +276,23 @@ export default function TicketDetailPage({
     [removeAssigneeMutation],
   );
 
+  const handleDeleteMessage = useCallback(
+    (messageId: string) => {
+      deleteMessageMutation.mutate(messageId);
+    },
+    [deleteMessageMutation],
+  );
+
   const handleNotepadAdd = useCallback(
-    (entryType: "text" | "code") => {
-      addNotepadMutation.mutate(entryType);
+    (entryType: "text" | "code" | "file" | "image", file?: File) => {
+      if ((entryType === "file" || entryType === "image") && file) {
+        const formData = new FormData();
+        formData.append("entry_type", entryType);
+        formData.append("file", file);
+        addNotepadMutation.mutate(formData);
+      } else {
+        addNotepadMutation.mutate({ entry_type: entryType });
+      }
     },
     [addNotepadMutation],
   );
@@ -399,6 +430,7 @@ export default function TicketDetailPage({
               <EmailThread
                 messages={messages}
                 onTrelloClick={handleTrelloClick}
+                onDeleteMessage={handleDeleteMessage}
               />
             )}
           </div>
@@ -613,7 +645,6 @@ export default function TicketDetailPage({
           <div className="rounded-lg border bg-card p-4 space-y-3">
             <h3 className="text-sm font-medium">Medewerkers</h3>
             <AssigneeSelector
-              ticketId={id}
               assignees={assignees}
               onAdd={handleAddAssignee}
               onRemove={handleRemoveAssignee}
@@ -649,6 +680,7 @@ export default function TicketDetailPage({
         open={trelloOpen}
         onOpenChange={handleTrelloOpenChange}
         messageId={trelloMessageId}
+        messages={messages}
       />
     </div>
   );
