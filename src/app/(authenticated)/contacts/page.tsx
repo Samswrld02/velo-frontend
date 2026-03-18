@@ -60,7 +60,7 @@ export default function ContactsPage() {
     setPage(1);
   }, [showFlagged]);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error: contactsError } = useQuery({
     queryKey: [
       "contacts",
       currentOrganization?.id,
@@ -78,6 +78,13 @@ export default function ContactsPage() {
     enabled: !!currentOrganization,
     placeholderData: (prev) => prev,
   });
+
+  // Show error toast on query failure
+  useEffect(() => {
+    if (contactsError) {
+      toast.error("Fout bij laden van contacten");
+    }
+  }, [contactsError]);
 
   const contacts = data?.data ?? [];
   const meta = data?.meta;
@@ -116,9 +123,11 @@ export default function ContactsPage() {
     }
   }, [deletingContact, deleteMutation]);
 
-  const handleDeleteCancel = useCallback(() => {
-    setConfirmDeleteOpen(false);
-    setDeletingContact(null);
+  const handleDeleteOpenChange = useCallback((open: boolean) => {
+    setConfirmDeleteOpen(open);
+    if (!open) {
+      setDeletingContact(null);
+    }
   }, []);
 
   const handleSearchChange = useCallback(
@@ -179,6 +188,7 @@ export default function ContactsPage() {
               onChange={handleSearchChange}
               placeholder="Zoeken op naam, e-mail of bedrijf..."
               className="pl-9"
+              aria-label="Contacten zoeken"
             />
           </div>
           <Button
@@ -211,22 +221,22 @@ export default function ContactsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/50">
-                  <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
+                  <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
                     Naam
                   </th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
+                  <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
                     E-mail
                   </th>
-                  <th className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground md:table-cell">
+                  <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground md:table-cell">
                     Telefoon
                   </th>
-                  <th className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground lg:table-cell">
+                  <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground lg:table-cell">
                     Bedrijf
                   </th>
-                  <th className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
+                  <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
                     Prioriteit
                   </th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">
+                  <th scope="col" className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">
                     Acties
                   </th>
                 </tr>
@@ -284,7 +294,7 @@ export default function ContactsPage() {
       />
 
       {/* Delete confirmation dialog */}
-      <Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+      <Dialog open={confirmDeleteOpen} onOpenChange={handleDeleteOpenChange}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>Contact verwijderen</DialogTitle>
@@ -297,7 +307,10 @@ export default function ContactsPage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={handleDeleteCancel}>
+            <Button
+              variant="outline"
+              onClick={() => handleDeleteOpenChange(false)}
+            >
               Annuleren
             </Button>
             <Button
@@ -397,22 +410,22 @@ function ContactTableSkeleton() {
       <table className="w-full">
         <thead>
           <tr className="border-b bg-muted/50">
-            <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
+            <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
               Naam
             </th>
-            <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
+            <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
               E-mail
             </th>
-            <th className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground md:table-cell">
+            <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground md:table-cell">
               Telefoon
             </th>
-            <th className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground lg:table-cell">
+            <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground lg:table-cell">
               Bedrijf
             </th>
-            <th className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
+            <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
               Prioriteit
             </th>
-            <th className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">
+            <th scope="col" className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">
               Acties
             </th>
           </tr>

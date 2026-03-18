@@ -85,8 +85,10 @@ export function ContactDialog({
         setForm(initialFormState);
       }
       setErrors({});
+      createMutation.reset();
+      updateMutation.reset();
     }
-  }, [open, contact]);
+  }, [open, contact]); // eslint-disable-line react-hooks/exhaustive-deps -- reset mutations on dialog open only
 
   const validate = useCallback((): boolean => {
     const newErrors: FormErrors = {};
