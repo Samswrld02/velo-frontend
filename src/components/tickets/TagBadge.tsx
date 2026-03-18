@@ -29,6 +29,7 @@ export function TagBadge({ name, color, onRemove, className }: TagBadgeProps) {
             e.stopPropagation();
             onRemove();
           }}
+          aria-label={`${name} verwijderen`}
           className="ml-1 hover:opacity-70 transition-opacity"
         >
           <X className="h-3 w-3" />

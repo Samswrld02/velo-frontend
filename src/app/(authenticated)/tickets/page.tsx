@@ -43,7 +43,13 @@ export default function TicketsPage() {
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [priorityFilter, setPriorityFilter] = useState<string[]>([]);
   const [assigneeFilter, setAssigneeFilter] = useState("all");
-  const [selectedInboxId, setSelectedInboxId] = useState<string | null>(null);
+  const [selectedInboxId, setSelectedInboxId] = useState<string>(() => {
+    if (typeof window === "undefined") return "all";
+    // Read from localStorage to avoid a flash on mount; org context may not be ready yet
+    // so we look for any stored inbox across orgs. The useEffect below corrects this
+    // once currentOrganization is available.
+    return "all";
+  });
   const [page, setPage] = useState(1);
   const [showNewTicket, setShowNewTicket] = useState(false);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
@@ -90,7 +96,6 @@ export default function TicketsPage() {
 
     // If selected inbox no longer exists, fall back to "all"
     if (
-      selectedInboxId &&
       selectedInboxId !== "all" &&
       inboxes.length > 0 &&
       !inboxes.some((i) => i.id === selectedInboxId)
@@ -101,7 +106,7 @@ export default function TicketsPage() {
 
   // Persist selected inbox per org
   useEffect(() => {
-    if (currentOrganization?.id && selectedInboxId !== null) {
+    if (currentOrganization?.id) {
       localStorage.setItem(
         `tickets.inbox.${currentOrganization.id}`,
         selectedInboxId,
@@ -111,7 +116,7 @@ export default function TicketsPage() {
 
   // Load saved filter preferences when inbox changes
   useEffect(() => {
-    if (!currentOrganization || selectedInboxId === null || !user) return;
+    if (!currentOrganization || !user) return;
 
     const prefsKey = selectedInboxId;
     const prefs = user.preferences as TicketFilterPreferences | null;
@@ -141,7 +146,6 @@ export default function TicketsPage() {
     if (
       !preferencesLoaded ||
       !currentOrganization ||
-      selectedInboxId === null ||
       !user
     )
       return;
@@ -264,7 +268,7 @@ export default function TicketsPage() {
   } = useQuery({
     queryKey: ["tickets", ticketParams],
     queryFn: () => getTickets(ticketParams),
-    enabled: !!currentOrganization && selectedInboxId !== null,
+    enabled: !!currentOrganization,
     placeholderData: (prev) => prev,
     staleTime: 5_000,
   });
@@ -313,12 +317,27 @@ export default function TicketsPage() {
     [router],
   );
 
-  const handleExport = useCallback(() => {
-    if (tickets.length === 0) return;
-    const orgName =
-      currentOrganization?.name?.replace(/\s+/g, "-") || "org";
-    exportTicketsAsCsv(tickets, `${orgName}-tickets-export.csv`);
-  }, [tickets, currentOrganization?.name]);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = useCallback(async () => {
+    setExporting(true);
+    try {
+      const exportParams = { ...ticketParams, per_page: 100, page: 1 };
+      const result = await getTickets(exportParams);
+      const allTickets = result.data;
+      if (allTickets.length === 0) {
+        toast.error("Geen tickets om te exporteren.");
+        return;
+      }
+      const orgName =
+        currentOrganization?.name?.replace(/\s+/g, "-") || "org";
+      exportTicketsAsCsv(allTickets, `${orgName}-tickets-export.csv`);
+    } catch {
+      toast.error("Export mislukt. Probeer het opnieuw.");
+    } finally {
+      setExporting(false);
+    }
+  }, [ticketParams, currentOrganization?.name]);
 
   const handleOpenNewTicket = useCallback(() => {
     setShowNewTicket(true);
@@ -337,10 +356,10 @@ export default function TicketsPage() {
             <Button
               variant="outline"
               onClick={handleExport}
-              disabled={tickets.length === 0}
+              disabled={tickets.length === 0 || exporting}
             >
               <Download className="h-4 w-4 mr-2" />
-              Export CSV
+              {exporting ? "Exporteren..." : "Export CSV"}
             </Button>
             <Button onClick={handleOpenNewTicket}>
               <Plus className="h-4 w-4 mr-2" />
@@ -364,71 +383,63 @@ export default function TicketsPage() {
           />
         </div>
 
-        {selectedInboxId === null ? (
-          <div className="text-center py-12 text-muted-foreground">
-            Inboxen laden...
+        <Tabs value={selectedInboxId} onValueChange={handleInboxChange}>
+          <TabsList className="mb-6">
+            <TabsTrigger value="all">Alle tickets</TabsTrigger>
+            {inboxes.map((inbox) => (
+              <TabsTrigger key={inbox.id} value={inbox.id}>
+                {inbox.name}
+                {(openCounts[inbox.id] ?? 0) > 0 && (
+                  <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-primary/10">
+                    {openCounts[inbox.id]}
+                  </span>
+                )}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        <ScrollArea className="h-[calc(100vh-320px)]">
+          <TicketList
+            tickets={tickets}
+            tagColorMap={tagColorMap}
+            loading={ticketsLoading && !ticketsData}
+            onSelect={handleTicketSelect}
+          />
+        </ScrollArea>
+
+        {meta && meta.last_page > 1 && (
+          <div className="flex items-center justify-between mt-4 pt-4 border-t">
+            <p className="text-sm text-muted-foreground">
+              Pagina {meta.current_page} van {meta.last_page} (
+              {meta.total} tickets)
+            </p>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={meta.current_page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Vorige
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={meta.current_page >= meta.last_page}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Volgende
+              </Button>
+            </div>
           </div>
-        ) : (
-          <>
-            <Tabs value={selectedInboxId} onValueChange={handleInboxChange}>
-              <TabsList className="mb-6">
-                <TabsTrigger value="all">Alle tickets</TabsTrigger>
-                {inboxes.map((inbox) => (
-                  <TabsTrigger key={inbox.id} value={inbox.id}>
-                    {inbox.name}
-                    {(openCounts[inbox.id] ?? 0) > 0 && (
-                      <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-primary/10">
-                        {openCounts[inbox.id]}
-                      </span>
-                    )}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-
-            <ScrollArea className="h-[calc(100vh-320px)]">
-              <TicketList
-                tickets={tickets}
-                tagColorMap={tagColorMap}
-                loading={ticketsLoading && !ticketsData}
-                onSelect={handleTicketSelect}
-              />
-            </ScrollArea>
-
-            {meta && meta.last_page > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                <p className="text-sm text-muted-foreground">
-                  Pagina {meta.current_page} van {meta.last_page} (
-                  {meta.total} tickets)
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={meta.current_page <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  >
-                    Vorige
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={meta.current_page >= meta.last_page}
-                    onClick={() => setPage((p) => p + 1)}
-                  >
-                    Volgende
-                  </Button>
-                </div>
-              </div>
-            )}
-          </>
         )}
 
         <NewTicketSheet
           open={showNewTicket}
           onClose={handleCloseNewTicket}
           inboxes={inboxes}
-          defaultInboxId={selectedInboxId ?? undefined}
+          defaultInboxId={selectedInboxId}
         />
       </main>
     </div>

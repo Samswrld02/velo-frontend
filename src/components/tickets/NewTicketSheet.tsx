@@ -45,6 +45,7 @@ export function NewTicketSheet({
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("normal");
   const [loading, setLoading] = useState(false);
+  const [priorityAutoSet, setPriorityAutoSet] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [contactSearch, setContactSearch] = useState("");
   const [contactsLoading, setContactsLoading] = useState(false);
@@ -58,6 +59,7 @@ export function NewTicketSheet({
       setSubject("");
       setDescription("");
       setPriority("normal");
+      setPriorityAutoSet(false);
     }
   }, [open, defaultInboxId, inboxes]);
 
@@ -90,6 +92,9 @@ export function NewTicketSheet({
       const validPriorities = ["low", "normal", "high", "critical"];
       if (contact?.priority && validPriorities.includes(contact.priority)) {
         setPriority(contact.priority);
+        setPriorityAutoSet(true);
+      } else {
+        setPriorityAutoSet(false);
       }
     },
     [contacts],
@@ -221,7 +226,7 @@ export function NewTicketSheet({
 
           <div className="space-y-2">
             <Label htmlFor="priority">Prioriteit</Label>
-            <Select value={priority} onValueChange={(val) => { if (val !== null) setPriority(val); }}>
+            <Select value={priority} onValueChange={(val) => { if (val !== null) { setPriority(val); setPriorityAutoSet(false); } }}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -232,6 +237,11 @@ export function NewTicketSheet({
                 <SelectItem value="critical">Kritiek</SelectItem>
               </SelectContent>
             </Select>
+            {priorityAutoSet && (
+              <p className="text-xs text-muted-foreground">
+                Prioriteit overgenomen van contact
+              </p>
+            )}
           </div>
 
           <Button type="submit" disabled={loading} className="w-full">

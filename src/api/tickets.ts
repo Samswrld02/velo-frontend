@@ -41,10 +41,14 @@ function buildParams(params: TicketQueryParams): URLSearchParams {
     searchParams.append("filter[inbox_id]", params.inbox_id);
   }
   if (params.status && params.status.length > 0) {
-    searchParams.append("filter[status]", params.status.join(","));
+    for (const s of params.status) {
+      searchParams.append("filter[status][]", s);
+    }
   }
   if (params.priority && params.priority.length > 0) {
-    searchParams.append("filter[priority]", params.priority.join(","));
+    for (const p of params.priority) {
+      searchParams.append("filter[priority][]", p);
+    }
   }
   if (params.assignee_id) {
     searchParams.append("filter[assignee_id]", params.assignee_id);
@@ -101,12 +105,14 @@ export async function deleteTicket(id: string): Promise<void> {
 /**
  * Get count of open (new + in_progress) tickets for a single inbox.
  * Uses per_page=1 and reads meta.total from the paginator for efficiency.
+ * Delegates to buildParams for consistent filter serialisation.
  */
 export async function getOpenTicketCount(inboxId: string): Promise<number> {
-  const searchParams = new URLSearchParams();
-  searchParams.append("filter[inbox_id]", inboxId);
-  searchParams.append("filter[status]", "new,in_progress");
-  searchParams.append("per_page", "1");
+  const searchParams = buildParams({
+    inbox_id: inboxId,
+    status: ["new", "in_progress"],
+    per_page: 1,
+  });
 
   const response = await api.get(`/tickets?${searchParams.toString()}`);
   return response.data?.meta?.total ?? 0;
@@ -180,6 +186,8 @@ export function exportTicketsAsCsv(tickets: Ticket[], filename?: string): void {
   const link = document.createElement("a");
   link.href = url;
   link.download = filename ?? "tickets-export.csv";
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(url);
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
 }
