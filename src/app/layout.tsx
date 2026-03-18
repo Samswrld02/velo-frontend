@@ -35,8 +35,8 @@ export default function RootLayout({
           <AuthProvider>
             <OrganizationProvider>
               {children}
+              <Toaster richColors position="top-right" />
             </OrganizationProvider>
-            <Toaster richColors position="top-right" />
           </AuthProvider>
         </QueryProvider>
       </body>

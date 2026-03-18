@@ -4,25 +4,63 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useState,
 } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import type { Organization } from "@/api/types";
 import { getOrganizations } from "@/api/organizations";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
+
+// Helper function to convert hex to HSL
+export const hexToHSL = (hex: string): string => {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!result) return "0 0% 0%";
+
+  let r = parseInt(result[1], 16) / 255;
+  let g = parseInt(result[2], 16) / 255;
+  let b = parseInt(result[3], 16) / 255;
+
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0,
+    s = 0,
+    l = (max + min) / 2;
+
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+
+    switch (max) {
+      case r:
+        h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        break;
+      case g:
+        h = ((b - r) / d + 2) / 6;
+        break;
+      case b:
+        h = ((r - g) / d + 4) / 6;
+        break;
+    }
+  }
+
+  h = Math.round(h * 360);
+  s = Math.round(s * 100);
+  l = Math.round(l * 100);
+
+  return `${h} ${s}% ${l}%`;
+};
 
 interface OrganizationContextValue {
   currentOrganization: Organization | null;
   organizations: Organization[];
-  loading: boolean;
   setCurrentOrganization: (org: Organization) => void;
+  loading: boolean;
 }
 
 const OrganizationContext = createContext<OrganizationContextValue | undefined>(
   undefined,
 );
-
-const STORAGE_KEY = "currentOrganizationId";
 
 export function OrganizationProvider({
   children,
@@ -30,37 +68,81 @@ export function OrganizationProvider({
   children: React.ReactNode;
 }) {
   const { user } = useAuth();
-  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    return localStorage.getItem(STORAGE_KEY);
-  });
+  const [currentOrganization, setCurrentOrganizationState] =
+    useState<Organization | null>(null);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const { data: organizations = [], isLoading } = useQuery({
-    queryKey: ["organizations", user?.id],
-    queryFn: getOrganizations,
-    enabled: !!user,
-    staleTime: 60_000,
-  });
+  const applyBrandColors = useCallback((org: Organization) => {
+    if (org.brand_colors) {
+      const root = document.documentElement;
+      const primaryHSL = hexToHSL(org.brand_colors.primary);
 
-  const currentOrganization =
-    organizations.find((o) => o.id === selectedOrgId) ??
-    organizations[0] ??
-    null;
-
-  const setCurrentOrganization = useCallback((org: Organization) => {
-    setSelectedOrgId(org.id);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, org.id);
+      root.style.setProperty("--primary", primaryHSL);
+      root.style.setProperty("--ring", primaryHSL);
+      root.style.setProperty("--sidebar-primary", primaryHSL);
+      root.style.setProperty("--sidebar-ring", primaryHSL);
     }
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setOrganizations([]);
+      setCurrentOrganizationState(null);
+      localStorage.removeItem("currentOrganizationId");
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    getOrganizations()
+      .then((orgs) => {
+        if (cancelled) return;
+        setOrganizations(orgs);
+
+        const storedId = localStorage.getItem("currentOrganizationId");
+        const orgToSet =
+          (storedId && orgs.find((o) => o.id === storedId)) ||
+          orgs[0] ||
+          null;
+
+        if (orgToSet) {
+          setCurrentOrganizationState(orgToSet);
+          localStorage.setItem("currentOrganizationId", orgToSet.id);
+          applyBrandColors(orgToSet);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("Error fetching organizations:", err);
+        toast.error("Fout bij ophalen van organisaties.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, applyBrandColors]);
+
+  const setCurrentOrganization = useCallback(
+    (org: Organization) => {
+      setCurrentOrganizationState(org);
+      localStorage.setItem("currentOrganizationId", org.id);
+      applyBrandColors(org);
+    },
+    [applyBrandColors],
+  );
 
   return (
     <OrganizationContext.Provider
       value={{
         currentOrganization,
         organizations,
-        loading: isLoading,
         setCurrentOrganization,
+        loading,
       }}
     >
       {children}

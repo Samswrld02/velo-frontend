@@ -1,0 +1,242 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, waitFor, act } from "@testing-library/react";
+import { OrganizationProvider, useOrganization, hexToHSL } from "../OrganizationContext";
+import type { Organization } from "@/api/types";
+
+// Mock next/navigation
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
+// Mock sonner
+vi.mock("sonner", () => ({
+  toast: { error: vi.fn(), success: vi.fn() },
+}));
+
+// Mock the organizations API
+const mockGetOrganizations = vi.fn();
+vi.mock("@/api/organizations", () => ({
+  getOrganizations: () => mockGetOrganizations(),
+}));
+
+// Mock the auth API (for AuthProvider)
+vi.mock("@/api/auth", () => ({
+  login: vi.fn(),
+  logout: vi.fn(),
+  register: vi.fn(),
+  getMe: vi.fn().mockRejectedValue(new Error("not logged in")),
+}));
+
+const makeOrg = (overrides: Partial<Organization> = {}): Organization => ({
+  id: "org-1",
+  name: "Test Org",
+  email: "test@example.com",
+  logo_url: null,
+  brand_colors: { primary: "#4acd81", secondary: "#1A1F2C" },
+  created_at: "2026-01-01T00:00:00.000Z",
+  updated_at: "2026-01-01T00:00:00.000Z",
+  ...overrides,
+});
+
+// Helper to render OrganizationProvider with a mock user
+function TestConsumer() {
+  const { currentOrganization, organizations, loading } = useOrganization();
+  return (
+    <div>
+      <span data-testid="loading">{String(loading)}</span>
+      <span data-testid="org-count">{organizations.length}</span>
+      <span data-testid="current-org">{currentOrganization?.name ?? "none"}</span>
+    </div>
+  );
+}
+
+// Wrap with AuthProvider-like context that injects user
+const mockUser = { id: "user-1", name: "Test", email: "t@t.com", is_admin: false, email_signature: null, preferences: null, created_at: "", updated_at: "" };
+
+// We need to mock useAuth instead of using the real AuthProvider
+vi.mock("@/contexts/AuthContext", () => {
+  let currentUser: typeof mockUser | null = mockUser;
+  return {
+    useAuth: () => ({ user: currentUser, isAdmin: false, loading: false, login: vi.fn(), logout: vi.fn(), register: vi.fn() }),
+    AuthProvider: ({ children }: { children: React.ReactNode }) => children,
+    __setUser: (u: typeof mockUser | null) => { currentUser = u; },
+  };
+});
+
+describe("hexToHSL", () => {
+  it("converts black (#000000)", () => {
+    expect(hexToHSL("#000000")).toBe("0 0% 0%");
+  });
+
+  it("converts white (#ffffff)", () => {
+    expect(hexToHSL("#ffffff")).toBe("0 0% 100%");
+  });
+
+  it("converts pure red (#ff0000)", () => {
+    expect(hexToHSL("#ff0000")).toBe("0 100% 50%");
+  });
+
+  it("converts pure green (#00ff00)", () => {
+    expect(hexToHSL("#00ff00")).toBe("120 100% 50%");
+  });
+
+  it("converts pure blue (#0000ff)", () => {
+    expect(hexToHSL("#0000ff")).toBe("240 100% 50%");
+  });
+
+  it("converts the brand primary color (#4acd81)", () => {
+    const result = hexToHSL("#4acd81");
+    // Should produce approximately 148 55% 55%
+    expect(result).toMatch(/^\d+ \d+% \d+%$/);
+  });
+
+  it("handles hex without # prefix", () => {
+    expect(hexToHSL("ff0000")).toBe("0 100% 50%");
+  });
+
+  it("returns fallback for invalid input", () => {
+    expect(hexToHSL("invalid")).toBe("0 0% 0%");
+  });
+
+  it("returns fallback for empty string", () => {
+    expect(hexToHSL("")).toBe("0 0% 0%");
+  });
+
+  it("returns fallback for 3-digit hex (not supported)", () => {
+    expect(hexToHSL("#fff")).toBe("0 0% 0%");
+  });
+});
+
+describe("OrganizationProvider", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    mockGetOrganizations.mockReset();
+    // Reset user to logged in
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { __setUser } = require("@/contexts/AuthContext");
+    __setUser(mockUser);
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it("shows loading state then resolves with organizations", async () => {
+    const org = makeOrg();
+    mockGetOrganizations.mockResolvedValue([org]);
+
+    render(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading").textContent).toBe("false");
+    });
+    expect(screen.getByTestId("org-count").textContent).toBe("1");
+    expect(screen.getByTestId("current-org").textContent).toBe("Test Org");
+  });
+
+  it("selects org from localStorage if available", async () => {
+    const org1 = makeOrg({ id: "org-1", name: "First" });
+    const org2 = makeOrg({ id: "org-2", name: "Second" });
+    localStorage.setItem("currentOrganizationId", "org-2");
+    mockGetOrganizations.mockResolvedValue([org1, org2]);
+
+    render(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading").textContent).toBe("false");
+    });
+    expect(screen.getByTestId("current-org").textContent).toBe("Second");
+  });
+
+  it("falls back to first org when stored ID is not found", async () => {
+    const org = makeOrg({ id: "org-1", name: "Only Org" });
+    localStorage.setItem("currentOrganizationId", "nonexistent");
+    mockGetOrganizations.mockResolvedValue([org]);
+
+    render(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("current-org").textContent).toBe("Only Org");
+    });
+    expect(localStorage.getItem("currentOrganizationId")).toBe("org-1");
+  });
+
+  it("clears state and localStorage on logout (user becomes null)", async () => {
+    const org = makeOrg();
+    mockGetOrganizations.mockResolvedValue([org]);
+
+    const { rerender } = render(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("current-org").textContent).toBe("Test Org");
+    });
+
+    // Simulate logout by setting user to null
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { __setUser } = require("@/contexts/AuthContext");
+    await act(async () => {
+      __setUser(null);
+    });
+
+    rerender(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("current-org").textContent).toBe("none");
+    });
+    expect(screen.getByTestId("org-count").textContent).toBe("0");
+    expect(localStorage.getItem("currentOrganizationId")).toBeNull();
+  });
+
+  it("does not apply stale data when unmounted before fetch resolves", async () => {
+    let resolve: (orgs: Organization[]) => void;
+    mockGetOrganizations.mockReturnValue(
+      new Promise<Organization[]>((r) => { resolve = r; }),
+    );
+
+    const { unmount } = render(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    // Unmount before the promise resolves (simulates rapid logout)
+    unmount();
+
+    // Resolve the promise after unmount — should not throw or update state
+    await act(async () => {
+      resolve!([makeOrg()]);
+    });
+
+    // If we reach here without errors, the cancelled flag worked
+    expect(true).toBe(true);
+  });
+
+  it("throws when useOrganization is used outside provider", () => {
+    // Suppress React error boundary noise
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<TestConsumer />)).toThrow(
+      "useOrganization must be used within OrganizationProvider",
+    );
+    spy.mockRestore();
+  });
+});

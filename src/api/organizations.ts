@@ -2,22 +2,32 @@ import api from "./client";
 import type { Organization } from "./types";
 
 export async function getOrganizations(): Promise<Organization[]> {
-  const response = await api.get("/organizations");
-  const data = response.data;
-  return Array.isArray(data) ? data : data.data ?? [];
+  const { data } = await api.get<Organization[]>("/organizations");
+  return data;
 }
 
 export async function updateOrganization(
   id: string,
-  data: Partial<Pick<Organization, "name" | "email" | "brand_colors">>,
+  payload: Partial<
+    Pick<Organization, "name" | "email" | "logo_url" | "brand_colors">
+  >,
 ): Promise<Organization> {
-  const response = await api.patch(`/organizations/${id}`, data);
-  return response.data;
+  const { data } = await api.patch<Organization>(
+    `/organizations/${id}`,
+    payload,
+  );
+  return data;
 }
 
-export async function uploadLogo(id: string, file: File): Promise<Organization> {
-  const formData = new FormData();
-  formData.append("logo", file);
-  const response = await api.post(`/organizations/${id}/logo`, formData);
-  return response.data;
+export async function uploadLogo(
+  id: string,
+  file: File,
+): Promise<Organization> {
+  const form = new FormData();
+  form.append("logo", file);
+  const { data } = await api.post<Organization>(
+    `/organizations/${id}/logo`,
+    form,
+  );
+  return data;
 }
