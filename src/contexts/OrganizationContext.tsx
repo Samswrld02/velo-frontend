@@ -4,9 +4,9 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useState,
 } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { Organization } from "@/api/types";
 import { getOrganizations } from "@/api/organizations";
 import { useAuth } from "./AuthContext";
@@ -30,51 +30,25 @@ export function OrganizationProvider({
   children: React.ReactNode;
 }) {
   const { user } = useAuth();
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
-  const [currentOrganization, setCurrentOrgState] =
-    useState<Organization | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem(STORAGE_KEY);
+  });
 
-  useEffect(() => {
-    if (!user) {
-      setOrganizations([]);
-      setCurrentOrgState(null);
-      setLoading(false);
-      return;
-    }
+  const { data: organizations = [], isLoading } = useQuery({
+    queryKey: ["organizations", user?.id],
+    queryFn: getOrganizations,
+    enabled: !!user,
+    staleTime: 60_000,
+  });
 
-    let cancelled = false;
-
-    getOrganizations()
-      .then((orgs) => {
-        if (cancelled) return;
-        setOrganizations(orgs);
-
-        // Restore previously selected org from localStorage
-        const storedId =
-          typeof window !== "undefined"
-            ? localStorage.getItem(STORAGE_KEY)
-            : null;
-        const restored = storedId ? orgs.find((o) => o.id === storedId) : null;
-        setCurrentOrgState(restored ?? orgs[0] ?? null);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setOrganizations([]);
-          setCurrentOrgState(null);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
+  const currentOrganization =
+    organizations.find((o) => o.id === selectedOrgId) ??
+    organizations[0] ??
+    null;
 
   const setCurrentOrganization = useCallback((org: Organization) => {
-    setCurrentOrgState(org);
+    setSelectedOrgId(org.id);
     if (typeof window !== "undefined") {
       localStorage.setItem(STORAGE_KEY, org.id);
     }
@@ -85,7 +59,7 @@ export function OrganizationProvider({
       value={{
         currentOrganization,
         organizations,
-        loading,
+        loading: isLoading,
         setCurrentOrganization,
       }}
     >

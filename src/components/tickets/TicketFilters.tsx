@@ -112,7 +112,7 @@ export function TicketFilters({
         >
           <div className="flex items-center gap-2">
             <SelectValue>{getDisplayLabel()}</SelectValue>
-            {isFiltered && <Check className="h-4 w-4 text-primary" />}
+            {assigneeFilter !== "all" && <Check className="h-4 w-4 text-primary" />}
           </div>
         </SelectTrigger>
         <SelectContent>

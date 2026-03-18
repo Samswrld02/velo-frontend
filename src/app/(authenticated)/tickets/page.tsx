@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TicketList } from "@/components/tickets/TicketList";
 import { TicketFilters } from "@/components/tickets/TicketFilters";
@@ -20,15 +19,20 @@ import {
 import { getProfiles, updateProfile } from "@/api/profiles";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
+import { cn } from "@/lib/utils";
 import api from "@/api/client";
 import type { Inbox, Ticket } from "@/api/types";
 
+interface InboxFilterPrefs {
+  statuses: string[];
+  priorities: string[];
+  assigneeFilter?: string;
+}
+
 interface TicketFilterPreferences {
   ticketFilters?: {
-    [inboxId: string]: {
-      statuses: string[];
-      priorities: string[];
-      assigneeFilter?: string;
+    [orgId: string]: {
+      [inboxId: string]: InboxFilterPrefs;
     };
   };
 }
@@ -118,10 +122,10 @@ export default function TicketsPage() {
   useEffect(() => {
     if (!currentOrganization || !user) return;
 
-    const prefsKey = selectedInboxId;
+    const orgId = currentOrganization.id;
     const prefs = user.preferences as TicketFilterPreferences | null;
-    if (prefs?.ticketFilters?.[prefsKey]) {
-      const saved = prefs.ticketFilters[prefsKey];
+    const saved = prefs?.ticketFilters?.[orgId]?.[selectedInboxId];
+    if (saved) {
       setStatusFilter(saved.statuses || []);
       setPriorityFilter(saved.priorities || []);
       setAssigneeFilter(saved.assigneeFilter || "all");
@@ -153,18 +157,22 @@ export default function TicketsPage() {
     clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(async () => {
       try {
+        const orgId = currentOrganization.id;
         const basePrefs = savedPreferencesRef.current || {};
-        const ticketFilters = { ...basePrefs.ticketFilters };
+        const orgFilters = { ...basePrefs.ticketFilters?.[orgId] };
 
-        ticketFilters[selectedInboxId] = {
+        orgFilters[selectedInboxId] = {
           statuses: statusFilter,
           priorities: priorityFilter,
           assigneeFilter: assigneeFilter,
         };
 
-        const updatedPrefs = {
+        const updatedPrefs: TicketFilterPreferences = {
           ...basePrefs,
-          ticketFilters,
+          ticketFilters: {
+            ...basePrefs.ticketFilters,
+            [orgId]: orgFilters,
+          },
         };
 
         await updateProfile(user.id, {
@@ -215,7 +223,7 @@ export default function TicketsPage() {
       return Object.fromEntries(entries) as Record<string, number>;
     },
     enabled: inboxIds.length > 0,
-    staleTime: 10_000,
+    staleTime: 60_000,
   });
 
   // Fetch profiles for assignee filter
@@ -329,6 +337,11 @@ export default function TicketsPage() {
         toast.error("Geen tickets om te exporteren.");
         return;
       }
+      if (result.meta?.total > 100) {
+        toast.warning(
+          `Export beperkt tot 100 van ${result.meta.total} tickets.`,
+        );
+      }
       const orgName =
         currentOrganization?.name?.replace(/\s+/g, "-") || "org";
       exportTicketsAsCsv(allTickets, `${orgName}-tickets-export.csv`);
@@ -383,21 +396,45 @@ export default function TicketsPage() {
           />
         </div>
 
-        <Tabs value={selectedInboxId} onValueChange={handleInboxChange}>
-          <TabsList className="mb-6">
-            <TabsTrigger value="all">Alle tickets</TabsTrigger>
-            {inboxes.map((inbox) => (
-              <TabsTrigger key={inbox.id} value={inbox.id}>
-                {inbox.name}
-                {(openCounts[inbox.id] ?? 0) > 0 && (
-                  <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-primary/10">
-                    {openCounts[inbox.id]}
-                  </span>
-                )}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <nav
+          aria-label="Inbox selectie"
+          className="mb-6 inline-flex w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px]"
+        >
+          <button
+            type="button"
+            onClick={() => handleInboxChange("all")}
+            className={cn(
+              "inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
+              selectedInboxId === "all"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-foreground/60 hover:text-foreground",
+            )}
+            aria-current={selectedInboxId === "all" ? "true" : undefined}
+          >
+            Alle tickets
+          </button>
+          {inboxes.map((inbox) => (
+            <button
+              type="button"
+              key={inbox.id}
+              onClick={() => handleInboxChange(inbox.id)}
+              className={cn(
+                "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
+                selectedInboxId === inbox.id
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-foreground/60 hover:text-foreground",
+              )}
+              aria-current={selectedInboxId === inbox.id ? "true" : undefined}
+            >
+              {inbox.name}
+              {(openCounts[inbox.id] ?? 0) > 0 && (
+                <span className="px-2 py-0.5 text-xs rounded-full bg-primary/10">
+                  {openCounts[inbox.id]}
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
 
         <ScrollArea className="h-[calc(100vh-320px)]">
           <TicketList

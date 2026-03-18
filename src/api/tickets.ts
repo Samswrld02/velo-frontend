@@ -34,7 +34,7 @@ export interface UpdateTicketData {
   tags?: string[];
 }
 
-function buildParams(params: TicketQueryParams): URLSearchParams {
+export function buildParams(params: TicketQueryParams): URLSearchParams {
   const searchParams = new URLSearchParams();
 
   if (params.inbox_id) {
@@ -137,6 +137,7 @@ export async function createTag(data: {
 // --- CSV Export (client-side) ---
 
 export function exportTicketsAsCsv(tickets: Ticket[], filename?: string): void {
+  if (typeof document === "undefined") return;
   if (tickets.length === 0) return;
 
   const headers = [
