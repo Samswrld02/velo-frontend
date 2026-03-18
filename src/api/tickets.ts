@@ -1,0 +1,194 @@
+import api from "./client";
+import type { Ticket, TicketTag, PaginatedResponse } from "./types";
+
+export interface TicketQueryParams {
+  inbox_id?: string;
+  status?: string[];
+  priority?: string[];
+  assignee_id?: string;
+  tag?: string;
+  search?: string;
+  sort?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface CreateTicketData {
+  inbox_id: string;
+  requester_id: string;
+  subject: string;
+  description?: string;
+  priority?: "low" | "normal" | "high" | "critical";
+  type?: "incident" | "question" | "task" | "change";
+  channel?: "email" | "portal" | "api" | "phone" | "chat";
+  tags?: string[];
+}
+
+export interface UpdateTicketData {
+  subject?: string;
+  description?: string;
+  status?: string;
+  priority?: string;
+  type?: string;
+  channel?: string;
+  tags?: string[];
+}
+
+export function buildParams(params: TicketQueryParams): URLSearchParams {
+  const searchParams = new URLSearchParams();
+
+  if (params.inbox_id) {
+    searchParams.append("filter[inbox_id]", params.inbox_id);
+  }
+  if (params.status && params.status.length > 0) {
+    for (const s of params.status) {
+      searchParams.append("filter[status][]", s);
+    }
+  }
+  if (params.priority && params.priority.length > 0) {
+    for (const p of params.priority) {
+      searchParams.append("filter[priority][]", p);
+    }
+  }
+  if (params.assignee_id) {
+    searchParams.append("filter[assignee_id]", params.assignee_id);
+  }
+  if (params.tag) {
+    searchParams.append("filter[tag]", params.tag);
+  }
+  if (params.search) {
+    searchParams.append("filter[search]", params.search);
+  }
+  if (params.sort) {
+    searchParams.append("sort", params.sort);
+  }
+  if (params.page) {
+    searchParams.append("page", params.page.toString());
+  }
+  if (params.per_page) {
+    searchParams.append("per_page", params.per_page.toString());
+  }
+
+  return searchParams;
+}
+
+export async function getTickets(
+  params: TicketQueryParams,
+): Promise<PaginatedResponse<Ticket>> {
+  const searchParams = buildParams(params);
+  const response = await api.get(`/tickets?${searchParams.toString()}`);
+  return response.data;
+}
+
+export async function getTicket(id: string): Promise<Ticket> {
+  const response = await api.get(`/tickets/${id}`);
+  return response.data;
+}
+
+export async function createTicket(data: CreateTicketData): Promise<Ticket> {
+  const response = await api.post("/tickets", data);
+  return response.data;
+}
+
+export async function updateTicket(
+  id: string,
+  data: UpdateTicketData,
+): Promise<Ticket> {
+  const response = await api.patch(`/tickets/${id}`, data);
+  return response.data;
+}
+
+export async function deleteTicket(id: string): Promise<void> {
+  await api.delete(`/tickets/${id}`);
+}
+
+/**
+ * Get count of open (new + in_progress) tickets for a single inbox.
+ * Uses per_page=1 and reads meta.total from the paginator for efficiency.
+ * Delegates to buildParams for consistent filter serialisation.
+ */
+export async function getOpenTicketCount(inboxId: string): Promise<number> {
+  const searchParams = buildParams({
+    inbox_id: inboxId,
+    status: ["new", "in_progress"],
+    per_page: 1,
+  });
+
+  const response = await api.get(`/tickets?${searchParams.toString()}`);
+  return response.data?.meta?.total ?? 0;
+}
+
+// --- Tags ---
+
+export async function getTags(): Promise<TicketTag[]> {
+  const response = await api.get("/tags");
+  const data = response.data;
+  return Array.isArray(data) ? data : data.data ?? [];
+}
+
+export async function createTag(data: {
+  name: string;
+  color: string;
+}): Promise<TicketTag> {
+  const response = await api.post("/tags", data);
+  return response.data;
+}
+
+// --- CSV Export (client-side) ---
+
+export function exportTicketsAsCsv(tickets: Ticket[], filename?: string): void {
+  if (typeof document === "undefined") return;
+  if (tickets.length === 0) return;
+
+  const headers = [
+    "ticket_number",
+    "subject",
+    "status",
+    "priority",
+    "type",
+    "channel",
+    "tags",
+    "requester_name",
+    "requester_email",
+    "created_at",
+  ];
+
+  const escapeCsv = (value: string | null | undefined): string => {
+    if (value == null) return "";
+    let str = String(value);
+    // Prevent CSV formula injection
+    if (/^[=+\-@]/.test(str)) {
+      str = "\t" + str;
+    }
+    if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const rows = tickets.map((t) =>
+    [
+      t.ticket_number,
+      escapeCsv(t.subject),
+      t.status,
+      t.priority,
+      t.type,
+      t.channel,
+      escapeCsv((t.tags ?? []).join(", ")),
+      escapeCsv(t.requester?.name),
+      escapeCsv(t.requester?.email),
+      t.created_at,
+    ].join(","),
+  );
+
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename ?? "tickets-export.csv";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+}

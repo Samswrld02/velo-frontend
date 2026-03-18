@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { OrganizationProvider } from "@/contexts/OrganizationContext";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,12 +31,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AuthProvider>
-          <OrganizationProvider>
-            {children}
-            <Toaster richColors position="top-right" />
-          </OrganizationProvider>
-        </AuthProvider>
+        <QueryProvider>
+          <AuthProvider>
+            <OrganizationProvider>
+              {children}
+              <Toaster richColors position="top-right" />
+            </OrganizationProvider>
+          </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );
