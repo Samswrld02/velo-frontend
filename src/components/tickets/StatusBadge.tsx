@@ -33,7 +33,10 @@ const statusConfig: Record<Status, { label: string; className: string }> = {
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const config = statusConfig[status];
+  const config = statusConfig[status as Status] ?? {
+    label: status,
+    className: "bg-muted text-muted-foreground border-border",
+  };
 
   return (
     <Badge variant="outline" className={cn("font-medium", config.className)}>

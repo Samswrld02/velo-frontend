@@ -44,10 +44,10 @@ const statusOptions = [
 ];
 
 const priorityOptions = [
-  { value: "low", label: "Low" },
-  { value: "normal", label: "Normal" },
-  { value: "high", label: "High" },
-  { value: "critical", label: "Critical" },
+  { value: "low", label: "Laag" },
+  { value: "normal", label: "Normaal" },
+  { value: "high", label: "Hoog" },
+  { value: "critical", label: "Kritiek" },
 ];
 
 export function TicketFilters({
@@ -82,7 +82,10 @@ export function TicketFilters({
     [priorityFilter, onPriorityChange],
   );
 
-  const isFiltered = assigneeFilter !== "all";
+  const isFiltered =
+    assigneeFilter !== "all" ||
+    statusFilter.length > 0 ||
+    priorityFilter.length > 0;
 
   const getDisplayLabel = useCallback(() => {
     if (assigneeFilter === "all") return "Alle tickets";

@@ -3,7 +3,8 @@ import type { User } from "./types";
 
 export async function getProfiles(): Promise<User[]> {
   const response = await api.get("/profiles");
-  return response.data;
+  const data = response.data;
+  return Array.isArray(data) ? data : data.data ?? [];
 }
 
 export async function updateProfile(

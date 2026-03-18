@@ -116,7 +116,8 @@ export async function getOpenTicketCount(inboxId: string): Promise<number> {
 
 export async function getTags(): Promise<TicketTag[]> {
   const response = await api.get("/tags");
-  return response.data;
+  const data = response.data;
+  return Array.isArray(data) ? data : data.data ?? [];
 }
 
 export async function createTag(data: {
@@ -147,7 +148,11 @@ export function exportTicketsAsCsv(tickets: Ticket[], filename?: string): void {
 
   const escapeCsv = (value: string | null | undefined): string => {
     if (value == null) return "";
-    const str = String(value);
+    let str = String(value);
+    // Prevent CSV formula injection
+    if (/^[=+\-@]/.test(str)) {
+      str = "\t" + str;
+    }
     if (str.includes(",") || str.includes('"') || str.includes("\n")) {
       return `"${str.replace(/"/g, '""')}"`;
     }

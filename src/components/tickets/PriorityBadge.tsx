@@ -44,8 +44,14 @@ const priorityConfig: Record<
   },
 };
 
+const fallbackConfig = {
+  label: "Onbekend",
+  className: "bg-muted text-muted-foreground border-border",
+  icon: AlertCircle,
+};
+
 export function PriorityBadge({ priority }: PriorityBadgeProps) {
-  const config = priorityConfig[priority];
+  const config = priorityConfig[priority as Priority] ?? fallbackConfig;
   const Icon = config.icon;
 
   return (

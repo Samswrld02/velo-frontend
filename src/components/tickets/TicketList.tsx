@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { nl } from "date-fns/locale";
 import { StatusBadge } from "./StatusBadge";
@@ -41,13 +40,6 @@ export function TicketList({
   loading,
   onSelect,
 }: TicketListProps) {
-  const handleClick = useCallback(
-    (ticket: Ticket) => {
-      onSelect(ticket);
-    },
-    [onSelect],
-  );
-
   if (loading) {
     return (
       <div className="space-y-2">
@@ -76,7 +68,7 @@ export function TicketList({
         <Card
           key={ticket.id}
           className="cursor-pointer hover:bg-accent/50 transition-colors"
-          onClick={() => handleClick(ticket)}
+          onClick={() => onSelect(ticket)}
         >
           <CardContent className="p-4">
             <div className="flex items-start justify-between gap-4">

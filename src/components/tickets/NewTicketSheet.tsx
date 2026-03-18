@@ -52,7 +52,8 @@ export function NewTicketSheet({
   // Set default inbox when opening
   useEffect(() => {
     if (open) {
-      setSelectedInbox(defaultInboxId ?? inboxes[0]?.id ?? "");
+      const inboxId = defaultInboxId && defaultInboxId !== "all" ? defaultInboxId : inboxes[0]?.id ?? "";
+      setSelectedInbox(inboxId);
       setSelectedContact("");
       setSubject("");
       setDescription("");
@@ -86,7 +87,8 @@ export function NewTicketSheet({
     (contactId: string) => {
       setSelectedContact(contactId);
       const contact = contacts.find((c) => c.id === contactId);
-      if (contact?.priority) {
+      const validPriorities = ["low", "normal", "high", "critical"];
+      if (contact?.priority && validPriorities.includes(contact.priority)) {
         setPriority(contact.priority);
       }
     },
@@ -224,10 +226,10 @@ export function NewTicketSheet({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="low">Low</SelectItem>
-                <SelectItem value="normal">Normal</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-                <SelectItem value="critical">Critical</SelectItem>
+                <SelectItem value="low">Laag</SelectItem>
+                <SelectItem value="normal">Normaal</SelectItem>
+                <SelectItem value="high">Hoog</SelectItem>
+                <SelectItem value="critical">Kritiek</SelectItem>
               </SelectContent>
             </Select>
           </div>

@@ -3,7 +3,8 @@ import type { Organization } from "./types";
 
 export async function getOrganizations(): Promise<Organization[]> {
   const response = await api.get("/organizations");
-  return response.data;
+  const data = response.data;
+  return Array.isArray(data) ? data : data.data ?? [];
 }
 
 export async function updateOrganization(
@@ -17,8 +18,6 @@ export async function updateOrganization(
 export async function uploadLogo(id: string, file: File): Promise<Organization> {
   const formData = new FormData();
   formData.append("logo", file);
-  const response = await api.post(`/organizations/${id}/logo`, formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const response = await api.post(`/organizations/${id}/logo`, formData);
   return response.data;
 }
