@@ -93,7 +93,7 @@ export default function TicketDetailPage({
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
 
   // --- Queries ---
-  const { data: ticket, isLoading: isLoadingTicket, isError: isTicketError } = useQuery({
+  const { data: ticket, isLoading: isLoadingTicket, isError: isTicketError, error: ticketError } = useQuery({
     queryKey: ["ticket", id],
     queryFn: () => getTicket(id),
   });
@@ -116,10 +116,15 @@ export default function TicketDetailPage({
   // --- Error handling ---
   useEffect(() => {
     if (isTicketError) {
-      toast.error("Ticket niet gevonden.");
+      const status = (ticketError as { response?: { status?: number } })?.response?.status;
+      if (status === 403) {
+        toast.error("Geen toegang tot dit ticket.");
+      } else {
+        toast.error("Ticket niet gevonden.");
+      }
       router.replace("/tickets");
     }
-  }, [isTicketError, router]);
+  }, [isTicketError, ticketError, router]);
 
   // --- Mutations ---
   const updateMutation = useMutation({
@@ -227,8 +232,12 @@ export default function TicketDetailPage({
   const handleSendReply = useCallback(() => {
     const body = replyBody.trim();
     if (!body || body === "<p></p>") return;
-    replyMutation.mutate(body);
-  }, [replyBody, replyMutation]);
+    const signature = user?.email_signature;
+    const fullBody = signature
+      ? `${body}<br><p style="color:#6b7280;font-style:italic;white-space:pre-wrap">${signature}</p>`
+      : body;
+    replyMutation.mutate(fullBody);
+  }, [replyBody, replyMutation, user?.email_signature]);
 
   const handleSendNote = useCallback(() => {
     const body = noteBody.trim();
