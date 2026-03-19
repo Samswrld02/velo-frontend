@@ -23,7 +23,6 @@ vi.mock("@/api/organizations", () => ({
 vi.mock("@/api/auth", () => ({
   login: vi.fn(),
   logout: vi.fn(),
-  register: vi.fn(),
   getMe: vi.fn().mockRejectedValue(new Error("not logged in")),
 }));
 
@@ -57,7 +56,7 @@ const mockUser = { id: "user-1", name: "Test", email: "t@t.com", is_admin: false
 vi.mock("@/contexts/AuthContext", () => {
   let currentUser: typeof mockUser | null = mockUser;
   return {
-    useAuth: () => ({ user: currentUser, isAdmin: false, loading: false, login: vi.fn(), logout: vi.fn(), register: vi.fn() }),
+    useAuth: () => ({ user: currentUser, isAdmin: false, loading: false, login: vi.fn(), logout: vi.fn() }),
     AuthProvider: ({ children }: { children: React.ReactNode }) => children,
     __setUser: (u: typeof mockUser | null) => { currentUser = u; },
   };
