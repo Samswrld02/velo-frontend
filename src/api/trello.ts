@@ -5,6 +5,11 @@ import type {
   TicketTrelloConnection,
 } from "./types";
 
+export async function getTrelloOAuthUrl(): Promise<string> {
+  const { data } = await api.get<{ url: string }>("/trello/oauth-url");
+  return data.url;
+}
+
 export async function getTrelloBoards(): Promise<TrelloBoard[]> {
   const { data } = await api.get("/trello/boards");
   return data ?? [];

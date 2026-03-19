@@ -8,6 +8,7 @@ import { Mail, RefreshCw, Link2, Unlink, ExternalLink } from "lucide-react";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import { getInboxes, syncGmailInbox } from "@/api/inboxes";
 import { updateOrganization } from "@/api/organizations";
+import { getTrelloOAuthUrl } from "@/api/trello";
 import type { Inbox } from "@/api/types";
 import {
   Card,
@@ -135,23 +136,17 @@ export default function KoppelingenPage() {
     };
   }, []);
 
-  const handleConnectTrello = useCallback(() => {
-    const apiKey = process.env.NEXT_PUBLIC_TRELLO_API_KEY;
-    if (!apiKey) {
-      toast.error("Trello API Key is niet geconfigureerd.");
+  const handleConnectTrello = useCallback(async () => {
+    setTrelloConnecting(true);
+    let authUrl: string;
+    try {
+      authUrl = await getTrelloOAuthUrl();
+    } catch {
+      toast.error("Kon Trello OAuth URL niet ophalen.");
+      setTrelloConnecting(false);
       return;
     }
-
-    const returnUrl = window.location.origin;
-    const authUrl =
-      `https://trello.com/1/authorize?` +
-      `expiration=never` +
-      `&name=Velo%20Helpdesk` +
-      `&scope=read,write` +
-      `&response_type=token` +
-      `&callback_method=postMessage` +
-      `&return_url=${encodeURIComponent(returnUrl)}` +
-      `&key=${apiKey}`;
+    setTrelloConnecting(false);
 
     const popup = window.open(authUrl, "trello-auth", "width=600,height=700");
 
