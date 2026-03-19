@@ -3,6 +3,7 @@ export interface User {
   email: string;
   name: string;
   is_admin: boolean;
+  active: boolean;
   email_signature: string | null;
   preferences: Record<string, unknown> | null;
   created_at: string;
@@ -13,8 +14,14 @@ export interface Organization {
   id: string;
   name: string;
   email: string | null;
+  external_ref: string | null;
+  phone: string | null;
+  address: string | null;
+  email_address: string | null;
   logo_url: string | null;
   brand_colors: { primary: string; secondary: string };
+  discord_critical_role_id: string | null;
+  default_email_template_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -169,7 +176,8 @@ export interface EmailTemplate {
   id: string;
   name: string;
   subject: string;
-  body: string;
+  body_html: string;
+  body_text: string | null;
   available_variables: string[];
   organization_id: string | null;
   created_at: string;
@@ -181,8 +189,9 @@ export interface InboxAutomationRule {
   inbox_id: string;
   name: string;
   event_type: string;
-  conditions: Record<string, unknown>;
+  conditions: unknown[] | null;
   is_active: boolean;
+  actions?: InboxAutomationAction[];
   created_at: string;
   updated_at: string;
 }
@@ -191,9 +200,16 @@ export interface InboxAutomationAction {
   id: string;
   rule_id: string;
   action_type: string;
-  action_config: Record<string, unknown>;
+  action_config: {
+    to_email?: string | null;
+    template_id?: string | null;
+    subject?: string | null;
+    body?: string | null;
+  };
   template_id: string | null;
   order_index: number;
+  template?: EmailTemplate | null;
+  created_at: string;
 }
 
 export interface EmailBlockPattern {
@@ -201,7 +217,9 @@ export interface EmailBlockPattern {
   pattern: string;
   match_type: "contains" | "starts_with" | "exact" | "regex";
   organization_id: string;
-  created_at: string;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string | null;
 }
 
 export interface CrmPipeline {

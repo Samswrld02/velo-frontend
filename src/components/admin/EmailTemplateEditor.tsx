@@ -1,0 +1,159 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { RichTextEditor } from "@/components/tickets/RichTextEditor";
+import type { EmailTemplate } from "@/api/types";
+
+const COMMON_VARIABLES = [
+  "{{ticket_number}}",
+  "{{ticket_subject}}",
+  "{{customer_name}}",
+  "{{customer_email}}",
+  "{{agent_name}}",
+  "{{organization_name}}",
+  "{{inbox_name}}",
+];
+
+interface EmailTemplateEditorProps {
+  template?: EmailTemplate | null;
+  onSave: (data: {
+    name: string;
+    subject: string;
+    body_html: string;
+    body_text?: string | null;
+    available_variables?: string[];
+  }) => void;
+  onCancel: () => void;
+  isPending?: boolean;
+}
+
+export function EmailTemplateEditor({
+  template,
+  onSave,
+  onCancel,
+  isPending = false,
+}: EmailTemplateEditorProps) {
+  const [name, setName] = useState(template?.name ?? "");
+  const [subject, setSubject] = useState(template?.subject ?? "");
+  const [bodyHtml, setBodyHtml] = useState(template?.body_html ?? "");
+  const [variables, setVariables] = useState<string[]>(
+    template?.available_variables ?? [],
+  );
+
+  const handleNameChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value),
+    [],
+  );
+
+  const handleSubjectChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => setSubject(e.target.value),
+    [],
+  );
+
+  const handleBodyChange = useCallback((html: string) => {
+    setBodyHtml(html);
+  }, []);
+
+  const handleToggleVariable = useCallback((variable: string) => {
+    setVariables((prev) =>
+      prev.includes(variable)
+        ? prev.filter((v) => v !== variable)
+        : [...prev, variable],
+    );
+  }, []);
+
+  const handleInsertVariable = useCallback(
+    (variable: string) => {
+      // Insert variable at cursor position by appending to subject
+      setSubject((prev) => prev + variable);
+    },
+    [],
+  );
+
+  const handleSave = useCallback(() => {
+    onSave({
+      name,
+      subject,
+      body_html: bodyHtml,
+      available_variables: variables,
+    });
+  }, [onSave, name, subject, bodyHtml, variables]);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-2">
+        <Label htmlFor="template-name">Naam</Label>
+        <Input
+          id="template-name"
+          value={name}
+          onChange={handleNameChange}
+          placeholder="Template naam..."
+        />
+      </div>
+
+      <div className="grid gap-2">
+        <Label htmlFor="template-subject">Onderwerp</Label>
+        <Input
+          id="template-subject"
+          value={subject}
+          onChange={handleSubjectChange}
+          placeholder="E-mail onderwerp..."
+        />
+      </div>
+
+      <div className="grid gap-2">
+        <Label>Beschikbare variabelen</Label>
+        <div className="flex flex-wrap gap-1">
+          {COMMON_VARIABLES.map((v) => (
+            <Badge
+              key={v}
+              variant={variables.includes(v) ? "default" : "outline"}
+              className="cursor-pointer"
+              onClick={() => handleToggleVariable(v)}
+            >
+              {v}
+            </Badge>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1">
+          {variables.map((v) => (
+            <Button
+              key={v}
+              variant="ghost"
+              size="xs"
+              onClick={() => handleInsertVariable(v)}
+              title={`Voeg ${v} toe aan onderwerp`}
+            >
+              + {v}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-2">
+        <Label>Inhoud (HTML)</Label>
+        <RichTextEditor
+          content={bodyHtml}
+          onChange={handleBodyChange}
+          placeholder="Template inhoud..."
+        />
+      </div>
+
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onClick={onCancel}>
+          Annuleren
+        </Button>
+        <Button
+          onClick={handleSave}
+          disabled={isPending || !name || !subject || !bodyHtml}
+        >
+          {isPending ? "Opslaan..." : "Opslaan"}
+        </Button>
+      </div>
+    </div>
+  );
+}
