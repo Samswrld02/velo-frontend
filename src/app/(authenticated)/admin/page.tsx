@@ -11,7 +11,6 @@ import { InboxAutomation } from "@/components/admin/InboxAutomation";
 import { EmailBlockPatterns } from "@/components/admin/EmailBlockPatterns";
 import { DiscordHooksManager } from "@/components/admin/DiscordHooksManager";
 import { TrelloCommandsManager } from "@/components/admin/TrelloCommandsManager";
-import { DatabaseExport } from "@/components/admin/DatabaseExport";
 import { SlaPolicyManager } from "@/components/admin/SlaPolicyManager";
 
 const TABS = [
@@ -25,7 +24,6 @@ const TABS = [
   { value: "trello", label: "Trello" },
   { value: "sla", label: "SLA" },
   { value: "cron", label: "Cronjobs" },
-  { value: "export", label: "Export" },
 ] as const;
 
 type TabValue = (typeof TABS)[number]["value"];
@@ -54,8 +52,6 @@ function TabPanel({ value, activeTab }: { value: TabValue; activeTab: TabValue }
       return <SlaPolicyManager />;
     case "cron":
       return <CronMonitor />;
-    case "export":
-      return <DatabaseExport />;
   }
 }
 
