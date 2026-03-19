@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import echo from "@/lib/echo";
 import { useAuth } from "@/contexts/AuthContext";
 import type { TicketNotepadEntry } from "@/api/types";
 import {
@@ -125,6 +126,26 @@ export default function TicketDetailPage({
       router.replace("/tickets");
     }
   }, [isTicketError, ticketError, router]);
+
+  // --- Real-time: refresh messages when a new message is created on this ticket ---
+  useEffect(() => {
+    if (!echo || !id) return;
+
+    const channel = echo.private(`ticket.${id}`);
+
+    function handleMessageCreated() {
+      queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
+      // Also refresh ticket metadata (first_response_at may have changed)
+      queryClient.invalidateQueries({ queryKey: ["ticket", id] });
+    }
+
+    channel.listen("MessageCreated", handleMessageCreated);
+
+    return () => {
+      channel.stopListening("MessageCreated", handleMessageCreated);
+      echo.leave(`ticket.${id}`);
+    };
+  }, [id, queryClient]);
 
   // --- Mutations ---
   const updateMutation = useMutation({

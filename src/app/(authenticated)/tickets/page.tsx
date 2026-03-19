@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import echo from "@/lib/echo";
 import { toast } from "sonner";
 import { Plus, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -287,6 +288,27 @@ export default function TicketsPage() {
       toast.error("Fout bij laden van tickets");
     }
   }, [ticketsError]);
+
+  // Real-time: refresh ticket list and inbox counts on TicketUpdated events
+  const queryClient = useQueryClient();
+  const orgId = currentOrganization?.id;
+
+  useEffect(() => {
+    if (!echo || !orgId) return;
+
+    const channel = echo.private(`org.${orgId}`);
+
+    function handleTicketUpdated() {
+      queryClient.invalidateQueries({ queryKey: ["tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
+    }
+
+    channel.listen("TicketUpdated", handleTicketUpdated);
+
+    return () => {
+      channel.stopListening("TicketUpdated", handleTicketUpdated);
+    };
+  }, [orgId, queryClient]);
 
   const tickets = ticketsData?.data ?? [];
   const meta = ticketsData?.meta;
