@@ -91,3 +91,21 @@
   top: 8px;
   right: 8px;
 }
+
+// Size modifiers
+.dialog-content--md {
+  @media (min-width: 640px) {
+    max-width: 520px;
+  }
+}
+
+.dialog-content--lg {
+  @media (min-width: 640px) {
+    max-width: 680px;
+  }
+}
+
+// Footer alignment
+.dialog-footer__left {
+  margin-right: auto;
+}

@@ -33,3 +33,19 @@
 @use "components/skeleton";
 @use "components/scroll-area";
 @use "components/sidebar";
+
+// Utilities & shared patterns
+@use "components/utilities";
+@use "components/forms";
+
+// Feature components
+@use "components/header";
+@use "components/notifications";
+@use "components/dashboard";
+@use "components/ticket-detail";
+@use "components/ticket-list";
+@use "components/contacts";
+@use "components/crm";
+@use "components/admin";
+@use "components/koppelingen";
+@use "components/auth";

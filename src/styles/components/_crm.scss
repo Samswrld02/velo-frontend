@@ -1,0 +1,433 @@
+// =============================================================================
+// CRM Components
+// =============================================================================
+
+// --- Pipeline columns ---
+.crm__pipeline-columns {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  padding-bottom: var(--space-4);
+  min-height: 400px;
+}
+
+// --- Pipeline Column ---
+.pipeline-column {
+  flex: 0 0 300px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: border-color var(--duration-normal) var(--ease-default);
+
+  &--over {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+  }
+
+  &__header {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  &__color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+  }
+
+  &__name {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__count {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    background: var(--color-muted);
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+  }
+
+  &__total {
+    margin-top: var(--space-1);
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  &__total-value {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+
+  &__scroll {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  &__deals {
+    padding: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-height: 60px;
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    font-style: italic;
+  }
+}
+
+// --- Deal Card ---
+.deal-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  cursor: pointer;
+  transition: box-shadow var(--duration-normal) var(--ease-default),
+    border-color var(--duration-normal) var(--ease-default);
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-border);
+  }
+
+  &--rotting {
+    border-left: 3px solid var(--color-destructive);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__alert {
+    font-size: var(--text-xs);
+    color: var(--color-destructive);
+  }
+
+  &__contact {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    margin-bottom: var(--space-2);
+  }
+
+  &__contact-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  &__value {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+
+  &__date {
+    color: var(--color-muted-foreground);
+  }
+
+  &__owner {
+    color: var(--color-muted-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100px;
+  }
+}
+
+// --- KPI Card (CRM Dashboard) ---
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  &__icon-wrapper {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--color-primary-muted);
+
+    &--destructive {
+      background: var(--color-destructive-muted);
+    }
+
+    &--primary {
+      background: var(--color-primary-muted);
+    }
+  }
+
+  &__content {
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    margin-bottom: 2px;
+  }
+
+  &__value {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-foreground);
+    line-height: 1;
+  }
+
+  &__subtitle {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    margin-top: 2px;
+  }
+}
+
+// --- Dashboard List Item ---
+.dashboard-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__subtitle {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  &__values {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  &__value {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    text-align: right;
+
+    &--secondary {
+      color: var(--color-muted-foreground);
+      font-weight: var(--font-weight-normal);
+    }
+  }
+
+  &__actions {
+    flex-shrink: 0;
+  }
+
+  &__date {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+  }
+}
+
+// --- CRM Agenda ---
+.agenda__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-10);
+  gap: var(--space-3);
+}
+
+.agenda__no-results {
+  text-align: center;
+  padding: var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.agenda-group__title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  padding: var(--space-2) 0;
+
+  &--overdue {
+    color: var(--color-destructive);
+  }
+}
+
+.agenda-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: border-color var(--duration-normal) var(--ease-default),
+    background-color var(--duration-normal) var(--ease-default);
+
+  &:hover {
+    border-color: var(--color-border);
+    background: var(--color-surface-raised);
+  }
+
+  &--completed {
+    opacity: 0.6;
+  }
+
+  &__type-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--color-muted-foreground);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+
+    &--done {
+      text-decoration: line-through;
+      color: var(--color-muted-foreground);
+    }
+  }
+
+  &__meta {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    margin-top: 2px;
+  }
+
+  &__date {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    flex-shrink: 0;
+  }
+}
+
+// --- Contact Dialog extras ---
+.contact-flag-field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+
+  &__checkbox {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+  }
+
+  &__description {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    margin-top: 2px;
+  }
+}
+
+.contact-trello-info {
+  padding: var(--space-3);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+
+  &__text {
+    font-size: var(--text-sm);
+    color: var(--color-foreground);
+  }
+
+  &__label {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    font-weight: var(--font-weight-medium);
+    margin-bottom: 2px;
+  }
+}

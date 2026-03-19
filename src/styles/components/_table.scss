@@ -68,4 +68,22 @@
     font-size: var(--text-sm);
     color: var(--color-muted-foreground);
   }
+
+  // Extra modifiers
+  &__head--right {
+    text-align: right;
+  }
+
+  &__cell--bold {
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__cell--right {
+    text-align: right;
+  }
+
+  &__cell--mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
 }

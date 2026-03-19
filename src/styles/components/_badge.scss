@@ -60,4 +60,39 @@
       text-decoration-line: underline;
     }
   }
+
+  // --- Extra modifiers ---
+  &--clickable {
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  &--inline {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  &--pill {
+    border-radius: var(--radius-full);
+  }
+
+  &--xs {
+    height: 16px;
+    padding: 0 5px;
+    font-size: 10px;
+  }
+
+  &--active {
+    background: var(--color-status-resolved-bg);
+    color: var(--color-status-resolved);
+  }
+
+  &--inactive {
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+  }
 }

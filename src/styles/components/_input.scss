@@ -49,4 +49,16 @@
     font-weight: var(--font-weight-medium);
     color: var(--color-foreground);
   }
+
+  // Size modifiers
+  &--sm {
+    height: 28px;
+    font-size: var(--text-sm);
+    padding: 2px 8px;
+  }
+
+  // Width modifiers
+  &--max-w-xs {
+    max-width: 200px;
+  }
 }

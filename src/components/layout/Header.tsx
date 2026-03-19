@@ -96,28 +96,28 @@ export function Header() {
   const initials = user?.name ? getInitials(user.name) : "?";
 
   return (
-    <header className="border-b bg-background shrink-0">
-      <div className="container mx-auto px-4 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+    <header className="header">
+      <div className="header__container">
         {/* Left: Logo + Nav */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="header__left">
           {/* Logo */}
-          <div className="flex items-center gap-2">
+          <div className="header__logo">
             {currentOrganization?.logo_url ? (
               <img
                 src={currentOrganization.logo_url}
                 alt={currentOrganization.name}
-                className="h-8 w-auto object-contain"
+                className="header__logo-img"
               />
             ) : (
               <>
-                <Ticket className="h-6 w-6 text-primary" />
-                <span className="text-xl font-bold">Tickets</span>
+                <Ticket className="header__logo-icon" />
+                <span className="header__logo-text">Tickets</span>
               </>
             )}
           </div>
 
           {/* Navigation */}
-          <nav className="flex flex-wrap items-center gap-1">
+          <nav className="header__nav">
             {NAV_LINKS.map(({ href, label, icon: Icon, match }) => (
               <Link
                 key={href}
@@ -129,7 +129,7 @@ export function Header() {
                   }),
                 )}
               >
-                <Icon className="h-4 w-4 mr-1.5" />
+                <Icon className="header__nav-icon" />
                 {label}
               </Link>
             ))}
@@ -145,7 +145,7 @@ export function Header() {
                   }),
                 )}
               >
-                <Shield className="h-4 w-4 mr-1.5" />
+                <Shield className="header__nav-icon" />
                 Admin
               </Link>
             )}
@@ -153,23 +153,21 @@ export function Header() {
         </div>
 
         {/* Right: Org switcher + Notifications + User */}
-        <div className="flex items-center gap-2">
+        <div className="header__right">
           {/* Organization Switcher */}
           {organizations.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <button
-                    className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm hover:bg-accent transition-colors"
-                  />
+                  <button className="header__org-switcher" />
                 }
               >
-                <Building2 className="h-4 w-4 text-muted-foreground" />
-                <span className="max-w-[140px] truncate">
+                <Building2 className="header__org-icon" />
+                <span className="header__org-name">
                   {currentOrganization?.name ?? "Organisatie"}
                 </span>
                 {organizations.length > 1 && (
-                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                  <ChevronDown className="header__org-chevron" />
                 )}
               </DropdownMenuTrigger>
               {organizations.length > 1 && (
@@ -183,7 +181,7 @@ export function Header() {
                       }
                     >
                       {org.id === currentOrganization?.id && (
-                        <span className="mr-1.5 text-primary">✓</span>
+                        <span className="header__check">✓</span>
                       )}
                       {org.name}
                     </DropdownMenuItem>
@@ -201,7 +199,7 @@ export function Header() {
             <DropdownMenuTrigger
               render={
                 <button
-                  className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="header__user-trigger"
                   aria-label="Gebruikersmenu"
                 />
               }
@@ -211,13 +209,13 @@ export function Header() {
               </Avatar>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <div className="px-2 py-1.5 text-sm">
-                <p className="font-medium">{user?.name}</p>
-                <p className="text-muted-foreground text-xs">{user?.email}</p>
+              <div className="header__user-info">
+                <p className="header__user-name">{user?.name}</p>
+                <p className="header__user-email">{user?.email}</p>
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} variant="destructive">
-                <LogOut className="h-4 w-4 mr-2" />
+                <LogOut className="header__logout-icon" />
                 Uitloggen
               </DropdownMenuItem>
             </DropdownMenuContent>
