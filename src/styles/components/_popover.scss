@@ -1,0 +1,37 @@
+@use "../mixins" as *;
+
+.popover-content {
+  z-index: var(--z-popover);
+  display: flex;
+  width: 288px;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--color-popover);
+  padding: 10px;
+  font-size: var(--text-sm);
+  color: var(--color-popover-foreground);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
+  outline: none;
+  animation: popover-in var(--duration-fast) var(--ease-out);
+
+  &[data-closed] {
+    animation: popover-out var(--duration-fast) var(--ease-in);
+  }
+}
+
+.popover-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-sm);
+}
+
+.popover-title {
+  font-weight: var(--font-weight-medium);
+}
+
+.popover-description {
+  color: var(--color-muted-foreground);
+}

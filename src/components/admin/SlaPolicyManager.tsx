@@ -145,22 +145,22 @@ function SlaPolicyRow({
     : 0;
 
   return (
-    <div className="border rounded-lg p-3">
-      <div className="flex items-center gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">{policy.name}</span>
+    <div className="sla-policy">
+      <div className="sla-policy__header">
+        <div className="sla-policy__info">
+          <div className="row row--gap-2 row--center">
+            <span className="sla-policy__name">{policy.name}</span>
             <span
-              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+              className={`badge badge--pill ${
                 policy.is_active
-                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                  ? "badge--active"
+                  : "badge--inactive"
               }`}
             >
               {policy.is_active ? "Actief" : "Inactief"}
             </span>
           </div>
-          <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
+          <div className="sla-policy__meta">
             {policy.response_time_hours !== null && (
               <span>Respons: {policy.response_time_hours}u</span>
             )}
@@ -175,7 +175,7 @@ function SlaPolicyRow({
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="row row--gap-1 row--center">
           <Button
             variant="ghost"
             size="sm"
@@ -183,13 +183,13 @@ function SlaPolicyRow({
             disabled={toggleMutation.isPending}
             title={policy.is_active ? "Deactiveren" : "Activeren"}
           >
-            <Shield className={`h-4 w-4 ${policy.is_active ? "text-green-600" : "text-muted-foreground"}`} />
+            <Shield className={`icon icon--sm ${policy.is_active ? "icon--success" : "icon--muted"}`} />
           </Button>
           <Button variant="ghost" size="sm" onClick={handleEdit} title="Bewerken">
-            <Pencil className="h-4 w-4" />
+            <Pencil className="icon icon--sm" />
           </Button>
           <Button variant="ghost" size="sm" onClick={handleDelete} title="Verwijderen">
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="icon icon--sm" />
           </Button>
         </div>
       </div>
@@ -330,23 +330,23 @@ export function SlaPolicyManager() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">SLA Beleid</h2>
+    <div className="stack stack--gap-4">
+      <div className="row row--between row--center">
+        <h2 className="heading-3">SLA Beleid</h2>
         <Button size="sm" onClick={handleCreate}>
-          <Plus className="h-4 w-4 mr-1" />
+          <Plus className="icon icon--sm icon--mr" />
           Nieuw beleid
         </Button>
       </div>
 
       {!policies ? (
-        <p className="text-sm text-muted-foreground">Laden...</p>
+        <p className="text-muted">Laden...</p>
       ) : policies.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted">
           Geen SLA-beleid geconfigureerd.
         </p>
       ) : (
-        <div className="space-y-2">
+        <div className="stack stack--gap-2">
           {policies.map((policy) => (
             <SlaPolicyRow
               key={policy.id}
@@ -360,15 +360,15 @@ export function SlaPolicyManager() {
 
       {/* Create / Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="dialog-content--lg">
           <DialogHeader>
             <DialogTitle>
               {editingPolicy ? "SLA-beleid bewerken" : "Nieuw SLA-beleid"}
             </DialogTitle>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
+          <form onSubmit={handleSubmit} className="stack stack--gap-4">
+            <div className="form-field">
               <Label htmlFor="sla-name">Naam</Label>
               <Input
                 id="sla-name"
@@ -379,8 +379,8 @@ export function SlaPolicyManager() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
+            <div className="form-row form-row--cols-2">
+              <div className="form-field">
                 <Label htmlFor="sla-response">Standaard responstijd (uren)</Label>
                 <Input
                   id="sla-response"
@@ -394,7 +394,7 @@ export function SlaPolicyManager() {
                   placeholder="Bijv. 4"
                 />
               </div>
-              <div className="space-y-2">
+              <div className="form-field">
                 <Label htmlFor="sla-resolution">Standaard oplostijd (uren)</Label>
                 <Input
                   id="sla-resolution"
@@ -410,7 +410,7 @@ export function SlaPolicyManager() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="row row--gap-2 row--center">
               <Checkbox
                 checked={form.is_active}
                 onCheckedChange={handleActiveChange}
@@ -419,24 +419,24 @@ export function SlaPolicyManager() {
               <Label htmlFor="sla-active">Actief</Label>
             </div>
 
-            <div className="space-y-2">
+            <div className="form-field">
               <Label>Prioriteit overschrijvingen (optioneel)</Label>
-              <div className="border rounded-lg overflow-hidden">
-                <table className="w-full text-sm">
+              <div className="sla-overrides-table">
+                <table className="sla-overrides-table__table">
                   <thead>
-                    <tr className="border-b bg-muted/50">
-                      <th className="text-left px-3 py-2 font-medium">Prioriteit</th>
-                      <th className="text-left px-3 py-2 font-medium">Respons (uren)</th>
-                      <th className="text-left px-3 py-2 font-medium">Oplossing (uren)</th>
+                    <tr className="sla-overrides-table__head-row">
+                      <th className="sla-overrides-table__head-cell">Prioriteit</th>
+                      <th className="sla-overrides-table__head-cell">Respons (uren)</th>
+                      <th className="sla-overrides-table__head-cell">Oplossing (uren)</th>
                     </tr>
                   </thead>
                   <tbody>
                     {PRIORITIES.map((priority) => (
-                      <tr key={priority} className="border-b last:border-b-0">
-                        <td className="px-3 py-2 font-medium">
+                      <tr key={priority} className="sla-overrides-table__row">
+                        <td className="sla-overrides-table__cell sla-overrides-table__cell--label">
                           {PRIORITY_LABELS[priority]}
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="sla-overrides-table__cell">
                           <Input
                             type="number"
                             min="0"
@@ -448,7 +448,7 @@ export function SlaPolicyManager() {
                             placeholder="—"
                           />
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="sla-overrides-table__cell">
                           <Input
                             type="number"
                             min="0"
@@ -482,7 +482,7 @@ export function SlaPolicyManager() {
           <DialogHeader>
             <DialogTitle>SLA-beleid verwijderen</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted">
             Weet je zeker dat je &ldquo;{deletingPolicy?.name}&rdquo; wilt verwijderen?
             Dit kan niet ongedaan worden gemaakt.
           </p>

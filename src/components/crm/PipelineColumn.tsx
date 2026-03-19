@@ -27,38 +27,38 @@ export function PipelineColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`flex min-w-[280px] flex-col rounded-lg border bg-muted/30 transition-colors ${
-        isOver ? "bg-primary/10 ring-2 ring-primary/30" : ""
+      className={`pipeline-column ${
+        isOver ? "pipeline-column--over" : ""
       }`}
     >
-      <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="pipeline-column__header">
+        <div className="pipeline-column__title-row">
           <div
-            className="h-3 w-3 shrink-0 rounded-full"
+            className="pipeline-column__color-dot"
             style={{ backgroundColor: stage.color }}
           />
-          <span className="text-sm font-medium truncate">{stage.name}</span>
+          <span className="pipeline-column__name">{stage.name}</span>
         </div>
-        <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+        <span className="pipeline-column__count">
           {deals.length}
         </span>
       </div>
 
       {totalValue > 0 && (
-        <div className="border-b px-3 py-1.5">
-          <span className="text-xs font-mono text-muted-foreground">
+        <div className="pipeline-column__total">
+          <span className="pipeline-column__total-value">
             {formatCurrency(totalValue)}
           </span>
         </div>
       )}
 
-      <ScrollArea className="flex-1 p-2">
-        <div className="flex flex-col gap-2">
+      <ScrollArea className="pipeline-column__scroll">
+        <div className="pipeline-column__deals">
           {deals.map((deal) => (
             <DealCard key={deal.id} deal={deal} onDealClick={onDealClick} />
           ))}
           {deals.length === 0 && (
-            <p className="py-4 text-center text-xs text-muted-foreground">
+            <p className="pipeline-column__empty">
               Geen deals
             </p>
           )}

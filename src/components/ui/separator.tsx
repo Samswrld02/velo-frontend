@@ -14,7 +14,8 @@ function Separator({
       data-slot="separator"
       orientation={orientation}
       className={cn(
-        "shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",
+        "separator",
+        orientation === "horizontal" ? "separator--horizontal" : "separator--vertical",
         className
       )}
       {...props}

@@ -383,27 +383,27 @@ export default function TicketsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-3xl font-bold">Tickets</h2>
-          <div className="flex items-center gap-2">
+    <div className="page">
+      <main className="page__content">
+        <div className="page__header row row--between">
+          <h2 className="page__title">Tickets</h2>
+          <div className="row" style={{ gap: "0.5rem" }}>
             <Button
               variant="outline"
               onClick={handleExport}
               disabled={tickets.length === 0 || exporting}
             >
-              <Download className="h-4 w-4 mr-2" />
+              <Download style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }} />
               {exporting ? "Exporteren..." : "Export CSV"}
             </Button>
             <Button onClick={handleOpenNewTicket}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }} />
               Nieuw ticket
             </Button>
           </div>
         </div>
 
-        <div className="mb-6">
+        <div style={{ marginBottom: "1.5rem" }}>
           <TicketFilters
             searchTerm={searchInput}
             onSearchChange={handleSearchChange}
@@ -420,16 +420,16 @@ export default function TicketsPage() {
 
         <nav
           aria-label="Inbox selectie"
-          className="mb-6 inline-flex w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px]"
+          className="tickets__inbox-nav"
         >
           <button
             type="button"
             onClick={() => handleInboxChange("all")}
             className={cn(
-              "inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
+              "tickets__inbox-tab",
               selectedInboxId === "all"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-foreground/60 hover:text-foreground",
+                ? "tickets__inbox-tab--active"
+                : "tickets__inbox-tab--inactive",
             )}
             aria-current={selectedInboxId === "all" ? "true" : undefined}
           >
@@ -441,16 +441,16 @@ export default function TicketsPage() {
               key={inbox.id}
               onClick={() => handleInboxChange(inbox.id)}
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
+                "tickets__inbox-tab",
                 selectedInboxId === inbox.id
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-foreground/60 hover:text-foreground",
+                  ? "tickets__inbox-tab--active"
+                  : "tickets__inbox-tab--inactive",
               )}
               aria-current={selectedInboxId === inbox.id ? "true" : undefined}
             >
               {inbox.name}
               {(openCounts[inbox.id] ?? 0) > 0 && (
-                <span className="px-2 py-0.5 text-xs rounded-full bg-primary/10">
+                <span className="tickets__inbox-badge">
                   {openCounts[inbox.id]}
                 </span>
               )}
@@ -458,7 +458,7 @@ export default function TicketsPage() {
           ))}
         </nav>
 
-        <ScrollArea className="h-[calc(100vh-320px)]">
+        <ScrollArea style={{ height: "calc(100vh - 320px)" }}>
           <TicketList
             tickets={tickets}
             tagColorMap={tagColorMap}
@@ -468,12 +468,12 @@ export default function TicketsPage() {
         </ScrollArea>
 
         {meta && meta.last_page > 1 && (
-          <div className="flex items-center justify-between mt-4 pt-4 border-t">
-            <p className="text-sm text-muted-foreground">
+          <div className="row row--between" style={{ marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--color-border)" }}>
+            <p className="text-muted text-caption">
               Pagina {meta.current_page} van {meta.last_page} (
               {meta.total} tickets)
             </p>
-            <div className="flex gap-2">
+            <div className="row" style={{ gap: "0.5rem" }}>
               <Button
                 variant="outline"
                 size="sm"

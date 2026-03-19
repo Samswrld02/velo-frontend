@@ -1,23 +1,23 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import * as DialogPrimitive from "@base-ui/react/dialog";
-import { cn } from "@/lib/utils";
+import * as React from "react"
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { cn } from "@/lib/utils"
 
 function AlertDialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root {...props} />;
+  return <DialogPrimitive.Root {...props} />
 }
 
 function AlertDialogTrigger({
   ...props
 }: DialogPrimitive.Trigger.Props) {
-  return <DialogPrimitive.Trigger {...props} />;
+  return <DialogPrimitive.Trigger {...props} />
 }
 
 function AlertDialogPortal({
   ...props
 }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal {...props} />;
+  return <DialogPrimitive.Portal {...props} />
 }
 
 function AlertDialogOverlay({
@@ -26,13 +26,10 @@ function AlertDialogOverlay({
 }: React.ComponentProps<"div"> & DialogPrimitive.Backdrop.Props) {
   return (
     <DialogPrimitive.Backdrop
-      className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 transition-opacity",
-        className,
-      )}
+      className={cn("alert-dialog-overlay", className)}
       {...props}
     />
-  );
+  )
 }
 
 function AlertDialogContent({
@@ -44,19 +41,13 @@ function AlertDialogContent({
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <DialogPrimitive.Popup
-        className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 border bg-background p-6 shadow-lg sm:rounded-lg",
-          "data-[starting-style]:opacity-0 data-[starting-style]:scale-95",
-          "data-[ending-style]:opacity-0 data-[ending-style]:scale-95",
-          "transition-all",
-          className,
-        )}
+        className={cn("alert-dialog-content", className)}
         {...props}
       >
         {children}
       </DialogPrimitive.Popup>
     </AlertDialogPortal>
-  );
+  )
 }
 
 function AlertDialogHeader({
@@ -65,10 +56,10 @@ function AlertDialogHeader({
 }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
+      className={cn("alert-dialog-header", className)}
       {...props}
     />
-  );
+  )
 }
 
 function AlertDialogFooter({
@@ -77,13 +68,10 @@ function AlertDialogFooter({
 }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "flex flex-col-reverse sm:flex-row sm:justify-end sm:gap-2",
-        className,
-      )}
+      className={cn("alert-dialog-footer", className)}
       {...props}
     />
-  );
+  )
 }
 
 function AlertDialogTitle({
@@ -92,10 +80,10 @@ function AlertDialogTitle({
 }: React.ComponentProps<"h2"> & DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-lg font-semibold", className)}
+      className={cn("alert-dialog-title", className)}
       {...props}
     />
-  );
+  )
 }
 
 function AlertDialogDescription({
@@ -104,10 +92,10 @@ function AlertDialogDescription({
 }: React.ComponentProps<"p"> & DialogPrimitive.Description.Props) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("alert-dialog-description", className)}
       {...props}
     />
-  );
+  )
 }
 
 function AlertDialogAction({
@@ -118,15 +106,12 @@ function AlertDialogAction({
     <DialogPrimitive.Close
       render={
         <button
-          className={cn(
-            "inline-flex h-9 items-center justify-center rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground shadow-sm hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-            className,
-          )}
+          className={cn("alert-dialog-action", className)}
           {...props}
         />
       }
     />
-  );
+  )
 }
 
 function AlertDialogCancel({
@@ -137,15 +122,12 @@ function AlertDialogCancel({
     <DialogPrimitive.Close
       render={
         <button
-          className={cn(
-            "inline-flex h-9 items-center justify-center rounded-md border bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-            className,
-          )}
+          className={cn("alert-dialog-cancel", className)}
           {...props}
         />
       }
     />
-  );
+  )
 }
 
 export {
@@ -158,4 +140,4 @@ export {
   AlertDialogDescription,
   AlertDialogAction,
   AlertDialogCancel,
-};
+}

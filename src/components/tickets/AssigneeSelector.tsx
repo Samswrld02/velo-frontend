@@ -78,28 +78,28 @@ export function AssigneeSelector({
   }, []);
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-1.5">
+    <div className="assignee-selector">
+      <div className="assignee-selector__chips">
         {assignees.map((assignee) => (
           <div
             key={assignee.id}
-            className="flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs"
+            className="assignee-selector__chip"
           >
             <Avatar size="sm">
               <AvatarFallback>
                 {assignee.user.name.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <span className="max-w-[120px] truncate">
+            <span className="assignee-selector__chip-name">
               {assignee.user.name}
             </span>
             <button
               type="button"
               onClick={() => handleRemove(assignee.id)}
-              className="ml-0.5 rounded-full hover:bg-foreground/10 p-0.5 transition-colors"
+              className="assignee-selector__chip-remove"
               aria-label={`${assignee.user.name} verwijderen`}
             >
-              <X className="h-3 w-3" />
+              <X className="icon icon--xs" />
             </button>
           </div>
         ))}
@@ -108,22 +108,22 @@ export function AssigneeSelector({
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger
           render={
-            <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" />
+            <Button variant="ghost" size="sm" className="btn--compact" />
           }
         >
-          <UserPlus className="h-3.5 w-3.5" />
+          <UserPlus className="icon icon--sm" />
           Medewerker toevoegen
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-64 p-2">
+        <PopoverContent align="start" className="assignee-selector__popover">
           <Input
             placeholder="Zoek medewerker..."
             value={search}
             onChange={handleSearchChange}
-            className="h-7 text-xs"
+            className="input--sm"
           />
-          <div className="mt-1.5 max-h-48 overflow-y-auto">
+          <div className="assignee-selector__list">
             {filteredProfiles.length === 0 ? (
-              <p className="py-2 text-center text-xs text-muted-foreground">
+              <p className="assignee-selector__empty text-muted">
                 Geen medewerkers gevonden.
               </p>
             ) : (
@@ -132,16 +132,16 @@ export function AssigneeSelector({
                   key={profile.id}
                   type="button"
                   onClick={() => handleAdd(profile.id)}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-accent transition-colors"
+                  className="assignee-selector__option"
                 >
                   <Avatar size="sm">
                     <AvatarFallback>
                       {profile.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="text-left">
-                    <div className="font-medium">{profile.name}</div>
-                    <div className="text-muted-foreground">{profile.email}</div>
+                  <div className="assignee-selector__option-info">
+                    <div className="assignee-selector__option-name">{profile.name}</div>
+                    <div className="assignee-selector__option-email text-muted">{profile.email}</div>
                   </div>
                 </button>
               ))

@@ -25,7 +25,7 @@ export function DiscordHooksManager() {
 
   const { data: inboxes, isLoading } = useQuery({
     queryKey: ["admin", "inboxes"],
-    queryFn: getInboxes,
+    queryFn: () => getInboxes(),
     staleTime: 60_000,
   });
 
@@ -112,22 +112,22 @@ export function DiscordHooksManager() {
   );
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-lg font-semibold">Discord Webhooks</h2>
+    <div className="stack stack--gap-6">
+      <h2 className="heading-3">Discord Webhooks</h2>
 
       {/* Organization-level critical role */}
-      <div className="border rounded-lg p-4 space-y-3">
-        <h3 className="text-sm font-medium">Kritieke meldingen rol ID</h3>
-        <p className="text-xs text-muted-foreground">
+      <div className="card card--padded stack stack--gap-3">
+        <h3 className="card__title">Kritieke meldingen rol ID</h3>
+        <p className="text-caption">
           Discord rol ID die gementioned wordt bij kritieke tickets.
         </p>
-        <div className="flex items-center gap-2">
+        <div className="row row--gap-2 row--center">
           <Input
             value={criticalRoleId}
             onChange={handleCriticalRoleIdChange}
             placeholder="Discord rol ID..."
             disabled={!editingCriticalRole}
-            className="max-w-xs"
+            className="input--max-w-xs"
           />
           {editingCriticalRole ? (
             <Button
@@ -135,7 +135,7 @@ export function DiscordHooksManager() {
               onClick={handleSaveCriticalRole}
               disabled={updateOrgMutation.isPending}
             >
-              <Save className="h-4 w-4" />
+              <Save className="icon icon--sm" />
               Opslaan
             </Button>
           ) : (
@@ -144,7 +144,7 @@ export function DiscordHooksManager() {
               size="sm"
               onClick={handleToggleCriticalRole}
             >
-              <Pencil className="h-4 w-4" />
+              <Pencil className="icon icon--sm" />
               Bewerken
             </Button>
           )}
@@ -152,28 +152,28 @@ export function DiscordHooksManager() {
       </div>
 
       {/* Per-inbox webhooks */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-medium">Webhooks per inbox</h3>
+      <div className="stack stack--gap-3">
+        <h3 className="card__title">Webhooks per inbox</h3>
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Laden...</p>
+          <p className="text-muted">Laden...</p>
         ) : !inboxes || inboxes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted">
             Geen inboxen gevonden.
           </p>
         ) : (
-          <div className="space-y-2">
+          <div className="stack stack--gap-2">
             {inboxes.map((inbox) => (
-              <div key={inbox.id} className="border rounded-lg p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium">{inbox.name}</span>
+              <div key={inbox.id} className="card card--padded">
+                <div className="row row--between row--center discord-hook__header">
+                  <span className="discord-hook__name">{inbox.name}</span>
                   {editingInboxId === inbox.id ? (
-                    <div className="flex gap-1">
+                    <div className="row row--gap-1">
                       <Button
                         size="sm"
                         onClick={handleSaveHook}
                         disabled={updateHookMutation.isPending}
                       >
-                        <Save className="h-4 w-4" />
+                        <Save className="icon icon--sm" />
                         Opslaan
                       </Button>
                       <Button
@@ -190,22 +190,22 @@ export function DiscordHooksManager() {
                       size="icon-sm"
                       onClick={() => handleEditInbox(inbox)}
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="icon icon--sm" />
                     </Button>
                   )}
                 </div>
                 {editingInboxId === inbox.id ? (
-                  <div className="grid gap-3">
-                    <div className="grid gap-1">
-                      <Label className="text-xs">Notificatie webhook URL</Label>
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <Label className="label--xs">Notificatie webhook URL</Label>
                       <Input
                         value={webhookUrl}
                         onChange={handleWebhookUrlChange}
                         placeholder="https://discord.com/api/webhooks/..."
                       />
                     </div>
-                    <div className="grid gap-1">
-                      <Label className="text-xs">Log webhook URL</Label>
+                    <div className="form-field">
+                      <Label className="label--xs">Log webhook URL</Label>
                       <Input
                         value={logWebhookUrl}
                         onChange={handleLogWebhookUrlChange}
@@ -214,11 +214,11 @@ export function DiscordHooksManager() {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-xs text-muted-foreground space-y-1">
+                  <div className="discord-hook__status">
                     <p>
                       Notificatie:{" "}
                       {inbox.discord_webhook_url ? (
-                        <span className="text-green-600">Geconfigureerd</span>
+                        <span className="text-success">Geconfigureerd</span>
                       ) : (
                         <span>Niet ingesteld</span>
                       )}
@@ -226,7 +226,7 @@ export function DiscordHooksManager() {
                     <p>
                       Log:{" "}
                       {inbox.discord_log_webhook_url ? (
-                        <span className="text-green-600">Geconfigureerd</span>
+                        <span className="text-success">Geconfigureerd</span>
                       ) : (
                         <span>Niet ingesteld</span>
                       )}

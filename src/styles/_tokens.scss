@@ -1,0 +1,264 @@
+// =============================================================================
+// Design Tokens — CSS Custom Properties
+// Glassmorphism 2.0 / Linear-inspired design system
+// =============================================================================
+
+:root {
+  // ---------------------------------------------------------------------------
+  // Color Palette — Light Mode
+  // ---------------------------------------------------------------------------
+  --color-background: #ffffff;
+  --color-foreground: #1a1d23;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f8f9fa;
+  --color-surface-overlay: rgba(255, 255, 255, 0.8);
+
+  --color-primary: #3ecf8e;
+  --color-primary-hover: #35b87d;
+  --color-primary-foreground: #ffffff;
+  --color-primary-muted: rgba(62, 207, 142, 0.12);
+
+  --color-secondary: #f0f1f3;
+  --color-secondary-hover: #e4e6e9;
+  --color-secondary-foreground: #1a1d23;
+
+  --color-muted: #f0f1f3;
+  --color-muted-foreground: #6b7280;
+
+  --color-accent: #f0f1f3;
+  --color-accent-foreground: #1a1d23;
+
+  --color-destructive: #ef4444;
+  --color-destructive-hover: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-destructive-muted: rgba(239, 68, 68, 0.1);
+
+  --color-border: #e5e7eb;
+  --color-border-subtle: #f0f1f3;
+  --color-input: #e5e7eb;
+  --color-ring: rgba(62, 207, 142, 0.4);
+
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1a1d23;
+
+  --color-card: #ffffff;
+  --color-card-foreground: #1a1d23;
+
+  // Status colors
+  --color-status-new: #7c3aed;
+  --color-status-in-progress: #3b82f6;
+  --color-status-resolved: #22c55e;
+  --color-status-closed: #4b5563;
+
+  --color-status-new-bg: rgba(124, 58, 237, 0.1);
+  --color-status-in-progress-bg: rgba(59, 130, 246, 0.1);
+  --color-status-resolved-bg: rgba(34, 197, 94, 0.1);
+  --color-status-closed-bg: rgba(75, 85, 99, 0.1);
+
+  // Priority colors
+  --color-priority-low: #6b7280;
+  --color-priority-normal: #3b82f6;
+  --color-priority-high: #f59e0b;
+  --color-priority-critical: #ef4444;
+
+  --color-priority-low-bg: rgba(107, 114, 128, 0.1);
+  --color-priority-normal-bg: rgba(59, 130, 246, 0.1);
+  --color-priority-high-bg: rgba(245, 158, 11, 0.1);
+  --color-priority-critical-bg: rgba(239, 68, 68, 0.1);
+
+  // Chart colors
+  --color-chart-1: #3ecf8e;
+  --color-chart-2: #3b82f6;
+  --color-chart-3: #f59e0b;
+  --color-chart-4: #7c3aed;
+  --color-chart-5: #ef4444;
+
+  // ---------------------------------------------------------------------------
+  // Spacing — 8px grid
+  // ---------------------------------------------------------------------------
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  // ---------------------------------------------------------------------------
+  // Typography
+  // ---------------------------------------------------------------------------
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), "SF Mono", "Fira Code", monospace;
+
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 22px;
+  --text-3xl: 28px;
+  --text-4xl: 36px;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.02em;
+
+  // ---------------------------------------------------------------------------
+  // Border Radius
+  // ---------------------------------------------------------------------------
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+
+  // ---------------------------------------------------------------------------
+  // Shadows — layered for depth
+  // ---------------------------------------------------------------------------
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px rgba(62, 207, 142, 0.15);
+
+  // ---------------------------------------------------------------------------
+  // Glassmorphism
+  // ---------------------------------------------------------------------------
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-bg-heavy: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-blur: 12px;
+  --glass-blur-heavy: 24px;
+
+  // ---------------------------------------------------------------------------
+  // Transitions
+  // ---------------------------------------------------------------------------
+  --duration-fast: 100ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-slower: 500ms;
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+  // ---------------------------------------------------------------------------
+  // Z-index layers
+  // ---------------------------------------------------------------------------
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-tooltip: 600;
+  --z-toast: 700;
+
+  // ---------------------------------------------------------------------------
+  // Layout
+  // ---------------------------------------------------------------------------
+  --sidebar-width: 240px;
+  --sidebar-collapsed-width: 64px;
+  --header-height: 56px;
+  --content-max-width: 1440px;
+}
+
+// =============================================================================
+// Dark Mode
+// =============================================================================
+.dark {
+  --color-background: #0a0b0f;
+  --color-foreground: #e2e4e9;
+  --color-surface: #12141a;
+  --color-surface-raised: #1a1d24;
+  --color-surface-overlay: rgba(18, 20, 26, 0.85);
+
+  --color-primary: #4ade94;
+  --color-primary-hover: #3ecf8e;
+  --color-primary-foreground: #0a0b0f;
+  --color-primary-muted: rgba(74, 222, 148, 0.15);
+
+  --color-secondary: #1a1d24;
+  --color-secondary-hover: #22252e;
+  --color-secondary-foreground: #e2e4e9;
+
+  --color-muted: #1a1d24;
+  --color-muted-foreground: #8b8f9a;
+
+  --color-accent: #1a1d24;
+  --color-accent-foreground: #e2e4e9;
+
+  --color-destructive: #dc2626;
+  --color-destructive-hover: #b91c1c;
+  --color-destructive-foreground: #e2e4e9;
+  --color-destructive-muted: rgba(220, 38, 38, 0.2);
+
+  --color-border: #1f222a;
+  --color-border-subtle: #171920;
+  --color-input: #1f222a;
+  --color-ring: rgba(74, 222, 148, 0.4);
+
+  --color-popover: #12141a;
+  --color-popover-foreground: #e2e4e9;
+
+  --color-card: #12141a;
+  --color-card-foreground: #e2e4e9;
+
+  // Status colors — dark
+  --color-status-new: #8b5cf6;
+  --color-status-in-progress: #60a5fa;
+  --color-status-resolved: #4ade80;
+  --color-status-closed: #6b7280;
+
+  --color-status-new-bg: rgba(139, 92, 246, 0.15);
+  --color-status-in-progress-bg: rgba(96, 165, 250, 0.15);
+  --color-status-resolved-bg: rgba(74, 222, 128, 0.15);
+  --color-status-closed-bg: rgba(107, 114, 128, 0.15);
+
+  // Priority colors — dark
+  --color-priority-low: #9ca3af;
+  --color-priority-normal: #60a5fa;
+  --color-priority-high: #fbbf24;
+  --color-priority-critical: #f87171;
+
+  --color-priority-low-bg: rgba(156, 163, 175, 0.15);
+  --color-priority-normal-bg: rgba(96, 165, 250, 0.15);
+  --color-priority-high-bg: rgba(251, 191, 36, 0.15);
+  --color-priority-critical-bg: rgba(248, 113, 113, 0.15);
+
+  // Shadows — dark
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+  --shadow-glow: 0 0 20px rgba(74, 222, 148, 0.2);
+
+  // Glassmorphism — dark
+  --glass-bg: rgba(18, 20, 26, 0.6);
+  --glass-bg-heavy: rgba(18, 20, 26, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-blur: 12px;
+  --glass-blur-heavy: 24px;
+}

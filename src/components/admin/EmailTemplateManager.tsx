@@ -135,8 +135,8 @@ export function EmailTemplateManager() {
 
   if (showEditor) {
     return (
-      <div className="space-y-4">
-        <h2 className="text-lg font-semibold">
+      <div className="stack stack--gap-4">
+        <h2 className="heading-3">
           {editTemplate ? "Template bewerken" : "Nieuwe template"}
         </h2>
         <EmailTemplateEditor
@@ -150,19 +150,19 @@ export function EmailTemplateManager() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">E-mailtemplates</h2>
+    <div className="stack stack--gap-4">
+      <div className="row row--between row--center">
+        <h2 className="heading-3">E-mailtemplates</h2>
         <Button size="sm" onClick={handleNewClick}>
-          <Plus className="h-4 w-4" />
+          <Plus className="icon icon--sm" />
           Nieuwe template
         </Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Laden...</p>
+        <p className="text-muted">Laden...</p>
       ) : !templates || templates.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted">
           Geen templates gevonden.
         </p>
       ) : (
@@ -172,36 +172,36 @@ export function EmailTemplateManager() {
               <TableHead>Naam</TableHead>
               <TableHead>Onderwerp</TableHead>
               <TableHead>Variabelen</TableHead>
-              <TableHead className="text-right">Acties</TableHead>
+              <TableHead className="table__head--right">Acties</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {templates.map((template) => (
               <TableRow key={template.id}>
-                <TableCell className="font-medium">
+                <TableCell className="table__cell--bold">
                   {template.name}
                   {template.organization_id === null && (
-                    <Badge variant="outline" className="ml-2 text-xs">
-                      <Globe className="mr-1 h-3 w-3" />
+                    <Badge variant="outline" className="badge--inline">
+                      <Globe className="icon icon--xs" />
                       Globaal
                     </Badge>
                   )}
                 </TableCell>
                 <TableCell>{template.subject}</TableCell>
                 <TableCell>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-caption">
                     {template.available_variables.length} variabelen
                   </span>
                 </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex items-center justify-end gap-1">
+                <TableCell className="table__cell--right">
+                  <div className="row row--end row--gap-1 row--center">
                     <Button
                       variant="ghost"
                       size="icon-sm"
                       title="Bewerken"
                       onClick={() => handleEditClick(template)}
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="icon icon--sm" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -209,7 +209,7 @@ export function EmailTemplateManager() {
                       title="Verwijderen"
                       onClick={() => handleDeleteOpen(template)}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="icon icon--sm" />
                     </Button>
                   </div>
                 </TableCell>

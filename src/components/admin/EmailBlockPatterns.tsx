@@ -217,19 +217,19 @@ export function EmailBlockPatterns() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">E-mail blokkeerpatronen</h2>
+    <div className="stack stack--gap-4">
+      <div className="row row--between row--center">
+        <h2 className="heading-3">E-mail blokkeerpatronen</h2>
         <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="h-4 w-4" />
+          <Plus className="icon icon--sm" />
           Nieuw patroon
         </Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Laden...</p>
+        <p className="text-muted">Laden...</p>
       ) : !patterns || patterns.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted">
           Geen blokkeerpatronen gevonden.
         </p>
       ) : (
@@ -239,13 +239,13 @@ export function EmailBlockPatterns() {
               <TableHead>Patroon</TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Acties</TableHead>
+              <TableHead className="table__head--right">Acties</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {patterns.map((pattern) => (
               <TableRow key={pattern.id}>
-                <TableCell className="font-mono text-sm">
+                <TableCell className="table__cell--mono">
                   {pattern.pattern}
                 </TableCell>
                 <TableCell>
@@ -260,15 +260,15 @@ export function EmailBlockPatterns() {
                     {pattern.is_active ? "Actief" : "Inactief"}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex items-center justify-end gap-1">
+                <TableCell className="table__cell--right">
+                  <div className="row row--end row--gap-1 row--center">
                     <Button
                       variant="ghost"
                       size="icon-sm"
                       title="Bewerken"
                       onClick={() => handleEditOpen(pattern)}
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="icon icon--sm" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -276,7 +276,7 @@ export function EmailBlockPatterns() {
                       title="Verwijderen"
                       onClick={() => handleDeleteOpen(pattern)}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="icon icon--sm" />
                     </Button>
                   </div>
                 </TableCell>
@@ -288,12 +288,12 @@ export function EmailBlockPatterns() {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Nieuw blokkeerpatroon</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="block-pattern">Patroon</Label>
               <Input
                 id="block-pattern"
@@ -302,7 +302,7 @@ export function EmailBlockPatterns() {
                 placeholder="bijv. noreply@"
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Match type</Label>
               <Select
                 value={createMatchType}
@@ -333,12 +333,12 @@ export function EmailBlockPatterns() {
 
       {/* Edit Dialog */}
       <Dialog open={editPattern !== null} onOpenChange={handleEditClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Patroon bewerken</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="block-edit-pattern">Patroon</Label>
               <Input
                 id="block-edit-pattern"
@@ -346,7 +346,7 @@ export function EmailBlockPatterns() {
                 onChange={handleEditPatternChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Match type</Label>
               <Select
                 value={editMatchType}
@@ -363,7 +363,7 @@ export function EmailBlockPatterns() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="row row--gap-2 row--center">
               <Switch
                 checked={editActive}
                 onCheckedChange={handleEditActiveChange}

@@ -164,14 +164,14 @@ export function DealDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="dialog-content--md">
         <DialogHeader>
           <DialogTitle>
             {deal ? "Deal bewerken" : "Nieuwe deal"}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid gap-4 py-2">
+        <div className="form-grid form-grid--compact">
           <div>
             <Label htmlFor="deal-title">Titel *</Label>
             <Input
@@ -182,7 +182,7 @@ export function DealDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="form-row form-row--cols-2">
             <div>
               <Label htmlFor="deal-value">Waarde (&euro;)</Label>
               <Input
@@ -211,7 +211,7 @@ export function DealDialog({
           <div>
             <Label>Contact</Label>
             <Select value={contactId} onValueChange={handleContactChange}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder="Geen contact" />
               </SelectTrigger>
               <SelectContent>
@@ -230,7 +230,7 @@ export function DealDialog({
           <div>
             <Label>Eigenaar (intern)</Label>
             <Select value={ownerId} onValueChange={handleOwnerChange}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder="Geen eigenaar" />
               </SelectTrigger>
               <SelectContent>
@@ -247,7 +247,7 @@ export function DealDialog({
           <div>
             <Label>Fase</Label>
             <Select value={stageId} onValueChange={handleStageChange}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder="Selecteer fase" />
               </SelectTrigger>
               <SelectContent>
@@ -288,7 +288,7 @@ export function DealDialog({
               variant="destructive"
               onClick={handleDelete}
               disabled={saving}
-              className="mr-auto"
+              className="dialog-footer__left"
             >
               Verwijderen
             </Button>

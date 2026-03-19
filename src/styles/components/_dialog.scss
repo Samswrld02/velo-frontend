@@ -1,0 +1,93 @@
+@use "../mixins" as *;
+
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fade-in var(--duration-fast) var(--ease-out);
+
+  &[data-ending-style],
+  &[data-closed] {
+    animation: fade-out var(--duration-fast) var(--ease-in);
+  }
+}
+
+.dialog-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--z-modal);
+  display: grid;
+  width: 100%;
+  max-width: calc(100% - 32px);
+  transform: translate(-50%, -50%);
+  gap: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-background);
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xl);
+  outline: none;
+  animation: scale-in var(--duration-normal) var(--ease-out);
+
+  @media (min-width: 640px) {
+    max-width: 384px;
+  }
+
+  &[data-ending-style],
+  &[data-closed] {
+    animation: scale-out var(--duration-fast) var(--ease-in);
+  }
+}
+
+.dialog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dialog-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-muted);
+  padding: var(--space-4);
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+.dialog-title {
+  font-size: var(--text-lg);
+  line-height: 1;
+  font-weight: var(--font-weight-medium);
+}
+
+.dialog-description {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--color-foreground);
+    }
+  }
+}
+
+.dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}

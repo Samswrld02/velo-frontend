@@ -153,41 +153,41 @@ export default function ContactsPage() {
 
   if (!currentOrganization) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Laden...</p>
+      <div className="center" style={{ padding: "3rem 0" }}>
+        <p className="text-muted">Laden...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="container mx-auto px-4 py-8">
+    <div className="page">
+      <main className="page__content">
         {/* Header */}
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Users className="h-8 w-8 text-primary" />
+        <div className="page__header row row--between">
+          <div className="row" style={{ gap: "0.75rem" }}>
+            <Users className="contacts__header-icon" style={{ height: "2rem", width: "2rem", color: "var(--color-primary)" }} />
             <div>
-              <h2 className="text-3xl font-bold">Contacten</h2>
-              <p className="text-sm text-muted-foreground">
+              <h2 className="page__title">Contacten</h2>
+              <p className="page__description">
                 Beheer uw relaties en contactpersonen
               </p>
             </div>
           </div>
           <Button onClick={handleNewContact}>
-            <Plus className="mr-1.5 h-4 w-4" />
+            <Plus style={{ marginRight: "0.375rem", height: "1rem", width: "1rem" }} />
             Nieuw contact
           </Button>
         </div>
 
         {/* Filters */}
-        <div className="mb-6 flex items-center gap-3">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="row" style={{ marginBottom: "1.5rem", gap: "0.75rem" }}>
+          <div className="contacts__search-wrapper">
+            <Search className="contacts__search-icon" />
             <Input
               value={search}
               onChange={handleSearchChange}
               placeholder="Zoeken op naam, e-mail of bedrijf..."
-              className="pl-9"
+              className="contacts__search-input"
               aria-label="Contacten zoeken"
             />
           </div>
@@ -196,7 +196,7 @@ export default function ContactsPage() {
             onClick={handleToggleFlagged}
             size="default"
           >
-            <Flag className="mr-1.5 h-4 w-4" />
+            <Flag style={{ marginRight: "0.375rem", height: "1rem", width: "1rem" }} />
             {showFlagged ? "Alle contacten" : "Geblokkeerd"}
           </Button>
         </div>
@@ -205,38 +205,38 @@ export default function ContactsPage() {
         {isLoading ? (
           <ContactTableSkeleton />
         ) : contacts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Users className="mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-semibold">
+          <div className="center" style={{ flexDirection: "column", padding: "4rem 0", textAlign: "center" }}>
+            <Users style={{ marginBottom: "1rem", height: "3rem", width: "3rem", color: "var(--color-muted-foreground)" }} />
+            <h3 className="heading-4" style={{ marginBottom: "0.5rem" }}>
               Geen contacten gevonden
             </h3>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted text-caption">
               {debouncedSearch || showFlagged
                 ? "Probeer andere zoekwoorden of filters."
                 : "Voeg een nieuw contact toe om te beginnen."}
             </p>
           </div>
         ) : (
-          <div className="rounded-lg border">
-            <table className="w-full">
+          <div className="contacts__table-wrapper">
+            <table className="contacts__table">
               <thead>
-                <tr className="border-b bg-muted/50">
-                  <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
+                <tr className="contacts__table-header-row">
+                  <th scope="col" className="contacts__table-th">
                     Naam
                   </th>
-                  <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
+                  <th scope="col" className="contacts__table-th">
                     E-mail
                   </th>
-                  <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground md:table-cell">
+                  <th scope="col" className="contacts__table-th contacts__table-th--md">
                     Telefoon
                   </th>
-                  <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground lg:table-cell">
+                  <th scope="col" className="contacts__table-th contacts__table-th--lg">
                     Bedrijf
                   </th>
-                  <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
+                  <th scope="col" className="contacts__table-th contacts__table-th--sm">
                     Prioriteit
                   </th>
-                  <th scope="col" className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">
+                  <th scope="col" className="contacts__table-th contacts__table-th--right">
                     Acties
                   </th>
                 </tr>
@@ -257,19 +257,19 @@ export default function ContactsPage() {
 
         {/* Pagination */}
         {meta && meta.last_page > 1 && (
-          <div className="mt-4 flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
+          <div className="row row--between" style={{ marginTop: "1rem" }}>
+            <p className="text-muted text-caption">
               {meta.total} contacten — pagina {meta.current_page} van{" "}
               {meta.last_page}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="row" style={{ gap: "0.5rem" }}>
               <Button
                 variant="outline"
                 size="default"
                 onClick={handlePrevPage}
                 disabled={page <= 1}
               >
-                <ChevronLeft className="mr-1 h-4 w-4" />
+                <ChevronLeft style={{ marginRight: "0.25rem", height: "1rem", width: "1rem" }} />
                 Vorige
               </Button>
               <Button
@@ -279,7 +279,7 @@ export default function ContactsPage() {
                 disabled={page >= meta.last_page}
               >
                 Volgende
-                <ChevronRight className="ml-1 h-4 w-4" />
+                <ChevronRight style={{ marginLeft: "0.25rem", height: "1rem", width: "1rem" }} />
               </Button>
             </div>
           </div>
@@ -300,7 +300,7 @@ export default function ContactsPage() {
             <DialogTitle>Contact verwijderen</DialogTitle>
             <DialogDescription>
               Weet u zeker dat u{" "}
-              <span className="font-medium text-foreground">
+              <span style={{ fontWeight: 500, color: "var(--color-foreground)" }}>
                 {deletingContact?.name ?? deletingContact?.email}
               </span>{" "}
               wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
@@ -343,52 +343,52 @@ function ContactRow({
   );
 
   return (
-    <tr className="border-b last:border-b-0 hover:bg-muted/30 transition-colors">
-      <td className="px-4 py-3">
-        <div className="flex items-center gap-2">
+    <tr className="contacts__table-row">
+      <td className="contacts__table-td">
+        <div className="row" style={{ gap: "0.5rem" }}>
           <div>
-            <p className="font-medium">
+            <p style={{ fontWeight: 500 }}>
               {contact.name ?? "—"}
             </p>
             {contact.is_flagged && (
               <Badge
                 variant="outline"
-                className="mt-0.5 bg-destructive/10 text-destructive border-destructive/20 text-xs"
+                className="contacts__flagged-badge"
               >
-                <Flag className="mr-1 h-3 w-3" />
+                <Flag style={{ marginRight: "0.25rem", height: "0.75rem", width: "0.75rem" }} />
                 Geblokkeerd
               </Badge>
             )}
           </div>
         </div>
       </td>
-      <td className="px-4 py-3 text-sm text-muted-foreground">
+      <td className="contacts__table-td text-muted text-caption">
         {contact.email}
       </td>
-      <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">
+      <td className="contacts__table-td contacts__table-td--md text-muted text-caption">
         {contact.phone ?? "—"}
       </td>
-      <td className="hidden px-4 py-3 text-sm text-muted-foreground lg:table-cell">
+      <td className="contacts__table-td contacts__table-td--lg text-muted text-caption">
         {contact.company_name ?? "—"}
       </td>
-      <td className="hidden px-4 py-3 sm:table-cell">
+      <td className="contacts__table-td contacts__table-td--sm">
         {contact.priority ? (
           <PriorityBadge
             priority={contact.priority as "low" | "normal" | "high" | "critical"}
           />
         ) : (
-          <span className="text-sm text-muted-foreground">—</span>
+          <span className="text-muted text-caption">—</span>
         )}
       </td>
-      <td className="px-4 py-3">
-        <div className="flex items-center justify-end gap-1">
+      <td className="contacts__table-td">
+        <div className="row" style={{ justifyContent: "flex-end", gap: "0.25rem" }}>
           {contact.trello_board_id && (
             <span
               title={contact.trello_board_name ?? "Trello"}
-              className="inline-flex items-center text-muted-foreground"
+              className="contacts__trello-icon text-muted"
             >
               <svg
-                className="h-4 w-4"
+                style={{ height: "1rem", width: "1rem" }}
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 aria-hidden="true"
@@ -405,7 +405,7 @@ function ContactRow({
             onClick={handleEdit}
             aria-label={`${contact.name ?? contact.email} bewerken`}
           >
-            <Pencil className="h-4 w-4" />
+            <Pencil style={{ height: "1rem", width: "1rem" }} />
           </Button>
           <Button
             variant="ghost"
@@ -413,7 +413,7 @@ function ContactRow({
             onClick={handleDelete}
             aria-label={`${contact.name ?? contact.email} verwijderen`}
           >
-            <Trash2 className="h-4 w-4 text-destructive" />
+            <Trash2 style={{ height: "1rem", width: "1rem", color: "var(--color-destructive)" }} />
           </Button>
         </div>
       </td>
@@ -423,52 +423,52 @@ function ContactRow({
 
 function ContactTableSkeleton() {
   return (
-    <div className="rounded-lg border">
-      <table className="w-full">
+    <div className="contacts__table-wrapper">
+      <table className="contacts__table">
         <thead>
-          <tr className="border-b bg-muted/50">
-            <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
+          <tr className="contacts__table-header-row">
+            <th scope="col" className="contacts__table-th">
               Naam
             </th>
-            <th scope="col" className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
+            <th scope="col" className="contacts__table-th">
               E-mail
             </th>
-            <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground md:table-cell">
+            <th scope="col" className="contacts__table-th contacts__table-th--md">
               Telefoon
             </th>
-            <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground lg:table-cell">
+            <th scope="col" className="contacts__table-th contacts__table-th--lg">
               Bedrijf
             </th>
-            <th scope="col" className="hidden px-4 py-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
+            <th scope="col" className="contacts__table-th contacts__table-th--sm">
               Prioriteit
             </th>
-            <th scope="col" className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">
+            <th scope="col" className="contacts__table-th contacts__table-th--right">
               Acties
             </th>
           </tr>
         </thead>
         <tbody>
           {Array.from({ length: 5 }).map((_, i) => (
-            <tr key={i} className="border-b last:border-b-0">
-              <td className="px-4 py-3">
-                <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+            <tr key={i} className="contacts__table-row">
+              <td className="contacts__table-td">
+                <div className="contacts__skeleton-cell" style={{ height: "1rem", width: "8rem" }} />
               </td>
-              <td className="px-4 py-3">
-                <div className="h-4 w-40 animate-pulse rounded bg-muted" />
+              <td className="contacts__table-td">
+                <div className="contacts__skeleton-cell" style={{ height: "1rem", width: "10rem" }} />
               </td>
-              <td className="hidden px-4 py-3 md:table-cell">
-                <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+              <td className="contacts__table-td contacts__table-td--md">
+                <div className="contacts__skeleton-cell" style={{ height: "1rem", width: "6rem" }} />
               </td>
-              <td className="hidden px-4 py-3 lg:table-cell">
-                <div className="h-4 w-28 animate-pulse rounded bg-muted" />
+              <td className="contacts__table-td contacts__table-td--lg">
+                <div className="contacts__skeleton-cell" style={{ height: "1rem", width: "7rem" }} />
               </td>
-              <td className="hidden px-4 py-3 sm:table-cell">
-                <div className="h-5 w-16 animate-pulse rounded bg-muted" />
+              <td className="contacts__table-td contacts__table-td--sm">
+                <div className="contacts__skeleton-cell" style={{ height: "1.25rem", width: "4rem" }} />
               </td>
-              <td className="px-4 py-3">
-                <div className="flex justify-end gap-1">
-                  <div className="h-7 w-7 animate-pulse rounded bg-muted" />
-                  <div className="h-7 w-7 animate-pulse rounded bg-muted" />
+              <td className="contacts__table-td">
+                <div className="row" style={{ justifyContent: "flex-end", gap: "0.25rem" }}>
+                  <div className="contacts__skeleton-cell" style={{ height: "1.75rem", width: "1.75rem" }} />
+                  <div className="contacts__skeleton-cell" style={{ height: "1.75rem", width: "1.75rem" }} />
                 </div>
               </td>
             </tr>

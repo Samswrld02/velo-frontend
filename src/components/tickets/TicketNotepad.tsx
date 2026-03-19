@@ -46,13 +46,13 @@ function NotepadEntryIcon({
 }) {
   switch (entryType) {
     case "code":
-      return <Code className="h-3.5 w-3.5 text-muted-foreground" />;
+      return <Code className="icon icon--sm notepad-entry__type-icon" />;
     case "file":
-      return <FileText className="h-3.5 w-3.5 text-muted-foreground" />;
+      return <FileText className="icon icon--sm notepad-entry__type-icon" />;
     case "image":
-      return <ImageIcon className="h-3.5 w-3.5 text-muted-foreground" />;
+      return <ImageIcon className="icon icon--sm notepad-entry__type-icon" />;
     default:
-      return <FileText className="h-3.5 w-3.5 text-muted-foreground" />;
+      return <FileText className="icon icon--sm notepad-entry__type-icon" />;
   }
 }
 
@@ -119,23 +119,23 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
       ref={setNodeRef}
       style={style}
       className={cn(
-        "group flex items-start gap-1.5 rounded-md border bg-card p-2 text-sm",
-        isDragging && "opacity-50",
+        "notepad-entry",
+        isDragging && "notepad-entry--dragging",
       )}
     >
       <button
         type="button"
-        className="mt-0.5 cursor-grab touch-none text-muted-foreground hover:text-foreground shrink-0"
+        className="notepad-entry__drag-handle"
         {...attributes}
         {...listeners}
       >
-        <GripVertical className="h-4 w-4" />
+        <GripVertical className="icon icon--sm" />
       </button>
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1 mb-1">
+      <div className="notepad-entry__body">
+        <div className="notepad-entry__type-row">
           <NotepadEntryIcon entryType={entry.entry_type} />
-          <span className="text-xs text-muted-foreground capitalize">
+          <span className="notepad-entry__type-label text-muted">
             {entry.entry_type}
           </span>
         </div>
@@ -148,8 +148,8 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
             onKeyDown={handleKeyDown}
             autoFocus
             className={cn(
-              "w-full resize-none rounded-md border bg-background px-2 py-1.5 text-xs outline-none focus:border-ring focus:ring-1 focus:ring-ring/50",
-              entry.entry_type === "code" && "font-mono",
+              "notepad-entry__textarea",
+              entry.entry_type === "code" && "notepad-entry__textarea--code",
             )}
             rows={Math.max(3, (value.match(/\n/g) ?? []).length + 1)}
           />
@@ -157,10 +157,9 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
           <div
             onClick={handleStartEditing}
             className={cn(
-              "cursor-pointer rounded-md px-2 py-1.5 text-xs hover:bg-muted/50 transition-colors whitespace-pre-wrap break-words",
-              entry.entry_type === "code" &&
-                "font-mono bg-muted/30 rounded-md",
-              !entry.content && "text-muted-foreground italic",
+              "notepad-entry__display",
+              entry.entry_type === "code" && "notepad-entry__display--code",
+              !entry.content && "notepad-entry__display--empty",
             )}
           >
             {entry.content || "Klik om te bewerken..."}
@@ -171,7 +170,7 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
           <img
             src={entry.file_url}
             alt={entry.file_name ?? "Afbeelding"}
-            className="mt-1 max-w-full h-auto rounded-md max-h-48 object-contain"
+            className="notepad-entry__image"
           />
         )}
 
@@ -180,7 +179,7 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
             href={entry.file_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 inline-block text-xs text-primary hover:underline"
+            className="notepad-entry__file-link"
           >
             {entry.file_name ?? "Bestand downloaden"}
           </a>
@@ -190,10 +189,10 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
       <button
         type="button"
         onClick={handleDelete}
-        className="mt-0.5 shrink-0 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+        className="notepad-entry__delete-btn"
         aria-label="Notitie verwijderen"
       >
-        <Trash2 className="h-3.5 w-3.5" />
+        <Trash2 className="icon icon--sm" />
       </button>
     </div>
   );
@@ -266,7 +265,7 @@ export function TicketNotepad({
   );
 
   return (
-    <div className="space-y-2">
+    <div className="ticket-notepad">
       {entries.length > 0 ? (
         <DndContext
           sensors={sensors}
@@ -277,7 +276,7 @@ export function TicketNotepad({
             items={entries.map((e) => e.id)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="space-y-1.5">
+            <div className="ticket-notepad__entries">
               {entries.map((entry) => (
                 <SortableEntry
                   key={entry.id}
@@ -290,7 +289,7 @@ export function TicketNotepad({
           </SortableContext>
         </DndContext>
       ) : (
-        <p className="text-center py-4 text-xs text-muted-foreground">
+        <p className="ticket-notepad__empty text-muted">
           Nog geen notities. Voeg een notitie toe.
         </p>
       )}
@@ -298,52 +297,52 @@ export function TicketNotepad({
       <input
         ref={fileInputRef}
         type="file"
-        className="hidden"
+        className="visually-hidden"
         onChange={handleFileChange}
       />
       <input
         ref={imageInputRef}
         type="file"
         accept="image/*"
-        className="hidden"
+        className="visually-hidden"
         onChange={handleImageChange}
       />
 
-      <div className="flex gap-1.5">
+      <div className="ticket-notepad__actions">
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 gap-1 text-xs"
+          className="btn--compact"
           onClick={handleAddText}
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="icon icon--sm" />
           Tekst
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 gap-1 text-xs"
+          className="btn--compact"
           onClick={handleAddCode}
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="icon icon--sm" />
           Code
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 gap-1 text-xs"
+          className="btn--compact"
           onClick={handleFileClick}
         >
-          <Upload className="h-3.5 w-3.5" />
+          <Upload className="icon icon--sm" />
           Bestand
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 gap-1 text-xs"
+          className="btn--compact"
           onClick={handleImageClick}
         >
-          <ImageIcon className="h-3.5 w-3.5" />
+          <ImageIcon className="icon icon--sm" />
           Afbeelding
         </Button>
       </div>

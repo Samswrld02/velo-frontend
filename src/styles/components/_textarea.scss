@@ -1,0 +1,41 @@
+@use "../mixins" as *;
+
+.textarea {
+  display: flex;
+  field-sizing: content;
+  min-height: 64px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-input);
+  background: transparent;
+  padding: 8px 10px;
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+  resize: vertical;
+  @include transition((border-color, box-shadow));
+
+  &::placeholder {
+    color: var(--color-muted-foreground);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-ring);
+    outline: none;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    background: rgba(0, 0, 0, 0.03);
+    opacity: 0.5;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-destructive);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+  }
+
+  .dark & {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}

@@ -14,7 +14,7 @@ interface SlaDeadlineBadgeProps {
 
 interface SlaStatus {
   label: string;
-  className: string;
+  modifier: string;
 }
 
 export function SlaDeadlineBadge({
@@ -30,7 +30,7 @@ export function SlaDeadlineBadge({
     if (slaBreached || minutesRemaining <= 0) {
       return {
         label: "Geschonden",
-        className: "bg-red-50 text-red-600 border-red-200",
+        modifier: "breached",
       };
     }
 
@@ -39,7 +39,7 @@ export function SlaDeadlineBadge({
       const mins = minutesRemaining % 60;
       return {
         label: `${hours}u ${mins}m`,
-        className: "bg-orange-50 text-orange-600 border-orange-200",
+        modifier: "warning",
       };
     }
 
@@ -47,7 +47,7 @@ export function SlaDeadlineBadge({
     const mins = minutesRemaining % 60;
     return {
       label: `${hours}u ${mins}m`,
-      className: "bg-green-50 text-green-700 border-green-200",
+      modifier: "ok",
     };
   }, [slaDeadline, slaBreached]);
 
@@ -55,8 +55,11 @@ export function SlaDeadlineBadge({
   if (!status) return null;
 
   return (
-    <Badge variant="outline" className={cn("font-medium", status.className)}>
-      <Clock className="h-3 w-3 mr-1" />
+    <Badge
+      variant="outline"
+      className={cn("badge--sla", `badge--sla-${status.modifier}`)}
+    >
+      <Clock className="icon icon--xs badge__icon" />
       {status.label}
     </Badge>
   );

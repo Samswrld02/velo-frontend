@@ -165,7 +165,7 @@ export function TrelloModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="trello-modal">
         <DialogHeader>
           <DialogTitle>Trello-integratie</DialogTitle>
           <DialogDescription>
@@ -174,14 +174,14 @@ export function TrelloModal({
         </DialogHeader>
 
         {isLoadingConnection ? (
-          <div className="flex justify-center py-6">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <div className="trello-modal__loading">
+            <Loader2 className="icon icon--md icon--spin text-muted" />
           </div>
         ) : connection ? (
-          <div className="space-y-3">
-            <div className="rounded-md border p-3 space-y-1.5">
-              <p className="text-sm font-medium">Gekoppeld aan Trello</p>
-              <p className="text-xs text-muted-foreground">
+          <div className="trello-modal__connected">
+            <div className="trello-modal__connection-card">
+              <p className="trello-modal__connection-title">Gekoppeld aan Trello</p>
+              <p className="trello-modal__connection-board text-muted">
                 Board: {connection.board_name}
               </p>
               {connection.card_url && (
@@ -189,9 +189,9 @@ export function TrelloModal({
                   href={connection.card_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                  className="trello-modal__card-link"
                 >
-                  <ExternalLink className="h-3 w-3" />
+                  <ExternalLink className="icon icon--xs" />
                   Kaart openen in Trello
                 </a>
               )}
@@ -202,30 +202,30 @@ export function TrelloModal({
                 size="sm"
                 onClick={handleUnlink}
                 disabled={unlinkMutation.isPending}
-                className="gap-1"
+                className="trello-modal__unlink-btn"
               >
-                <Unlink className="h-3.5 w-3.5" />
+                <Unlink className="icon icon--sm" />
                 Koppeling verwijderen
               </Button>
             </DialogFooter>
           </div>
         ) : isBoardsError ? (
-          <div className="py-6 text-center text-sm text-muted-foreground">
+          <div className="trello-modal__error text-muted">
             <p>Kan geen verbinding maken met Trello.</p>
-            <p className="mt-1 text-xs">
+            <p className="trello-modal__error-hint">
               Controleer of de Trello-integratie is ingesteld.
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            <div className="space-y-2">
-              <label className="text-xs font-medium">Board</label>
+          <div className="trello-modal__form">
+            <div className="form-field">
+              <label className="form-field__label">Board</label>
               <Select
                 value={selectedBoardId}
                 onValueChange={handleBoardChange}
                 disabled={isLoadingBoards}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="trello-modal__select">
                   <SelectValue placeholder="Selecteer een board..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -239,14 +239,14 @@ export function TrelloModal({
             </div>
 
             {selectedBoardId && (
-              <div className="space-y-2">
-                <label className="text-xs font-medium">Lijst</label>
+              <div className="form-field">
+                <label className="form-field__label">Lijst</label>
                 <Select
                   value={selectedListId}
                   onValueChange={handleListChange}
                   disabled={isLoadingLists}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="trello-modal__select">
                     <SelectValue placeholder="Selecteer een lijst..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -269,7 +269,7 @@ export function TrelloModal({
                 }
               >
                 {createCardMutation.isPending && (
-                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="icon icon--sm icon--spin" />
                 )}
                 Kaart aanmaken
               </Button>

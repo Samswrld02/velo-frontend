@@ -1,0 +1,43 @@
+.scroll-area {
+  position: relative;
+
+  &__viewport {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    transition: color var(--duration-normal), box-shadow var(--duration-normal);
+    outline: none;
+
+    &:focus-visible {
+      box-shadow: 0 0 0 3px var(--color-ring);
+      outline: 1px solid transparent;
+    }
+  }
+}
+
+.scroll-area-scrollbar {
+  display: flex;
+  touch-action: none;
+  padding: 1px;
+  user-select: none;
+  transition: background-color var(--duration-fast);
+
+  &--vertical {
+    height: 100%;
+    width: 10px;
+    border-left: 1px solid transparent;
+  }
+
+  &--horizontal {
+    height: 10px;
+    flex-direction: column;
+    border-top: 1px solid transparent;
+  }
+}
+
+.scroll-area-thumb {
+  position: relative;
+  flex: 1;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}

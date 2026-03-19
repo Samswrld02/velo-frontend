@@ -239,19 +239,19 @@ export function UserManagement() {
   const meta = data?.meta;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Gebruikers</h2>
+    <div className="stack stack--gap-4">
+      <div className="row row--between row--center">
+        <h2 className="heading-3">Gebruikers</h2>
         <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="h-4 w-4" />
+          <Plus className="icon icon--sm" />
           Nieuwe gebruiker
         </Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Laden...</p>
+        <p className="text-muted">Laden...</p>
       ) : users.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted">
           Geen gebruikers gevonden.
         </p>
       ) : (
@@ -263,13 +263,13 @@ export function UserManagement() {
                 <TableHead>Email</TableHead>
                 <TableHead>Rol</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Acties</TableHead>
+                <TableHead className="table__head--right">Acties</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {users.map((user) => (
                 <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.name}</TableCell>
+                  <TableCell className="table__cell--bold">{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
                     <Badge variant={user.is_admin ? "default" : "secondary"}>
@@ -281,15 +281,15 @@ export function UserManagement() {
                       {user.active ? "Actief" : "Inactief"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
+                  <TableCell className="table__cell--right">
+                    <div className="row row--end row--gap-1 row--center">
                       <Button
                         variant="ghost"
                         size="icon-sm"
                         title="Bewerken"
                         onClick={() => handleEditOpen(user)}
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="icon icon--sm" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -298,7 +298,7 @@ export function UserManagement() {
                         onClick={() => handleDeactivateOpen(user)}
                         disabled={user.id === currentUser?.id}
                       >
-                        <UserX className="h-4 w-4" />
+                        <UserX className="icon icon--sm" />
                       </Button>
                     </div>
                   </TableCell>
@@ -308,12 +308,12 @@ export function UserManagement() {
           </Table>
 
           {meta && meta.last_page > 1 && (
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
+            <div className="row row--between row--center">
+              <p className="text-muted">
                 Pagina {meta.current_page} van {meta.last_page} ({meta.total}{" "}
                 totaal)
               </p>
-              <div className="flex gap-2">
+              <div className="row row--gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -338,12 +338,12 @@ export function UserManagement() {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Nieuwe gebruiker</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="create-name">Naam</Label>
               <Input
                 id="create-name"
@@ -351,7 +351,7 @@ export function UserManagement() {
                 onChange={handleCreateNameChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="create-email">Email</Label>
               <Input
                 id="create-email"
@@ -360,7 +360,7 @@ export function UserManagement() {
                 onChange={handleCreateEmailChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="create-password">Wachtwoord</Label>
               <Input
                 id="create-password"
@@ -369,7 +369,7 @@ export function UserManagement() {
                 onChange={handleCreatePasswordChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Rol</Label>
               <Select value={createRole} onValueChange={handleCreateRoleChange}>
                 <SelectTrigger>
@@ -400,12 +400,12 @@ export function UserManagement() {
 
       {/* Edit Dialog */}
       <Dialog open={editUser !== null} onOpenChange={handleEditClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Gebruiker bewerken</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="edit-name">Naam</Label>
               <Input
                 id="edit-name"
@@ -413,7 +413,7 @@ export function UserManagement() {
                 onChange={handleEditNameChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>E-mailhandtekening</Label>
               <RichTextEditor
                 content={editSignature}
@@ -421,7 +421,7 @@ export function UserManagement() {
                 placeholder="E-mailhandtekening..."
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Rol</Label>
               <Select value={editRole} onValueChange={handleEditRoleChange}>
                 <SelectTrigger>
@@ -433,7 +433,7 @@ export function UserManagement() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="row row--gap-2 row--center">
               <Switch checked={editActive} onCheckedChange={handleEditActiveChange} />
               <Label>Actief</Label>
             </div>

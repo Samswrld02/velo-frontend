@@ -94,67 +94,63 @@ export function RichTextEditor({
   if (!editor) return null;
 
   return (
-    <div className="rounded-md border border-input bg-background">
+    <div className="rich-text-editor">
       {editable && (
-        <div className="flex items-center gap-0.5 border-b p-1">
+        <div className="rich-text-editor__toolbar">
           <ToolbarButton
             onClick={handleBold}
             active={editor.isActive("bold")}
             title="Vet"
           >
-            <Bold className="h-4 w-4" />
+            <Bold className="icon icon--sm" />
           </ToolbarButton>
           <ToolbarButton
             onClick={handleItalic}
             active={editor.isActive("italic")}
             title="Cursief"
           >
-            <Italic className="h-4 w-4" />
+            <Italic className="icon icon--sm" />
           </ToolbarButton>
           <ToolbarButton
             onClick={handleBulletList}
             active={editor.isActive("bulletList")}
             title="Opsomming"
           >
-            <List className="h-4 w-4" />
+            <List className="icon icon--sm" />
           </ToolbarButton>
           <ToolbarButton
             onClick={handleOrderedList}
             active={editor.isActive("orderedList")}
             title="Genummerde lijst"
           >
-            <ListOrdered className="h-4 w-4" />
+            <ListOrdered className="icon icon--sm" />
           </ToolbarButton>
           <ToolbarButton
             onClick={handleBlockquote}
             active={editor.isActive("blockquote")}
             title="Citaat"
           >
-            <Quote className="h-4 w-4" />
+            <Quote className="icon icon--sm" />
           </ToolbarButton>
           <ToolbarButton
             onClick={handleCode}
             active={editor.isActive("code")}
             title="Code"
           >
-            <Code className="h-4 w-4" />
+            <Code className="icon icon--sm" />
           </ToolbarButton>
           <ToolbarButton
             onClick={handleLink}
             active={editor.isActive("link")}
             title="Link"
           >
-            <LinkIcon className="h-4 w-4" />
+            <LinkIcon className="icon icon--sm" />
           </ToolbarButton>
         </div>
       )}
       <EditorContent
         editor={editor}
-        className={cn(
-          "prose prose-sm dark:prose-invert max-w-none px-3 py-2 min-h-[120px] focus-within:outline-none",
-          "[&_.tiptap]:outline-none [&_.tiptap]:min-h-[100px]",
-          "[&_.tiptap_p.is-editor-empty:first-child::before]:text-muted-foreground [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none [&_.tiptap_p.is-editor-empty:first-child::before]:h-0",
-        )}
+        className="rich-text-editor__content prose"
       />
     </div>
   );
@@ -177,8 +173,8 @@ function ToolbarButton({
       onClick={onClick}
       title={title}
       className={cn(
-        "rounded p-1.5 hover:bg-accent transition-colors",
-        active && "bg-accent text-accent-foreground",
+        "rich-text-editor__toolbar-btn",
+        active && "rich-text-editor__toolbar-btn--active",
       )}
     >
       {children}

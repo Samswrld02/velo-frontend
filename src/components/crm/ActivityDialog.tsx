@@ -188,14 +188,14 @@ export function ActivityDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="dialog-content--md">
         <DialogHeader>
           <DialogTitle>
             {activity ? "Activiteit bewerken" : "Nieuwe activiteit"}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid gap-4 py-2">
+        <div className="form-grid form-grid--compact">
           <div>
             <Label htmlFor="activity-title">Titel *</Label>
             <Input
@@ -206,11 +206,11 @@ export function ActivityDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="form-row form-row--cols-2">
             <div>
               <Label>Type</Label>
               <Select value={activityType} onValueChange={handleTypeChange}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="select-trigger--full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -225,7 +225,7 @@ export function ActivityDialog({
             <div>
               <Label>Prioriteit</Label>
               <Select value={priority} onValueChange={handlePriorityChange}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="select-trigger--full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -252,7 +252,7 @@ export function ActivityDialog({
           <div>
             <Label>Deal</Label>
             <Select value={dealId} onValueChange={handleDealChange}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder="Geen deal" />
               </SelectTrigger>
               <SelectContent>
@@ -269,7 +269,7 @@ export function ActivityDialog({
           <div>
             <Label>Contact</Label>
             <Select value={contactId} onValueChange={handleContactChange}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder="Geen contact" />
               </SelectTrigger>
               <SelectContent>
@@ -287,7 +287,7 @@ export function ActivityDialog({
           <div>
             <Label>Toegewezen aan</Label>
             <Select value={assignedTo} onValueChange={handleAssigneeChange}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder="Niemand" />
               </SelectTrigger>
               <SelectContent>
@@ -319,7 +319,7 @@ export function ActivityDialog({
               variant="destructive"
               onClick={handleDelete}
               disabled={saving}
-              className="mr-auto"
+              className="dialog-footer__left"
             >
               Verwijderen
             </Button>

@@ -144,7 +144,7 @@ export default function TicketDetailPage({
 
     return () => {
       channel.stopListening("MessageCreated", handleMessageCreated);
-      echo.leave(`ticket.${id}`);
+      echo?.leave(`ticket.${id}`);
     };
   }, [id, queryClient]);
 
@@ -405,17 +405,17 @@ export default function TicketDetailPage({
   // --- Loading state ---
   if (isLoadingTicket) {
     return (
-      <div className="container mx-auto px-4 py-6 space-y-4">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-6 w-96" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-          <div className="lg:col-span-2 space-y-4">
-            <Skeleton className="h-64" />
-            <Skeleton className="h-48" />
+      <div className="ticket-detail__loading stack" style={{ gap: "1rem", padding: "1.5rem" }}>
+        <Skeleton style={{ height: "2rem", width: "12rem" }} />
+        <Skeleton style={{ height: "1.5rem", width: "24rem" }} />
+        <div className="ticket-detail__grid" style={{ marginTop: "1.5rem" }}>
+          <div className="ticket-detail__main stack" style={{ gap: "1rem" }}>
+            <Skeleton style={{ height: "16rem" }} />
+            <Skeleton style={{ height: "12rem" }} />
           </div>
-          <div className="space-y-4">
-            <Skeleton className="h-48" />
-            <Skeleton className="h-32" />
+          <div className="ticket-detail__sidebar stack" style={{ gap: "1rem" }}>
+            <Skeleton style={{ height: "12rem" }} />
+            <Skeleton style={{ height: "8rem" }} />
           </div>
         </div>
       </div>
@@ -424,10 +424,10 @@ export default function TicketDetailPage({
 
   if (!ticket) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <p className="text-muted-foreground">Ticket niet gevonden.</p>
-        <Button variant="ghost" className="mt-4" onClick={handleBack}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
+      <div className="center" style={{ padding: "2rem 1rem", textAlign: "center" }}>
+        <p className="text-muted">Ticket niet gevonden.</p>
+        <Button variant="ghost" style={{ marginTop: "1rem" }} onClick={handleBack}>
+          <ArrowLeft style={{ marginRight: "0.5rem", height: "1rem", width: "1rem" }} />
           Terug
         </Button>
       </div>
@@ -435,38 +435,38 @@ export default function TicketDetailPage({
   }
 
   return (
-    <div className="container mx-auto px-4 py-6">
+    <div className="ticket-detail" style={{ padding: "1.5rem" }}>
       {/* Header */}
-      <div className="flex items-start gap-3 mb-6">
+      <div className="ticket-detail__header row" style={{ gap: "0.75rem", marginBottom: "1.5rem", alignItems: "flex-start" }}>
         <Button variant="ghost" size="icon-sm" onClick={handleBack}>
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft style={{ height: "1rem", width: "1rem" }} />
         </Button>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm text-muted-foreground font-mono">
+        <div className="ticket-detail__header-info" style={{ flex: 1, minWidth: 0 }}>
+          <div className="row" style={{ gap: "0.5rem", flexWrap: "wrap" }}>
+            <span className="ticket-detail__ticket-number">
               #{ticket.ticket_number}
             </span>
             <StatusBadge status={ticket.status} />
             <PriorityBadge priority={ticket.priority} />
           </div>
-          <h1 className="text-lg font-semibold mt-1 break-words">
+          <h1 className="ticket-detail__subject">
             {ticket.subject}
           </h1>
         </div>
         <Button
           variant="outline"
           size="sm"
-          className="gap-1.5 shrink-0"
+          className="ticket-detail__trello-btn"
           onClick={handleOpenTrello}
         >
-          <TrelloIcon className="h-3.5 w-3.5" />
+          <TrelloIcon className="ticket-detail__trello-icon" />
           Trello
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main content — three-tab layout */}
-        <div className="lg:col-span-2">
+      <div className="ticket-detail__grid">
+        {/* Main content -- three-tab layout */}
+        <div className="ticket-detail__main">
           <Tabs value={mainTab} onValueChange={handleMainTabChange}>
             <TabsList variant="line">
               <TabsTrigger value="thread">E-mailthread</TabsTrigger>
@@ -475,20 +475,20 @@ export default function TicketDetailPage({
             </TabsList>
 
             {/* Tab: E-mailthread */}
-            <TabsContent value="thread" className="space-y-4 mt-4">
+            <TabsContent value="thread" className="stack" style={{ gap: "1rem", marginTop: "1rem" }}>
               {/* Email Thread */}
-              <div className="rounded-lg border bg-card">
-                <div className="flex items-center gap-2 p-3 border-b">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <h2 className="text-sm font-medium">Berichten</h2>
-                  <span className="text-xs text-muted-foreground">
+              <div className="ticket-detail__card">
+                <div className="ticket-detail__card-header row" style={{ gap: "0.5rem" }}>
+                  <Mail className="ticket-detail__card-header-icon text-muted" />
+                  <h2 className="ticket-detail__card-heading">Berichten</h2>
+                  <span className="text-muted text-caption">
                     ({messages.length})
                   </span>
                 </div>
                 {isLoadingMessages ? (
-                  <div className="p-4 space-y-3">
-                    <Skeleton className="h-24" />
-                    <Skeleton className="h-24" />
+                  <div className="stack" style={{ padding: "1rem", gap: "0.75rem" }}>
+                    <Skeleton style={{ height: "6rem" }} />
+                    <Skeleton style={{ height: "6rem" }} />
                   </div>
                 ) : (
                   <EmailThread
@@ -500,30 +500,30 @@ export default function TicketDetailPage({
               </div>
 
               {/* Composer */}
-              <div className="rounded-lg border bg-card">
+              <div className="ticket-detail__card">
                 <Tabs
                   value={composerTab}
                   onValueChange={handleComposerTabChange}
                 >
-                  <div className="border-b px-3 pt-2">
+                  <div className="ticket-detail__composer-tabs-wrapper">
                     <TabsList variant="line">
                       <TabsTrigger value="reply">Antwoord</TabsTrigger>
                       <TabsTrigger value="note">Interne notitie</TabsTrigger>
                     </TabsList>
                   </div>
 
-                  <TabsContent value="reply" className="p-3 space-y-3">
+                  <TabsContent value="reply" className="stack" style={{ padding: "0.75rem", gap: "0.75rem" }}>
                     <RichTextEditor
                       content={replyBody}
                       onChange={handleReplyChange}
                       placeholder="Typ je antwoord..."
                     />
                     {user?.email_signature && (
-                      <div className="rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground italic whitespace-pre-wrap">
+                      <div className="ticket-detail__signature">
                         {user.email_signature}
                       </div>
                     )}
-                    <div className="flex justify-end">
+                    <div style={{ display: "flex", justifyContent: "flex-end" }}>
                       <Button
                         size="sm"
                         onClick={handleSendReply}
@@ -532,16 +532,16 @@ export default function TicketDetailPage({
                           !replyBody.trim() ||
                           replyBody.trim() === "<p></p>"
                         }
-                        className="gap-1.5"
+                        className="ticket-detail__send-btn"
                       >
-                        <Send className="h-3.5 w-3.5" />
+                        <Send style={{ height: "0.875rem", width: "0.875rem" }} />
                         Versturen
                       </Button>
                     </div>
                   </TabsContent>
 
-                  <TabsContent value="note" className="p-3 space-y-3">
-                    <div className="rounded-md bg-yellow-50 dark:bg-yellow-950/20 p-2 text-xs text-yellow-800 dark:text-yellow-200">
+                  <TabsContent value="note" className="stack" style={{ padding: "0.75rem", gap: "0.75rem" }}>
+                    <div className="ticket-detail__note-warning">
                       Interne notities zijn alleen zichtbaar voor medewerkers.
                     </div>
                     <RichTextEditor
@@ -549,7 +549,7 @@ export default function TicketDetailPage({
                       onChange={handleNoteChange}
                       placeholder="Typ je interne notitie..."
                     />
-                    <div className="flex justify-end">
+                    <div style={{ display: "flex", justifyContent: "flex-end" }}>
                       <Button
                         size="sm"
                         variant="secondary"
@@ -559,9 +559,9 @@ export default function TicketDetailPage({
                           !noteBody.trim() ||
                           noteBody.trim() === "<p></p>"
                         }
-                        className="gap-1.5"
+                        className="ticket-detail__send-btn"
                       >
-                        <StickyNote className="h-3.5 w-3.5" />
+                        <StickyNote style={{ height: "0.875rem", width: "0.875rem" }} />
                         Notitie toevoegen
                       </Button>
                     </div>
@@ -571,9 +571,9 @@ export default function TicketDetailPage({
             </TabsContent>
 
             {/* Tab: Notitieblok */}
-            <TabsContent value="notepad" className="mt-4">
-              <div className="rounded-lg border bg-card p-4 space-y-3">
-                <h3 className="text-sm font-medium">Kladblok</h3>
+            <TabsContent value="notepad" style={{ marginTop: "1rem" }}>
+              <div className="ticket-detail__card stack" style={{ padding: "1rem", gap: "0.75rem" }}>
+                <h3 className="ticket-detail__card-heading">Kladblok</h3>
                 <TicketNotepad
                   entries={notepadEntries}
                   onAdd={handleNotepadAdd}
@@ -585,9 +585,9 @@ export default function TicketDetailPage({
             </TabsContent>
 
             {/* Tab: Automatisering */}
-            <TabsContent value="automation" className="mt-4">
-              <div className="rounded-lg border bg-card p-8 text-center">
-                <p className="text-sm text-muted-foreground">
+            <TabsContent value="automation" style={{ marginTop: "1rem" }}>
+              <div className="ticket-detail__card center" style={{ padding: "2rem", textAlign: "center" }}>
+                <p className="text-muted text-caption">
                   Wordt binnenkort beschikbaar.
                 </p>
               </div>
@@ -596,12 +596,12 @@ export default function TicketDetailPage({
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-4">
+        <div className="ticket-detail__sidebar stack" style={{ gap: "1rem" }}>
           {/* Ticket properties */}
-          <div className="rounded-lg border bg-card p-4 space-y-4">
-            <h3 className="text-sm font-medium">Details</h3>
+          <div className="ticket-detail__card stack" style={{ padding: "1rem", gap: "1rem" }}>
+            <h3 className="ticket-detail__card-heading">Details</h3>
 
-            <div className="space-y-3">
+            <div className="stack" style={{ gap: "0.75rem" }}>
               {/* Status */}
               <SidebarField label="Status">
                 <Select
@@ -682,13 +682,13 @@ export default function TicketDetailPage({
             {ticket.requester && (
               <>
                 <SidebarField label="Aanvrager">
-                  <div className="flex items-center gap-2 text-sm">
-                    <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <div className="min-w-0">
-                      <div className="truncate font-medium text-xs">
+                  <div className="row" style={{ gap: "0.5rem", fontSize: "0.875rem" }}>
+                    <User className="ticket-detail__sidebar-icon text-muted" style={{ flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <div className="ticket-detail__sidebar-value" style={{ fontWeight: 500 }}>
                         {ticket.requester.name ?? ticket.requester.email}
                       </div>
-                      <div className="truncate text-xs text-muted-foreground">
+                      <div className="text-muted text-caption" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {ticket.requester.email}
                       </div>
                     </div>
@@ -702,8 +702,8 @@ export default function TicketDetailPage({
             {ticket.inbox && (
               <>
                 <SidebarField label="Inbox">
-                  <div className="flex items-center gap-2 text-xs">
-                    <Inbox className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <div className="row text-caption" style={{ gap: "0.5rem" }}>
+                    <Inbox className="ticket-detail__sidebar-icon text-muted" style={{ flexShrink: 0 }} />
                     <span>{ticket.inbox.name}</span>
                   </div>
                 </SidebarField>
@@ -713,8 +713,8 @@ export default function TicketDetailPage({
 
             {/* Timestamps */}
             <SidebarField label="Aangemaakt">
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Clock className="h-3 w-3" />
+              <div className="row text-muted text-caption" style={{ gap: "0.375rem" }}>
+                <Clock style={{ height: "0.75rem", width: "0.75rem" }} />
                 {format(new Date(ticket.created_at), "d MMM yyyy HH:mm", {
                   locale: nl,
                 })}
@@ -723,8 +723,8 @@ export default function TicketDetailPage({
 
             {ticket.resolved_at && (
               <SidebarField label="Opgelost">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Clock className="h-3 w-3" />
+                <div className="row text-muted text-caption" style={{ gap: "0.375rem" }}>
+                  <Clock style={{ height: "0.75rem", width: "0.75rem" }} />
                   {format(
                     new Date(ticket.resolved_at),
                     "d MMM yyyy HH:mm",
@@ -736,10 +736,10 @@ export default function TicketDetailPage({
 
             {(ticket.sla_deadline || ticket.sla_breached) && (
               <SidebarField label="SLA Deadline">
-                <div className="space-y-1">
+                <div className="stack" style={{ gap: "0.25rem" }}>
                   {ticket.sla_deadline && (
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
+                    <div className="row text-muted text-caption" style={{ gap: "0.375rem" }}>
+                      <Clock style={{ height: "0.75rem", width: "0.75rem" }} />
                       {format(
                         parseISO(ticket.sla_deadline),
                         "d MMM yyyy HH:mm",
@@ -757,8 +757,8 @@ export default function TicketDetailPage({
           </div>
 
           {/* Assignees */}
-          <div className="rounded-lg border bg-card p-4 space-y-3">
-            <h3 className="text-sm font-medium">Medewerkers</h3>
+          <div className="ticket-detail__card stack" style={{ padding: "1rem", gap: "0.75rem" }}>
+            <h3 className="ticket-detail__card-heading">Medewerkers</h3>
             <AssigneeSelector
               assignees={assignees}
               onAdd={handleAddAssignee}
@@ -767,8 +767,8 @@ export default function TicketDetailPage({
           </div>
 
           {/* Tags */}
-          <div className="rounded-lg border bg-card p-4 space-y-3">
-            <h3 className="text-sm font-medium">Tags</h3>
+          <div className="ticket-detail__card stack" style={{ padding: "1rem", gap: "0.75rem" }}>
+            <h3 className="ticket-detail__card-heading">Tags</h3>
             <TagSelector
               currentTags={ticket.tags ?? []}
               onChange={handleTagsChange}
@@ -797,8 +797,8 @@ function SidebarField({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1">
-      <label className="text-xs font-medium text-muted-foreground">
+    <div className="stack" style={{ gap: "0.25rem" }}>
+      <label className="ticket-detail__sidebar-label">
         {label}
       </label>
       {children}

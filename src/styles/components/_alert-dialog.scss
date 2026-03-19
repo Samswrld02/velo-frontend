@@ -1,0 +1,118 @@
+@use "../mixins" as *;
+
+.alert-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: rgba(0, 0, 0, 0.5);
+  animation: fade-in var(--duration-fast) var(--ease-out);
+
+  &[data-ending-style],
+  &[data-starting-style] {
+    opacity: 0;
+  }
+}
+
+.alert-dialog-content {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: var(--z-modal);
+  display: grid;
+  width: 100%;
+  max-width: 512px;
+  transform: translate(-50%, -50%);
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+  animation: scale-in var(--duration-normal) var(--ease-out);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+}
+
+.alert-dialog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  @media (min-width: 640px) {
+    text-align: left;
+  }
+}
+
+.alert-dialog-footer {
+  display: flex;
+  flex-direction: column-reverse;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+.alert-dialog-title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.alert-dialog-description {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.alert-dialog-action {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--color-destructive);
+  padding: 8px 16px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-destructive-foreground);
+  box-shadow: var(--shadow-sm);
+  @include transition(background-color);
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-ring);
+  }
+}
+
+.alert-dialog-cancel {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  padding: 8px 16px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  box-shadow: var(--shadow-sm);
+  @include transition(background-color);
+
+  &:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-ring);
+  }
+}

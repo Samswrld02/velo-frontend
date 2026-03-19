@@ -20,15 +20,15 @@ interface TicketListProps {
 function TicketSkeleton() {
   return (
     <Card>
-      <CardContent className="p-4">
-        <div className="animate-pulse">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="h-4 w-12 bg-muted rounded" />
-            <div className="h-5 w-16 bg-muted rounded-full" />
-            <div className="h-5 w-14 bg-muted rounded-full" />
+      <CardContent className="ticket-card__content">
+        <div className="ticket-card__skeleton">
+          <div className="ticket-card__skeleton-badges">
+            <div className="ticket-card__skeleton-block ticket-card__skeleton-block--sm" />
+            <div className="ticket-card__skeleton-block ticket-card__skeleton-block--badge" />
+            <div className="ticket-card__skeleton-block ticket-card__skeleton-block--badge" />
           </div>
-          <div className="h-5 w-3/4 bg-muted rounded mb-1" />
-          <div className="h-4 w-1/2 bg-muted rounded" />
+          <div className="ticket-card__skeleton-block ticket-card__skeleton-block--title" />
+          <div className="ticket-card__skeleton-block ticket-card__skeleton-block--subtitle" />
         </div>
       </CardContent>
     </Card>
@@ -43,7 +43,7 @@ export function TicketList({
 }: TicketListProps) {
   if (loading) {
     return (
-      <div className="space-y-2">
+      <div className="stack stack--gap-2">
         <TicketSkeleton />
         <TicketSkeleton />
         <TicketSkeleton />
@@ -53,10 +53,10 @@ export function TicketList({
 
   if (tickets.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <MessageSquare className="h-12 w-12 text-muted-foreground mb-4" />
-        <h3 className="text-lg font-semibold mb-2">Geen tickets gevonden</h3>
-        <p className="text-muted-foreground">
+      <div className="ticket-list__empty">
+        <MessageSquare className="ticket-list__empty-icon" />
+        <h3 className="ticket-list__empty-title">Geen tickets gevonden</h3>
+        <p className="ticket-list__empty-text text-muted">
           Er zijn geen tickets die overeenkomen met de geselecteerde filters.
         </p>
       </div>
@@ -64,18 +64,18 @@ export function TicketList({
   }
 
   return (
-    <div className="space-y-2">
+    <div className="stack stack--gap-2">
       {tickets.map((ticket) => (
         <Card
           key={ticket.id}
-          className="cursor-pointer hover:bg-accent/50 transition-colors"
+          className="ticket-card"
           onClick={() => onSelect(ticket)}
         >
-          <CardContent className="p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className="text-sm font-mono text-muted-foreground">
+          <CardContent className="ticket-card__content">
+            <div className="ticket-card__layout">
+              <div className="ticket-card__main">
+                <div className="ticket-card__badges">
+                  <span className="ticket-card__number">
                     #{ticket.ticket_number}
                   </span>
                   <StatusBadge status={ticket.status} />
@@ -93,16 +93,16 @@ export function TicketList({
                     />
                   )}
                 </div>
-                <h3 className="font-semibold text-base mb-1 truncate">
+                <h3 className="ticket-card__subject">
                   {ticket.subject}
                 </h3>
                 {ticket.requester && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="ticket-card__requester text-muted">
                     {ticket.requester.name} &bull; {ticket.requester.email}
                   </p>
                 )}
               </div>
-              <div className="text-right text-sm text-muted-foreground whitespace-nowrap">
+              <div className="ticket-card__time text-muted">
                 <div>
                   {formatDistanceToNow(new Date(ticket.created_at), {
                     addSuffix: true,

@@ -34,9 +34,9 @@ const TYPE_LABELS: Record<CrmActivity["activity_type"], string> = {
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  low: "bg-muted text-muted-foreground",
-  normal: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-  high: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+  low: "badge--priority-low",
+  normal: "badge--priority-normal",
+  high: "badge--priority-high",
 };
 
 interface AgendaGroup {
@@ -132,15 +132,15 @@ export function CrmAgenda({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12 text-muted-foreground">
+      <div className="agenda__empty">
         Activiteiten laden...
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="stack stack--gap-6">
+      <div className="row row--between row--center">
         <Button
           variant="outline"
           size="sm"
@@ -148,24 +148,24 @@ export function CrmAgenda({
         >
           {showCompleted ? (
             <>
-              <EyeOff className="mr-1.5 h-4 w-4" />
+              <EyeOff className="icon icon--sm icon--mr" />
               Afgeronde verbergen
             </>
           ) : (
             <>
-              <Eye className="mr-1.5 h-4 w-4" />
+              <Eye className="icon icon--sm icon--mr" />
               Afgeronde tonen
             </>
           )}
         </Button>
         <Button size="sm" onClick={onNewActivity}>
-          <Plus className="mr-1.5 h-4 w-4" />
+          <Plus className="icon icon--sm icon--mr" />
           Activiteit
         </Button>
       </div>
 
       {groups.length === 0 && (
-        <p className="py-8 text-center text-muted-foreground">
+        <p className="agenda__no-results">
           Geen activiteiten
         </p>
       )}
@@ -173,20 +173,20 @@ export function CrmAgenda({
       {groups.map((group) => (
         <div key={group.key}>
           <h3
-            className={`mb-2 text-sm font-semibold ${
-              group.key === "overdue" ? "text-destructive" : "text-muted-foreground"
+            className={`agenda-group__title ${
+              group.key === "overdue" ? "agenda-group__title--overdue" : ""
             }`}
           >
             {group.label} ({group.activities.length})
           </h3>
-          <div className="space-y-2">
+          <div className="stack stack--gap-2">
             {group.activities.map((activity) => {
               const Icon = TYPE_ICONS[activity.activity_type] ?? CheckSquare;
               return (
                 <Card
                   key={activity.id}
-                  className={`flex items-center gap-3 p-3 cursor-pointer hover:shadow-sm transition-shadow ${
-                    activity.is_completed ? "opacity-60" : ""
+                  className={`agenda-card ${
+                    activity.is_completed ? "agenda-card--completed" : ""
                   }`}
                   onClick={() => onActivityClick(activity)}
                 >
@@ -198,16 +198,16 @@ export function CrmAgenda({
                   >
                     <Checkbox checked={activity.is_completed} />
                   </div>
-                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  <div className="min-w-0 flex-1">
+                  <Icon className="icon icon--sm icon--muted agenda-card__type-icon" />
+                  <div className="agenda-card__content">
                     <p
-                      className={`text-sm font-medium truncate ${
-                        activity.is_completed ? "line-through" : ""
+                      className={`agenda-card__title ${
+                        activity.is_completed ? "agenda-card__title--done" : ""
                       }`}
                     >
                       {activity.title}
                     </p>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="agenda-card__meta">
                       <span>{TYPE_LABELS[activity.activity_type]}</span>
                       {activity.contact?.name && (
                         <span>· {activity.contact.name}</span>
@@ -224,7 +224,7 @@ export function CrmAgenda({
                     {activity.priority}
                   </Badge>
                   {activity.due_date && (
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="agenda-card__date">
                       {new Date(activity.due_date).toLocaleDateString("nl-NL", {
                         day: "numeric",
                         month: "short",

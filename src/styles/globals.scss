@@ -1,0 +1,35 @@
+// =============================================================================
+// Velo Helpdesk — Global Styles Entry Point
+// Glassmorphism 2.0 / Linear-inspired Design System
+// =============================================================================
+
+// Foundation
+@use "tokens";
+@use "reset";
+@use "typography";
+@use "animations";
+@use "layout";
+
+// Component styles
+@use "components/button";
+@use "components/badge";
+@use "components/card";
+@use "components/input";
+@use "components/textarea";
+@use "components/label";
+@use "components/checkbox";
+@use "components/switch";
+@use "components/select";
+@use "components/dialog";
+@use "components/alert-dialog";
+@use "components/sheet";
+@use "components/popover";
+@use "components/dropdown-menu";
+@use "components/tooltip";
+@use "components/tabs";
+@use "components/table";
+@use "components/avatar";
+@use "components/separator";
+@use "components/skeleton";
+@use "components/scroll-area";
+@use "components/sidebar";

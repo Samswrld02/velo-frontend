@@ -85,8 +85,8 @@ export function EmailTemplateEditor({
   }, [onSave, name, subject, bodyHtml, variables]);
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-2">
+    <div className="stack stack--gap-4">
+      <div className="form-field">
         <Label htmlFor="template-name">Naam</Label>
         <Input
           id="template-name"
@@ -96,7 +96,7 @@ export function EmailTemplateEditor({
         />
       </div>
 
-      <div className="grid gap-2">
+      <div className="form-field">
         <Label htmlFor="template-subject">Onderwerp</Label>
         <Input
           id="template-subject"
@@ -106,21 +106,21 @@ export function EmailTemplateEditor({
         />
       </div>
 
-      <div className="grid gap-2">
+      <div className="form-field">
         <Label>Beschikbare variabelen</Label>
-        <div className="flex flex-wrap gap-1">
+        <div className="row row--wrap row--gap-1">
           {COMMON_VARIABLES.map((v) => (
             <Badge
               key={v}
               variant={variables.includes(v) ? "default" : "outline"}
-              className="cursor-pointer"
+              className="badge--clickable"
               onClick={() => handleToggleVariable(v)}
             >
               {`{${v}}`}
             </Badge>
           ))}
         </div>
-        <div className="flex flex-wrap gap-1">
+        <div className="row row--wrap row--gap-1">
           {variables.map((v) => (
             <Button
               key={v}
@@ -135,7 +135,7 @@ export function EmailTemplateEditor({
         </div>
       </div>
 
-      <div className="grid gap-2">
+      <div className="form-field">
         <Label>Inhoud (HTML)</Label>
         <RichTextEditor
           content={bodyHtml}
@@ -144,7 +144,7 @@ export function EmailTemplateEditor({
         />
       </div>
 
-      <div className="flex justify-end gap-2">
+      <div className="row row--end row--gap-2">
         <Button variant="outline" onClick={onCancel}>
           Annuleren
         </Button>

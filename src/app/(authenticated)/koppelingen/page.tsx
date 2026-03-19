@@ -173,39 +173,39 @@ export default function KoppelingenPage() {
 
   // ── Render ─────────────────────────────────────────────────────────
   return (
-    <div className="space-y-8">
+    <div className="stack" style={{ gap: "2rem" }}>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Koppelingen</h1>
-        <p className="text-muted-foreground">
+        <h1 className="page__title">Koppelingen</h1>
+        <p className="page__description">
           Beheer je Gmail- en Trello-integraties.
         </p>
       </div>
 
       {/* Gmail section */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Gmail-koppelingen</h2>
+      <section className="stack" style={{ gap: "1rem" }}>
+        <h2 className="heading-4">Gmail-koppelingen</h2>
 
         {inboxesLoading ? (
           <Card>
-            <CardContent className="py-8 text-center text-muted-foreground">
+            <CardContent className="koppelingen__empty-content text-muted" style={{ padding: "2rem 0", textAlign: "center" }}>
               Inboxen laden…
             </CardContent>
           </Card>
         ) : gmailInboxes.length === 0 ? (
           <Card>
-            <CardContent className="py-8 text-center text-muted-foreground">
+            <CardContent className="koppelingen__empty-content text-muted" style={{ padding: "2rem 0", textAlign: "center" }}>
               Geen Gmail-inboxen gevonden. Maak eerst een inbox aan via
               Instellingen.
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="bento-grid bento-grid--cols-2">
             {gmailInboxes.map((inbox) => (
               <Card key={inbox.id}>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <div className="space-y-1">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <Mail className="h-4 w-4" />
+                <CardHeader className="card__header row row--between">
+                  <div className="stack stack--gap-2">
+                    <CardTitle className="koppelingen__inbox-title row" style={{ gap: "0.5rem" }}>
+                      <Mail style={{ height: "1rem", width: "1rem" }} />
                       {inbox.name}
                     </CardTitle>
                     <CardDescription>{inbox.email_address}</CardDescription>
@@ -216,7 +216,7 @@ export default function KoppelingenPage() {
                     {inbox.gmail_connected ? "Verbonden" : "Niet verbonden"}
                   </Badge>
                 </CardHeader>
-                <CardContent className="flex items-center gap-2 pt-2">
+                <CardContent className="row" style={{ gap: "0.5rem", paddingTop: "0.5rem" }}>
                   {inbox.gmail_connected ? (
                     <Button
                       variant="outline"
@@ -225,7 +225,8 @@ export default function KoppelingenPage() {
                       onClick={() => handleSyncGmail(inbox.id)}
                     >
                       <RefreshCw
-                        className={`h-4 w-4 mr-2 ${syncMutation.isPending ? "animate-spin" : ""}`}
+                        className={syncMutation.isPending ? "koppelingen__spin-icon" : ""}
+                        style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }}
                       />
                       Synchroniseren
                     </Button>
@@ -234,12 +235,12 @@ export default function KoppelingenPage() {
                       size="sm"
                       onClick={() => handleConnectGmail(inbox)}
                     >
-                      <ExternalLink className="h-4 w-4 mr-2" />
+                      <ExternalLink style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }} />
                       Verbinden
                     </Button>
                   )}
                   {inbox.last_synced_at && (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted text-caption">
                       Laatste sync:{" "}
                       {new Date(inbox.last_synced_at).toLocaleString("nl-NL")}
                     </span>
@@ -252,14 +253,14 @@ export default function KoppelingenPage() {
       </section>
 
       {/* Trello section */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Trello-koppeling</h2>
+      <section className="stack" style={{ gap: "1rem" }}>
+        <h2 className="heading-4">Trello-koppeling</h2>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <div className="space-y-1">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Link2 className="h-4 w-4" />
+          <CardHeader className="card__header row row--between">
+            <div className="stack stack--gap-2">
+              <CardTitle className="koppelingen__inbox-title row" style={{ gap: "0.5rem" }}>
+                <Link2 style={{ height: "1rem", width: "1rem" }} />
                 Trello
               </CardTitle>
               <CardDescription>
@@ -277,7 +278,7 @@ export default function KoppelingenPage() {
                 : "Niet verbonden"}
             </Badge>
           </CardHeader>
-          <CardContent className="pt-2">
+          <CardContent style={{ paddingTop: "0.5rem" }}>
             {currentOrganization?.has_trello_token ? (
               <Button
                 variant="destructive"
@@ -285,7 +286,7 @@ export default function KoppelingenPage() {
                 disabled={trelloDisconnectMutation.isPending}
                 onClick={handleDisconnectTrello}
               >
-                <Unlink className="h-4 w-4 mr-2" />
+                <Unlink style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }} />
                 Ontkoppelen
               </Button>
             ) : (
@@ -294,7 +295,7 @@ export default function KoppelingenPage() {
                 disabled={trelloConnecting}
                 onClick={handleConnectTrello}
               >
-                <Link2 className="h-4 w-4 mr-2" />
+                <Link2 style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }} />
                 {trelloConnecting ? "Verbinden…" : "Verbinden met Trello"}
               </Button>
             )}

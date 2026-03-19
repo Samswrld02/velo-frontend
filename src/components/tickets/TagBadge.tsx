@@ -15,7 +15,7 @@ export function TagBadge({ name, color, onRemove, className }: TagBadgeProps) {
   return (
     <Badge
       variant="outline"
-      className={cn("font-medium", className)}
+      className={cn("badge--tag", className)}
       style={{
         backgroundColor: `${color}1A`,
         color: color,
@@ -30,9 +30,9 @@ export function TagBadge({ name, color, onRemove, className }: TagBadgeProps) {
             onRemove();
           }}
           aria-label={`${name} verwijderen`}
-          className="ml-1 hover:opacity-70 transition-opacity"
+          className="badge__remove-btn"
         >
-          <X className="h-3 w-3" />
+          <X className="icon icon--xs" />
         </button>
       )}
     </Badge>

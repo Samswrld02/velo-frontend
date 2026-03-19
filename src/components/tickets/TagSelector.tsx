@@ -119,8 +119,8 @@ export function TagSelector({ currentTags, onChange }: TagSelectorProps) {
   }, []);
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-1">
+    <div className="tag-selector">
+      <div className="tag-selector__tags">
         {currentTags.map((tagName) => (
           <TagBadge
             key={tagName}
@@ -134,55 +134,55 @@ export function TagSelector({ currentTags, onChange }: TagSelectorProps) {
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger
           render={
-            <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" />
+            <Button variant="ghost" size="sm" className="btn--compact" />
           }
         >
-          <Tag className="h-3.5 w-3.5" />
+          <Tag className="icon icon--sm" />
           Tag toevoegen
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-56 p-2">
-          <div className="max-h-48 overflow-y-auto space-y-0.5">
+        <PopoverContent align="start" className="tag-selector__popover">
+          <div className="tag-selector__list">
             {allTags.map((tag) => (
               <button
                 key={tag.id}
                 type="button"
                 onClick={() => handleToggleTag(tag.name)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-accent transition-colors"
+                className="tag-selector__option"
               >
                 <Checkbox
                   checked={currentTags.includes(tag.name)}
                   tabIndex={-1}
-                  className="pointer-events-none"
+                  className="tag-selector__checkbox"
                 />
                 <span
-                  className="h-2.5 w-2.5 rounded-full shrink-0"
+                  className="tag-selector__color-dot"
                   style={{ backgroundColor: tag.color }}
                 />
-                <span className="truncate">{tag.name}</span>
+                <span className="tag-selector__option-name">{tag.name}</span>
               </button>
             ))}
             {allTags.length === 0 && (
-              <p className="py-2 text-center text-xs text-muted-foreground">
+              <p className="tag-selector__empty text-muted">
                 Geen tags beschikbaar.
               </p>
             )}
           </div>
 
-          <div className="mt-1.5 border-t pt-1.5">
+          <div className="tag-selector__create-section">
             {showCreateForm ? (
-              <div className="flex gap-1">
+              <div className="tag-selector__create-form">
                 <Input
                   placeholder="Tagnaam..."
                   value={newTagName}
                   onChange={handleNewTagChange}
                   onKeyDown={handleKeyDown}
-                  className="h-7 text-xs flex-1"
+                  className="input--sm tag-selector__create-input"
                   autoFocus
                 />
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-xs shrink-0"
+                  className="btn--compact tag-selector__create-btn"
                   onClick={handleCreateTag}
                   disabled={!newTagName.trim() || createMutation.isPending}
                 >
@@ -193,9 +193,9 @@ export function TagSelector({ currentTags, onChange }: TagSelectorProps) {
               <button
                 type="button"
                 onClick={toggleCreateForm}
-                className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                className="tag-selector__new-tag-btn"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="icon icon--sm" />
                 Nieuwe tag aanmaken
               </button>
             )}

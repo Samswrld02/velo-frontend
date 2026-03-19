@@ -1,0 +1,52 @@
+@use "../mixins" as *;
+
+.input {
+  height: 32px;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-input);
+  background: transparent;
+  padding: 4px 10px;
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+  @include transition((border-color, box-shadow));
+
+  &::placeholder {
+    color: var(--color-muted-foreground);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-ring);
+    outline: none;
+  }
+
+  &:disabled {
+    pointer-events: none;
+    cursor: not-allowed;
+    background: rgba(0, 0, 0, 0.03);
+    opacity: 0.5;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-destructive);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+  }
+
+  .dark & {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  // File input
+  &::-webkit-file-upload-button,
+  &::file-selector-button {
+    display: inline-flex;
+    height: 24px;
+    border: 0;
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+  }
+}

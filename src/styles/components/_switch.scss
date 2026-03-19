@@ -1,0 +1,47 @@
+@use "../mixins" as *;
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  width: 36px;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background: var(--color-input);
+  box-shadow: var(--shadow-xs);
+  @include transition((background-color, box-shadow));
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-ring), 0 0 0 4px var(--color-background);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &[aria-checked="true"],
+  &[data-state="checked"] {
+    background: var(--color-primary);
+  }
+
+  &__thumb {
+    pointer-events: none;
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-full);
+    background: var(--color-background);
+    box-shadow: var(--shadow-md);
+    @include transition(transform);
+    transform: translateX(0);
+
+    [aria-checked="true"] > &,
+    [data-state="checked"] > & {
+      transform: translateX(16px);
+    }
+  }
+}
