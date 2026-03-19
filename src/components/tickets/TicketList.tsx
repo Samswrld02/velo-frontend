@@ -5,6 +5,7 @@ import { nl } from "date-fns/locale";
 import { StatusBadge } from "./StatusBadge";
 import { PriorityBadge } from "./PriorityBadge";
 import { TagBadge } from "./TagBadge";
+import { SlaDeadlineBadge } from "./SlaDeadlineBadge";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare } from "lucide-react";
 import type { Ticket } from "@/api/types";
@@ -85,6 +86,12 @@ export function TicketList({
                       <TagBadge key={tagName} name={tagName} color={color} />
                     ) : null;
                   })}
+                  {(ticket.sla_deadline || ticket.sla_breached) && (
+                    <SlaDeadlineBadge
+                      slaDeadline={ticket.sla_deadline}
+                      slaBreached={ticket.sla_breached}
+                    />
+                  )}
                 </div>
                 <h3 className="font-semibold text-base mb-1 truncate">
                   {ticket.subject}
