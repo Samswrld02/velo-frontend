@@ -4,7 +4,7 @@ import type { User } from "./types";
 
 /**
  * Fetches the XSRF-TOKEN cookie from Laravel Sanctum.
- * Must be called before login or register requests.
+ * Must be called before login requests.
  * Uses a plain axios instance because /sanctum is not under /api/v1.
  */
 async function getCsrfCookie(): Promise<void> {
@@ -21,15 +21,6 @@ export async function login(
     password,
   });
   return data.user;
-}
-
-export async function register(
-  name: string,
-  email: string,
-  password: string,
-): Promise<void> {
-  await getCsrfCookie();
-  await api.post("/register", { name, email, password });
 }
 
 export async function logout(): Promise<void> {

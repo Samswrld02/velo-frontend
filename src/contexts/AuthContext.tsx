@@ -9,12 +9,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@/api/types";
-import {
-  login as apiLogin,
-  logout as apiLogout,
-  register as apiRegister,
-  getMe,
-} from "@/api/auth";
+import { login as apiLogin, logout as apiLogout, getMe } from "@/api/auth";
 
 interface AuthContextValue {
   user: User | null;
@@ -22,7 +17,6 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -54,14 +48,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push("/login");
   }, [router]);
 
-  const register = useCallback(
-    async (name: string, email: string, password: string) => {
-      await apiRegister(name, email, password);
-      router.push("/login");
-    },
-    [router],
-  );
-
   return (
     <AuthContext.Provider
       value={{
@@ -70,7 +56,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         login,
         logout,
-        register,
       }}
     >
       {children}
