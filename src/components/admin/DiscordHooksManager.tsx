@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pencil, Save } from "lucide-react";
 import { getInboxes, updateDiscordHook } from "@/api/inboxes";
-import { updateAdminOrganization } from "@/api/admin";
+import { updateOrganization } from "@/api/organizations";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import type { Inbox } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -50,7 +50,7 @@ export function DiscordHooksManager() {
   const updateOrgMutation = useMutation({
     mutationFn: (roleId: string | null) => {
       if (!currentOrganization) throw new Error("Geen organisatie");
-      return updateAdminOrganization(currentOrganization.id, {
+      return updateOrganization(currentOrganization.id, {
         discord_critical_role_id: roleId,
       });
     },

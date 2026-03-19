@@ -22,7 +22,7 @@ export function InboxSetupGuide({ inbox }: InboxSetupGuideProps) {
         </ol>
         <div className="text-xs text-muted-foreground">
           <strong>Status:</strong>{" "}
-          {inbox.gmail_connected ? (
+          {inbox.gmail_connected ?? false ? (
             <span className="text-green-600">Verbonden</span>
           ) : (
             <span className="text-orange-500">Niet verbonden</span>

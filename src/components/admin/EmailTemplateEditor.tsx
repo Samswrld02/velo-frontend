@@ -9,13 +9,14 @@ import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 import type { EmailTemplate } from "@/api/types";
 
 const COMMON_VARIABLES = [
-  "{{ticket_number}}",
-  "{{ticket_subject}}",
-  "{{customer_name}}",
-  "{{customer_email}}",
-  "{{agent_name}}",
-  "{{organization_name}}",
-  "{{inbox_name}}",
+  "ticket_number",
+  "subject",
+  "requester_name",
+  "requester_email",
+  "inbox_name",
+  "assignee_name",
+  "organization_name",
+  "reaction",
 ];
 
 interface EmailTemplateEditorProps {
@@ -69,7 +70,7 @@ export function EmailTemplateEditor({
   const handleInsertVariable = useCallback(
     (variable: string) => {
       // Insert variable at cursor position by appending to subject
-      setSubject((prev) => prev + variable);
+      setSubject((prev) => prev + `{${variable}}`);
     },
     [],
   );
@@ -115,7 +116,7 @@ export function EmailTemplateEditor({
               className="cursor-pointer"
               onClick={() => handleToggleVariable(v)}
             >
-              {v}
+              {`{${v}}`}
             </Badge>
           ))}
         </div>
@@ -126,9 +127,9 @@ export function EmailTemplateEditor({
               variant="ghost"
               size="xs"
               onClick={() => handleInsertVariable(v)}
-              title={`Voeg ${v} toe aan onderwerp`}
+              title={`Voeg {${v}} toe aan onderwerp`}
             >
-              + {v}
+              + {`{${v}}`}
             </Button>
           ))}
         </div>

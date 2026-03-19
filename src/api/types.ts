@@ -17,7 +17,6 @@ export interface Organization {
   external_ref: string | null;
   phone: string | null;
   address: string | null;
-  email_address: string | null;
   logo_url: string | null;
   brand_colors: { primary: string; secondary: string };
   discord_critical_role_id: string | null;
@@ -99,10 +98,10 @@ export interface Inbox {
   organization_id: string;
   reply_from_email: string | null;
   is_active: boolean;
-  gmail_connected: boolean;
+  gmail_connected?: boolean;
   discord_webhook_url: string | null;
   discord_log_webhook_url: string | null;
-  last_synced_at: string | null;
+  last_synced_at?: string | null;
   users?: User[];
   created_at: string;
   updated_at: string;

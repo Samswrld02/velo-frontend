@@ -18,8 +18,8 @@ export function DatabaseExport() {
     try {
       const [users, organizations, inboxes, templates, rules, patterns] =
         await Promise.all([
-          getAdminUsers(1),
-          getAdminOrganizations(1),
+          getAdminUsers(1, 1000),
+          getAdminOrganizations(1, 1000),
           getInboxes(),
           getEmailTemplates(),
           getAutomationRules(),
@@ -28,6 +28,13 @@ export function DatabaseExport() {
 
       const exportData = {
         exported_at: new Date().toISOString(),
+        _meta: {
+          users_total: users.meta.total,
+          users_exported: users.data.length,
+          organizations_total: organizations.meta.total,
+          organizations_exported: organizations.data.length,
+          truncated: users.data.length < users.meta.total || organizations.data.length < organizations.meta.total,
+        },
         users: users.data,
         organizations: organizations.data,
         inboxes,
@@ -46,7 +53,7 @@ export function DatabaseExport() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 100);
 
       toast.success("Data geëxporteerd.");
     } catch {
@@ -67,7 +74,7 @@ export function DatabaseExport() {
       <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4">
         <div className="space-y-2">
           <p className="text-sm">
-            De export bevat de eerste pagina van gepagineerde data. Voor een
+            De export bevat maximaal 1000 rijen per categorie. Voor een
             volledige database-export, gebruik de Laravel-backend CLI.
           </p>
           <Button onClick={handleExport} disabled={isExporting}>

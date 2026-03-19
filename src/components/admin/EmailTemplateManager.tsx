@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Globe } from "lucide-react";
 import {
   getEmailTemplates,
   createEmailTemplate,
@@ -12,6 +12,7 @@ import {
 } from "@/api/emailTemplates";
 import type { EmailTemplateInput } from "@/api/emailTemplates";
 import type { EmailTemplate } from "@/api/types";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -177,7 +178,15 @@ export function EmailTemplateManager() {
           <TableBody>
             {templates.map((template) => (
               <TableRow key={template.id}>
-                <TableCell className="font-medium">{template.name}</TableCell>
+                <TableCell className="font-medium">
+                  {template.name}
+                  {template.organization_id === null && (
+                    <Badge variant="outline" className="ml-2 text-xs">
+                      <Globe className="mr-1 h-3 w-3" />
+                      Globaal
+                    </Badge>
+                  )}
+                </TableCell>
                 <TableCell>{template.subject}</TableCell>
                 <TableCell>
                   <span className="text-xs text-muted-foreground">

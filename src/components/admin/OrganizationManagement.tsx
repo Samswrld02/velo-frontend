@@ -13,6 +13,7 @@ import {
   addUserToOrganization,
   removeUserFromOrganization,
   getAdminUsers,
+  getOrganizationUsers,
 } from "@/api/admin";
 import type { AdminOrgInput } from "@/api/admin";
 import type { Organization, User } from "@/api/types";
@@ -76,10 +77,18 @@ export function OrganizationManagement() {
     staleTime: 60_000,
   });
 
-  // Fetch all users to allow adding users by selecting them
+  // Fetch all users to allow adding users by email lookup
   const { data: usersData } = useQuery({
     queryKey: ["admin", "users", 1],
     queryFn: () => getAdminUsers(1),
+    staleTime: 60_000,
+    enabled: usersOrg !== null,
+  });
+
+  // Fetch org-specific members
+  const { data: orgMembers } = useQuery({
+    queryKey: ["admin", "organizations", usersOrg?.id, "users"],
+    queryFn: () => getOrganizationUsers(usersOrg!.id),
     staleTime: 60_000,
     enabled: usersOrg !== null,
   });
@@ -140,6 +149,9 @@ export function OrganizationManagement() {
     onSuccess: () => {
       toast.success("Gebruiker toegevoegd.");
       queryClient.invalidateQueries({ queryKey: ["admin", "organizations"] });
+      if (usersOrg) {
+        queryClient.invalidateQueries({ queryKey: ["admin", "organizations", usersOrg.id, "users"] });
+      }
       setAddUserEmail("");
     },
     onError: () => {
@@ -153,6 +165,9 @@ export function OrganizationManagement() {
     onSuccess: () => {
       toast.success("Gebruiker verwijderd uit organisatie.");
       queryClient.invalidateQueries({ queryKey: ["admin", "organizations"] });
+      if (usersOrg) {
+        queryClient.invalidateQueries({ queryKey: ["admin", "organizations", usersOrg.id, "users"] });
+      }
     },
     onError: () => {
       toast.error("Kon gebruiker niet verwijderen.");
@@ -604,10 +619,9 @@ export function OrganizationManagement() {
               Voer het e-mailadres in van een bestaande gebruiker om deze aan de
               organisatie toe te voegen.
             </div>
-            {/* Existing users could be listed here if the org had a users relation loaded */}
-            {usersData?.data && (
+            {orgMembers && orgMembers.length > 0 && (
               <div className="space-y-1 max-h-60 overflow-y-auto">
-                {usersData.data.map((user: User) => (
+                {orgMembers.map((user: User) => (
                   <div
                     key={user.id}
                     className="flex items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-muted/50"

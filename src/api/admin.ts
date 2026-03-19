@@ -25,9 +25,10 @@ export interface UpdateUserInput {
 
 export async function getAdminUsers(
   page = 1,
+  perPage?: number,
 ): Promise<PaginatedResponse<User>> {
   const response = await api.get<PaginatedResponse<User>>("/admin/users", {
-    params: { page },
+    params: { page, ...(perPage ? { per_page: perPage } : {}) },
   });
   return response.data;
 }
@@ -64,10 +65,11 @@ export interface AdminOrgInput {
 
 export async function getAdminOrganizations(
   page = 1,
+  perPage?: number,
 ): Promise<PaginatedResponse<Organization>> {
   const response = await api.get<PaginatedResponse<Organization>>(
     "/admin/organizations",
-    { params: { page } },
+    { params: { page, ...(perPage ? { per_page: perPage } : {}) } },
   );
   return response.data;
 }
@@ -122,6 +124,16 @@ export async function removeUserFromOrganization(
   userId: string,
 ): Promise<void> {
   await api.delete(`/admin/organizations/${orgId}/users/${userId}`);
+}
+
+export async function getOrganizationUsers(
+  orgId: string,
+): Promise<User[]> {
+  const response = await api.get<User[]>(
+    `/admin/organizations/${orgId}/users`,
+  );
+  const data = response.data;
+  return Array.isArray(data) ? data : (data as unknown as { data: User[] }).data ?? [];
 }
 
 // --- Cron Jobs ---

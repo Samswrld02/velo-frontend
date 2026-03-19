@@ -29,6 +29,7 @@ import { getEmailTemplates } from "@/api/emailTemplates";
 import type { InboxAutomationRule, InboxAutomationAction } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -363,7 +364,7 @@ export function InboxAutomation() {
     [],
   );
   const handleActionBodyChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setActionBody(e.target.value),
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => setActionBody(e.target.value),
     [],
   );
 
@@ -663,11 +664,12 @@ export function InboxAutomation() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="action-body">Body</Label>
-              <Input
+              <Textarea
                 id="action-body"
                 value={actionBody}
                 onChange={handleActionBodyChange}
                 placeholder="Optioneel (wordt overschreven door template)"
+                rows={4}
               />
             </div>
           </div>
