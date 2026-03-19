@@ -349,6 +349,24 @@ export interface PaginatedResponse<T> {
   };
 }
 
+export interface SlaPolicy {
+  id: string;
+  organization_id: string;
+  name: string;
+  response_time_hours: number | null;
+  resolution_time_hours: number | null;
+  priority_overrides: Record<
+    string,
+    {
+      response_time_hours: number | null;
+      resolution_time_hours: number | null;
+    }
+  > | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ApiError {
   message: string;
   errors?: Record<string, string[]>;
