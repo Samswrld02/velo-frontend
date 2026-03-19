@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { Header } from "@/components/layout/Header";
 
 export default function AuthenticatedLayout({
   children,
@@ -31,9 +31,7 @@ export default function AuthenticatedLayout({
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="h-14 border-b flex items-center justify-end px-4 gap-2 shrink-0">
-        <NotificationBell />
-      </header>
+      <Header />
       <main className="flex-1">{children}</main>
     </div>
   );
