@@ -15,6 +15,7 @@ export interface Organization {
   email: string | null;
   logo_url: string | null;
   brand_colors: { primary: string; secondary: string };
+  has_trello_token: boolean;
   created_at: string;
   updated_at: string;
 }

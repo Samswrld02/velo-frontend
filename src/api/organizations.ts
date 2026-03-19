@@ -10,7 +10,7 @@ export async function updateOrganization(
   id: string,
   payload: Partial<
     Pick<Organization, "name" | "email" | "logo_url" | "brand_colors">
-  >,
+  > & { trello_api_token?: string | null },
 ): Promise<Organization> {
   const { data } = await api.patch<Organization>(
     `/organizations/${id}`,
