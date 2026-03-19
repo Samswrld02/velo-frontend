@@ -3,7 +3,7 @@
 import { use, useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import {
   ArrowLeft,
@@ -47,6 +47,7 @@ import {
 
 import { StatusBadge } from "@/components/tickets/StatusBadge";
 import { PriorityBadge } from "@/components/tickets/PriorityBadge";
+import { SlaDeadlineBadge } from "@/components/tickets/SlaDeadlineBadge";
 import { EmailThread } from "@/components/tickets/EmailThread";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 import { AssigneeSelector } from "@/components/tickets/AssigneeSelector";
@@ -729,6 +730,27 @@ export default function TicketDetailPage({
                     "d MMM yyyy HH:mm",
                     { locale: nl },
                   )}
+                </div>
+              </SidebarField>
+            )}
+
+            {(ticket.sla_deadline || ticket.sla_breached) && (
+              <SidebarField label="SLA Deadline">
+                <div className="space-y-1">
+                  {ticket.sla_deadline && (
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      {format(
+                        parseISO(ticket.sla_deadline),
+                        "d MMM yyyy HH:mm",
+                        { locale: nl },
+                      )}
+                    </div>
+                  )}
+                  <SlaDeadlineBadge
+                    slaDeadline={ticket.sla_deadline}
+                    slaBreached={ticket.sla_breached}
+                  />
                 </div>
               </SidebarField>
             )}

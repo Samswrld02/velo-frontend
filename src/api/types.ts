@@ -21,6 +21,7 @@ export interface Organization {
   brand_colors: { primary: string; secondary: string };
   discord_critical_role_id: string | null;
   default_email_template_id: string | null;
+  has_trello_token: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -364,6 +365,24 @@ export interface PaginatedResponse<T> {
     per_page: number;
     total: number;
   };
+}
+
+export interface SlaPolicy {
+  id: string;
+  organization_id: string;
+  name: string;
+  response_time_hours: number | null;
+  resolution_time_hours: number | null;
+  priority_overrides: Record<
+    string,
+    {
+      response_time_hours: number | null;
+      resolution_time_hours: number | null;
+    }
+  > | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ApiError {

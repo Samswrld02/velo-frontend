@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { Header } from "@/components/layout/Header";
 
 export default function AuthenticatedLayout({
   children,
@@ -28,5 +29,10 @@ export default function AuthenticatedLayout({
 
   if (!user) return null;
 
-  return <>{children}</>;
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <main className="flex-1">{children}</main>
+    </div>
+  );
 }

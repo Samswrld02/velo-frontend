@@ -12,6 +12,7 @@ import { EmailBlockPatterns } from "@/components/admin/EmailBlockPatterns";
 import { DiscordHooksManager } from "@/components/admin/DiscordHooksManager";
 import { TrelloCommandsManager } from "@/components/admin/TrelloCommandsManager";
 import { DatabaseExport } from "@/components/admin/DatabaseExport";
+import { SlaPolicyManager } from "@/components/admin/SlaPolicyManager";
 
 const TABS = [
   { value: "users", label: "Gebruikers" },
@@ -22,6 +23,7 @@ const TABS = [
   { value: "block-patterns", label: "Blokkeerpatronen" },
   { value: "discord", label: "Discord" },
   { value: "trello", label: "Trello" },
+  { value: "sla", label: "SLA" },
   { value: "cron", label: "Cronjobs" },
   { value: "export", label: "Export" },
 ] as const;
@@ -48,6 +50,8 @@ function TabPanel({ value, activeTab }: { value: TabValue; activeTab: TabValue }
       return <DiscordHooksManager />;
     case "trello":
       return <TrelloCommandsManager />;
+    case "sla":
+      return <SlaPolicyManager />;
     case "cron":
       return <CronMonitor />;
     case "export":
