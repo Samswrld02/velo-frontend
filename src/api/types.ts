@@ -207,6 +207,8 @@ export interface EmailBlockPattern {
 export interface CrmPipeline {
   id: string;
   name: string;
+  description: string | null;
+  is_default: boolean;
   organization_id: string;
   stages?: CrmPipelineStage[];
   created_at: string;
@@ -217,36 +219,54 @@ export interface CrmPipelineStage {
   id: string;
   pipeline_id: string;
   name: string;
+  color: string;
   order_index: number;
   is_won: boolean;
   is_lost: boolean;
+  created_at: string;
 }
 
 export interface CrmDeal {
   id: string;
-  name: string;
+  title: string;
   value: number | null;
+  currency: string;
+  probability: number;
+  expected_close_date: string | null;
+  notes: string | null;
   stage_id: string;
   pipeline_id: string;
   contact_id: string | null;
+  owner_id: string | null;
   organization_id: string;
+  stage_changed_at: string | null;
   rotting_days: number | null;
   is_rotting: boolean;
+  contact?: { id: string; name: string; email: string; company_name: string | null } | null;
+  owner?: { id: string; name: string } | null;
+  stage?: CrmPipelineStage | null;
   created_at: string;
   updated_at: string;
 }
 
 export interface CrmActivity {
   id: string;
-  type: "task" | "call" | "meeting" | "follow_up" | "email";
+  activity_type: "task" | "call" | "meeting" | "follow_up" | "email";
   title: string;
   description: string | null;
-  due_at: string | null;
+  priority: string;
+  due_date: string | null;
+  completed_at: string | null;
   is_completed: boolean;
   is_overdue: boolean;
   deal_id: string | null;
   contact_id: string | null;
+  assigned_to: string | null;
+  created_by: string | null;
   organization_id: string;
+  deal?: { id: string; title: string } | null;
+  contact?: { id: string; name: string; company_name: string | null } | null;
+  assignee?: { id: string; name: string } | null;
   created_at: string;
   updated_at: string;
 }
