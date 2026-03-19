@@ -58,9 +58,11 @@ export interface TicketMessage {
   author_type: "agent" | "contact" | "system";
   visibility: "public" | "internal";
   author_id: string | null;
+  via: string | null;
   gmail_message_id: string | null;
+  in_reply_to_message_id: string | null;
+  author: User | Contact | null;
   created_at: string;
-  updated_at: string;
 }
 
 export interface Contact {
@@ -110,12 +112,45 @@ export interface TicketTag {
 export interface TicketNotepadEntry {
   id: string;
   ticket_id: string;
-  type: "text" | "code" | "file" | "image";
+  entry_type: "text" | "code" | "file" | "image";
   content: string | null;
   file_url: string | null;
+  file_name: string | null;
+  language: string | null;
   order_index: number;
+  created_by: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface TicketAssignee {
+  id: string;
+  ticket_id: string;
+  user_id: string;
+  user: User;
+  assigned_at: string | null;
+}
+
+export interface TrelloBoard {
+  id: string;
+  name: string;
+  url: string;
+}
+
+export interface TrelloList {
+  id: string;
+  name: string;
+}
+
+export interface TicketTrelloConnection {
+  id: string;
+  ticket_id: string;
+  board_id: string;
+  board_name: string;
+  board_url: string;
+  card_id: string | null;
+  card_url: string | null;
+  created_at: string;
 }
 
 export interface Notification {
