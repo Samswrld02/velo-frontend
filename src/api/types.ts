@@ -283,6 +283,42 @@ export interface ActivityLog {
   created_at: string;
 }
 
+export interface DashboardStats {
+  new_count: number;
+  in_progress_count: number;
+  resolved_count: number;
+  closed_count: number;
+  avg_response_time_hours: number | null;
+  avg_resolution_time_hours: number | null;
+  this_week_count: number;
+  sla_breached_count: number;
+}
+
+export interface DashboardTrendPoint {
+  date: string;
+  created: number;
+  resolved: number;
+}
+
+export interface DashboardAgentStat {
+  agent_id: string;
+  agent_name: string;
+  assigned_count: number;
+  resolved_count: number;
+  avg_response_time_hours: number | null;
+}
+
+export interface DashboardActivity {
+  id: string;
+  event_type: string;
+  actor_name: string | null;
+  ticket_id: string | null;
+  ticket_number: number | null;
+  ticket_subject: string | null;
+  details: Record<string, unknown> | null;
+  created_at: string;
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   meta: {
