@@ -142,9 +142,9 @@ export default function SettingsPage() {
                 <CardDescription>Je persoonlijke gegevens en accountinformatie.</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="stack--gap-6">
+                <div className="stack stack--gap-6">
                   {/* Profile header */}
-                  <div className="settings__profile-header" style={{ padding: 0 }}>
+                  <div className="settings__profile-header">
                     <div className="settings__avatar">{getInitials(user.name)}</div>
                     <div className="settings__user-meta">
                       <span className="settings__user-name">{user.name}</span>
@@ -206,11 +206,11 @@ export default function SettingsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="stack--gap-6">
+                <div className="stack stack--gap-6">
                   <div className="form-field">
                     <Label>Handtekening</Label>
                     <RichTextEditor
-                      content={user.email_signature ?? ""}
+                      content={signature}
                       onChange={handleSignatureChange}
                       placeholder="Typ hier je e-mailhandtekening..."
                     />
@@ -239,7 +239,7 @@ export default function SettingsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="stack--gap-2">
+                <div className="stack stack--gap-2">
                   <div className="settings__pref-row">
                     <div className="settings__pref-info">
                       <span className="settings__pref-label">Nieuw ticket</span>
