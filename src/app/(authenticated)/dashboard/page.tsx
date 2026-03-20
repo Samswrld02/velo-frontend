@@ -318,7 +318,7 @@ export default function DashboardPage() {
         </div>
 
         {/* KPI Cards Row 1 */}
-        <div className="bento-grid bento-grid--cols-4">
+        <div className="bento-grid bento-grid--cols-4 dashboard__kpi-cards">
           <Card>
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Nieuw</CardTitle>
@@ -377,7 +377,7 @@ export default function DashboardPage() {
         </div>
 
         {/* KPI Cards Row 2 */}
-        <div className="bento-grid bento-grid--cols-4">
+        <div className="bento-grid bento-grid--cols-4 dashboard__kpi-cards">
           <Card>
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">

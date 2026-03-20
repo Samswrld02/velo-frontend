@@ -8,6 +8,7 @@ import { TagBadge } from "./TagBadge";
 import { SlaDeadlineBadge } from "./SlaDeadlineBadge";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { Ticket } from "@/api/types";
 
 interface TicketListProps {
@@ -64,11 +65,14 @@ export function TicketList({
   }
 
   return (
-    <div className="stack stack--gap-2">
+    <div className="stack stack--gap-2 stagger-children">
       {tickets.map((ticket) => (
         <Card
           key={ticket.id}
-          className="ticket-card"
+          className={cn(
+            "ticket-card",
+            ticket.priority && `ticket-card--priority-${ticket.priority}`,
+          )}
           onClick={() => onSelect(ticket)}
         >
           <CardContent className="ticket-card__content">
