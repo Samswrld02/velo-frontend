@@ -46,21 +46,12 @@
   }
 
   &--outline {
-    border-color: var(--color-border);
-    background: var(--color-background);
+    border-color: var(--color-input);
+    background: color-mix(in srgb, var(--color-input) 30%, transparent);
 
     &:hover {
-      background: var(--color-muted);
+      background: color-mix(in srgb, var(--color-input) 50%, transparent);
       color: var(--color-foreground);
-    }
-
-    .dark & {
-      border-color: var(--color-input);
-      background: color-mix(in srgb, var(--color-input) 30%, transparent);
-
-      &:hover {
-        background: color-mix(in srgb, var(--color-input) 50%, transparent);
-      }
     }
   }
 

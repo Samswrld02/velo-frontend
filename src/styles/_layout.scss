@@ -1,5 +1,5 @@
 // =============================================================================
-// Layout System
+// Layout System — Deep Indigo Atmospheric
 // =============================================================================
 
 // --- App Shell ---
@@ -7,7 +7,10 @@
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   min-height: 100vh;
-  background: var(--gradient-ambient-1), var(--gradient-ambient-2), var(--gradient-ambient-3), var(--color-background);
+  background:
+    var(--gradient-ambient-1),
+    var(--gradient-ambient-2),
+    var(--color-background);
 
   &--collapsed {
     grid-template-columns: var(--sidebar-collapsed-width) 1fr;
@@ -23,15 +26,43 @@
 
 .app-shell__content {
   flex: 1;
-  padding: var(--space-6);
+  padding: calc(var(--header-height) + var(--space-12)) var(--space-16) var(--space-12);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
+// --- Global accent glows (fixed, decorative) ---
+.app-shell::after,
+.app-shell::before {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.app-shell::before {
+  top: 0;
+  right: 0;
+  width: 500px;
+  height: 500px;
+  background: rgba(167, 165, 255, 0.05);
+  filter: blur(120px);
+  transform: translate(50%, -50%);
+}
+
+.app-shell::after {
+  bottom: 0;
+  left: 0;
+  width: 400px;
+  height: 400px;
+  background: rgba(172, 138, 255, 0.05);
+  filter: blur(100px);
+  transform: translate(-50%, 50%);
+}
+
 // --- Page layouts ---
 .page {
-  max-width: var(--content-max-width);
-  margin: 0 auto;
   width: 100%;
 }
 
@@ -44,8 +75,9 @@
 }
 
 .page__title {
-  font-size: var(--text-2xl);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-headline);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-weight-extrabold);
   letter-spacing: var(--tracking-tight);
   color: var(--color-foreground);
 }
@@ -182,12 +214,12 @@
 // --- Divider ---
 .divider {
   height: 1px;
-  background: var(--color-border);
+  background: rgba(255, 255, 255, 0.05);
   border: none;
   margin: var(--space-4) 0;
 
   &--subtle {
-    background: var(--color-border-subtle);
+    background: rgba(255, 255, 255, 0.03);
   }
 
   &--vertical {
@@ -208,7 +240,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  background: var(--glass-bg-heavy);
+  background: rgba(10, 5, 56, 0.85);
   backdrop-filter: blur(var(--glass-blur-heavy));
   -webkit-backdrop-filter: blur(var(--glass-blur-heavy));
   border-bottom: 1px solid var(--glass-border);

@@ -1,6 +1,6 @@
 // =============================================================================
 // Velo Helpdesk — Global Styles Entry Point
-// Glassmorphism 2.0 / Linear-inspired Design System
+// Deep Indigo Atmospheric / Executive Dashboard Design System
 // =============================================================================
 
 // Foundation
@@ -33,6 +33,7 @@
 @use "components/skeleton";
 @use "components/scroll-area";
 @use "components/sidebar";
+@use "components/header";
 
 // Utilities & shared patterns
 @use "components/utilities";

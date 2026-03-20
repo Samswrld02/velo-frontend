@@ -5,12 +5,12 @@
   flex-direction: column;
   gap: var(--space-4);
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-2xl);
   background: var(--color-card);
   padding: var(--space-4) 0;
   font-size: var(--text-sm);
   color: var(--color-card-foreground);
-  border: 1px solid var(--color-border);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: var(--shadow-xs);
 
   &--sm {
@@ -28,7 +28,7 @@
     cursor: pointer;
 
     &:hover {
-      border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+      border-color: rgba(167, 165, 255, 0.3);
       box-shadow: var(--shadow-md);
       transform: translateY(-1px);
     }
@@ -43,7 +43,7 @@
     grid-template-rows: auto;
     align-items: start;
     gap: var(--space-1);
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     padding: 0 var(--space-4);
 
     .card--sm & {
@@ -88,9 +88,9 @@
   &__footer {
     display: flex;
     align-items: center;
-    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-    border-top: 1px solid var(--color-border);
-    background: var(--color-muted);
+    border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.02);
     padding: var(--space-4);
 
     .card--sm & {

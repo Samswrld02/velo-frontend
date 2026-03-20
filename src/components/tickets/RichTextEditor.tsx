@@ -44,6 +44,7 @@ export function RichTextEditor({
     ],
     content,
     editable,
+    immediatelyRender: false,
     onUpdate: handleUpdate,
   });
 

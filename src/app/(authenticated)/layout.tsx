@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
 import { Sidebar } from "@/components/layout/Sidebar"
+import { Header } from "@/components/layout/Header"
 
 export default function AuthenticatedLayout({
   children,
@@ -33,6 +34,7 @@ export default function AuthenticatedLayout({
     <div className="app-shell">
       <Sidebar />
       <div className="app-shell__main">
+        <Header />
         <main className="app-shell__content">{children}</main>
       </div>
     </div>

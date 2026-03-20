@@ -7,8 +7,8 @@
   width: 100%;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-input);
-  background: transparent;
-  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: var(--space-2) var(--space-2-5);
   font-size: var(--text-base);
   color: var(--color-foreground);
   resize: vertical;
@@ -35,7 +35,4 @@
     box-shadow: 0 0 0 3px var(--color-destructive-muted);
   }
 
-  .dark & {
-    background: rgba(255, 255, 255, 0.04);
-  }
 }

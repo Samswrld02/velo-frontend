@@ -6,16 +6,20 @@ import { useCallback } from "react"
 import { toast } from "sonner"
 import {
   LayoutDashboard,
-  List,
+  BarChart3,
+  Ticket,
   Users,
-  TrendingUp,
-  Link2,
+  Settings,
+  Bell,
+  HelpCircle,
+  ChevronsUpDown,
   Shield,
   LogOut,
   ChevronDown,
   Building2,
-  Ticket,
-  Bell,
+  Link2,
+  TrendingUp,
+  Network,
 } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useOrganization } from "@/contexts/OrganizationContext"
@@ -27,7 +31,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { NotificationBell } from "@/components/notifications/NotificationBell"
 import { cn } from "@/lib/utils"
 import type { Organization } from "@/api/types"
 
@@ -41,7 +44,7 @@ const NAV_LINKS = [
   {
     href: "/tickets",
     label: "Tickets",
-    icon: List,
+    icon: Ticket,
     match: (p: string) => p.startsWith("/tickets"),
   },
   {
@@ -61,6 +64,19 @@ const NAV_LINKS = [
     label: "Koppelingen",
     icon: Link2,
     match: (p: string) => p === "/koppelingen",
+  },
+] as const
+
+const FOOTER_LINKS = [
+  {
+    href: "#",
+    label: "Notificaties",
+    icon: Bell,
+  },
+  {
+    href: "#",
+    label: "Ondersteuning",
+    icon: HelpCircle,
   },
 ] as const
 
@@ -97,25 +113,43 @@ export function Sidebar() {
 
   return (
     <aside className="sidebar">
-      {/* Logo */}
-      <div className="sidebar__logo">
-        {currentOrganization?.logo_url ? (
-          <img
-            src={currentOrganization.logo_url}
-            alt={currentOrganization.name}
-            style={{ height: 28, width: "auto", objectFit: "contain" }}
-          />
-        ) : (
-          <>
-            <Ticket />
-            <span>Velo</span>
-          </>
-        )}
+      {/* Organization Switcher */}
+      <div className="sidebar__org-switcher">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<button className="sidebar__org-button" />}
+          >
+            <div className="sidebar__org-icon">
+              <Network />
+            </div>
+            <div className="sidebar__org-info">
+              <span className="sidebar__org-name">
+                {currentOrganization?.name ?? "Velo"}
+              </span>
+              <span className="sidebar__org-plan">Enterprise Plan</span>
+            </div>
+            <div className="sidebar__org-chevron">
+              <ChevronsUpDown />
+            </div>
+          </DropdownMenuTrigger>
+          {organizations.length > 1 && (
+            <DropdownMenuContent align="start" side="right" sideOffset={8}>
+              {organizations.map((org) => (
+                <DropdownMenuItem
+                  key={org.id}
+                  onClick={() => handleSwitchOrg(org)}
+                >
+                  {org.id === currentOrganization?.id && "✓ "}
+                  {org.name}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          )}
+        </DropdownMenu>
       </div>
 
       {/* Navigation */}
       <nav className="sidebar__nav">
-        <div className="sidebar__section-label">Menu</div>
         {NAV_LINKS.map(({ href, label, icon: Icon, match }) => (
           <Link
             key={href}
@@ -149,34 +183,14 @@ export function Sidebar() {
       {/* Spacer */}
       <div className="sidebar__spacer" />
 
-      {/* Footer */}
+      {/* Footer Links */}
       <div className="sidebar__footer">
-        {/* Organization Switcher */}
-        {organizations.length > 1 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<button className="sidebar__item" />}
-            >
-              <Building2 />
-              <span>{currentOrganization?.name ?? "Organisatie"}</span>
-              <ChevronDown style={{ marginLeft: "auto", width: 14, height: 14 }} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" side="right" sideOffset={8}>
-              {organizations.map((org) => (
-                <DropdownMenuItem
-                  key={org.id}
-                  onClick={() => handleSwitchOrg(org)}
-                >
-                  {org.id === currentOrganization?.id && "✓ "}
-                  {org.name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-
-        {/* Notifications */}
-        <NotificationBell />
+        {FOOTER_LINKS.map(({ href, label, icon: Icon }) => (
+          <Link key={label} href={href} className="sidebar__item">
+            <Icon />
+            <span>{label}</span>
+          </Link>
+        ))}
 
         {/* User */}
         <DropdownMenu>

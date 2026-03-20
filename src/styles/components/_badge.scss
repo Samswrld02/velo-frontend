@@ -40,7 +40,7 @@
   }
 
   &--outline {
-    border-color: var(--color-border);
+    border-color: rgba(255, 255, 255, 0.05);
     color: var(--color-foreground);
   }
 
@@ -81,9 +81,9 @@
   }
 
   &--xs {
-    height: 16px;
-    padding: 0 5px;
-    font-size: 10px;
+    height: 1rem;
+    padding: 0 0.3125rem;
+    font-size: 0.625rem;
   }
 
   &--active {

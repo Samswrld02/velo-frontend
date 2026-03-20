@@ -83,14 +83,10 @@
   // Active state in default variant
   .tabs-list--default &[data-active],
   .tabs-list--default &[aria-selected="true"] {
-    background: var(--color-background);
+    border-color: var(--color-input);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--color-foreground);
     box-shadow: var(--shadow-sm);
-
-    .dark & {
-      border-color: var(--color-input);
-      background: rgba(255, 255, 255, 0.04);
-    }
   }
 
   // Active state in line variant

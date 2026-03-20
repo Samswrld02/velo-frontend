@@ -20,8 +20,8 @@
   max-width: calc(100% - 32px);
   transform: translate(-50%, -50%);
   gap: var(--space-4);
-  border-radius: var(--radius-xl);
-  background: var(--color-background);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface-dim);
   padding: var(--space-4);
   font-size: var(--text-sm);
   border: 1px solid var(--glass-border);
@@ -50,9 +50,9 @@
   flex-direction: column-reverse;
   gap: var(--space-2);
   margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-muted);
+  border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.02);
   padding: var(--space-4);
 
   @media (min-width: 640px) {
@@ -62,9 +62,10 @@
 }
 
 .dialog-title {
+  font-family: var(--font-headline);
   font-size: var(--text-lg);
   line-height: 1;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-bold);
 }
 
 .dialog-description {

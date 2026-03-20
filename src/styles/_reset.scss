@@ -12,7 +12,7 @@
 
 html {
   font-family: var(--font-sans);
-  font-size: var(--text-base);
+  font-size: 16px; // rem base — do not change
   line-height: var(--leading-normal);
   -webkit-text-size-adjust: 100%;
   -moz-tab-size: 4;
@@ -22,6 +22,7 @@ html {
 
 body {
   min-height: 100vh;
+  font-size: var(--text-base); // 0.875rem = 14px
   background-color: var(--color-background);
   color: var(--color-foreground);
   -webkit-font-smoothing: antialiased;
@@ -87,7 +88,7 @@ fieldset {
   border: none;
 }
 
-// Smooth scrollbars
+// Smooth scrollbars — indigo tint
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -98,18 +99,18 @@ fieldset {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--color-outline-variant);
   border-radius: var(--radius-full);
 
   &:hover {
-    background: var(--color-muted-foreground);
+    background: var(--color-outline);
   }
 }
 
 // Firefox scrollbar
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
+  scrollbar-color: var(--color-outline-variant) transparent;
 }
 
 // Focus visible
@@ -119,9 +120,9 @@ fieldset {
   border-radius: var(--radius-sm);
 }
 
-// Selection
+// Selection — primary at 30% opacity
 ::selection {
-  background-color: var(--color-primary-muted);
+  background-color: rgba(167, 165, 255, 0.3);
   color: var(--color-foreground);
 }
 
@@ -129,5 +130,5 @@ fieldset {
 *,
 *::before,
 *::after {
-  border-color: var(--color-border);
+  border-color: rgba(255, 255, 255, 0.05);
 }

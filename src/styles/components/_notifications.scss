@@ -21,12 +21,12 @@
     position: absolute;
     top: var(--space-1);
     right: var(--space-1);
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    font-size: 10px;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.3125rem;
+    font-size: 0.625rem;
     font-weight: var(--font-weight-semibold);
-    line-height: 18px;
+    line-height: 1.125rem;
     text-align: center;
     color: var(--color-primary-foreground);
     background: var(--color-destructive);
@@ -44,7 +44,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--space-3) var(--space-4);
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   }
 
   &__title {
@@ -86,7 +86,7 @@
   padding: var(--space-3) var(--space-4);
   cursor: pointer;
   @include transition-fast(background-color);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 
   &:last-child {
     border-bottom: none;

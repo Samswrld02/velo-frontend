@@ -9,10 +9,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -20,16 +16,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, Inbox, User, FileText, AlignLeft, AlertTriangle, Send } from "lucide-react";
 import { createTicket } from "@/api/tickets";
 import { getContacts } from "@/api/contacts";
-import type { Inbox, Contact } from "@/api/types";
+import type { Inbox as InboxType, Contact } from "@/api/types";
 
 interface NewTicketSheetProps {
   open: boolean;
   onClose: () => void;
   defaultInboxId?: string;
-  inboxes: Inbox[];
+  inboxes: InboxType[];
 }
 
 export function NewTicketSheet({
@@ -50,7 +46,6 @@ export function NewTicketSheet({
   const [contactSearch, setContactSearch] = useState("");
   const [contactsLoading, setContactsLoading] = useState(false);
 
-  // Set default inbox when opening
   useEffect(() => {
     if (open) {
       const inboxId = defaultInboxId && defaultInboxId !== "all" ? defaultInboxId : inboxes[0]?.id ?? "";
@@ -63,25 +58,15 @@ export function NewTicketSheet({
     }
   }, [open, defaultInboxId, inboxes]);
 
-  // Search contacts with debounce
   useEffect(() => {
     if (!open) return;
-
     const timer = setTimeout(async () => {
       setContactsLoading(true);
       try {
-        const result = await getContacts({
-          search: contactSearch || undefined,
-          per_page: 50,
-        });
+        const result = await getContacts({ search: contactSearch || undefined, per_page: 50 });
         setContacts(result.data);
-      } catch {
-        // Silently fail — contacts list may be empty
-      } finally {
-        setContactsLoading(false);
-      }
+      } catch { /* silently fail */ } finally { setContactsLoading(false); }
     }, 300);
-
     return () => clearTimeout(timer);
   }, [open, contactSearch]);
 
@@ -107,7 +92,6 @@ export function NewTicketSheet({
         toast.error("Vul alle verplichte velden in.");
         return;
       }
-
       setLoading(true);
       try {
         await createTicket({
@@ -115,15 +99,10 @@ export function NewTicketSheet({
           requester_id: selectedContact,
           subject: subject.trim(),
           description: description.trim() || undefined,
-          priority: priority as
-            | "low"
-            | "normal"
-            | "high"
-            | "critical",
+          priority: priority as "low" | "normal" | "high" | "critical",
           type: "incident",
           channel: "portal",
         });
-
         queryClient.invalidateQueries({ queryKey: ["tickets"] });
         queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
         toast.success("Ticket aangemaakt");
@@ -134,58 +113,52 @@ export function NewTicketSheet({
         setLoading(false);
       }
     },
-    [
-      selectedInbox,
-      selectedContact,
-      subject,
-      description,
-      priority,
-      queryClient,
-      onClose,
-    ],
+    [selectedInbox, selectedContact, subject, description, priority, queryClient, onClose],
   );
 
   return (
     <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <SheetContent className="new-ticket-sheet">
         <SheetHeader>
-          <SheetTitle>Nieuw ticket</SheetTitle>
+          <SheetTitle className="new-ticket-sheet__title">Nieuw ticket</SheetTitle>
+          <p className="new-ticket-sheet__subtitle">Maak een nieuw supportticket aan</p>
         </SheetHeader>
+
         <form onSubmit={handleSubmit} className="new-ticket-sheet__form">
-          <div className="form-field">
-            <Label htmlFor="inbox">Inbox *</Label>
+          {/* Inbox */}
+          <div className="new-ticket-sheet__field">
+            <label className="new-ticket-sheet__label">
+              <Inbox className="new-ticket-sheet__label-icon" />
+              Inbox
+            </label>
             <Select value={selectedInbox} onValueChange={(val) => { if (val !== null) setSelectedInbox(val); }}>
-              <SelectTrigger>
+              <SelectTrigger className="new-ticket-sheet__select">
                 <SelectValue placeholder="Selecteer een inbox" />
               </SelectTrigger>
               <SelectContent>
                 {inboxes.map((inbox) => (
-                  <SelectItem key={inbox.id} value={inbox.id}>
-                    {inbox.name}
-                  </SelectItem>
+                  <SelectItem key={inbox.id} value={inbox.id}>{inbox.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="form-field">
-            <Label htmlFor="contact">Contact *</Label>
-            <Input
+          {/* Contact */}
+          <div className="new-ticket-sheet__field">
+            <label className="new-ticket-sheet__label">
+              <User className="new-ticket-sheet__label-icon" />
+              Contact
+            </label>
+            <input
+              type="text"
+              className="new-ticket-sheet__input"
               placeholder="Zoek contact..."
               value={contactSearch}
               onChange={(e) => setContactSearch(e.target.value)}
-              className="form-field__search-input"
             />
-            <Select
-              value={selectedContact}
-              onValueChange={(val) => { if (val !== null) handleContactSelect(val); }}
-            >
-              <SelectTrigger>
-                <SelectValue
-                  placeholder={
-                    contactsLoading ? "Laden..." : "Selecteer een contact"
-                  }
-                />
+            <Select value={selectedContact} onValueChange={(val) => { if (val !== null) handleContactSelect(val); }}>
+              <SelectTrigger className="new-ticket-sheet__select">
+                <SelectValue placeholder={contactsLoading ? "Laden..." : "Selecteer een contact"} />
               </SelectTrigger>
               <SelectContent>
                 {contacts.map((contact) => (
@@ -194,18 +167,21 @@ export function NewTicketSheet({
                   </SelectItem>
                 ))}
                 {contacts.length === 0 && !contactsLoading && (
-                  <div className="select__empty-state text-muted">
-                    Geen contacten gevonden
-                  </div>
+                  <div className="new-ticket-sheet__empty-contacts">Geen contacten gevonden</div>
                 )}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="form-field">
-            <Label htmlFor="subject">Onderwerp *</Label>
-            <Input
-              id="subject"
+          {/* Subject */}
+          <div className="new-ticket-sheet__field">
+            <label className="new-ticket-sheet__label">
+              <FileText className="new-ticket-sheet__label-icon" />
+              Onderwerp
+            </label>
+            <input
+              type="text"
+              className="new-ticket-sheet__input"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Korte beschrijving van het probleem"
@@ -213,21 +189,29 @@ export function NewTicketSheet({
             />
           </div>
 
-          <div className="form-field">
-            <Label htmlFor="description">Beschrijving</Label>
-            <Textarea
-              id="description"
+          {/* Description */}
+          <div className="new-ticket-sheet__field">
+            <label className="new-ticket-sheet__label">
+              <AlignLeft className="new-ticket-sheet__label-icon" />
+              Beschrijving
+            </label>
+            <textarea
+              className="new-ticket-sheet__textarea"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Gedetailleerde beschrijving van het probleem"
-              rows={6}
+              rows={5}
             />
           </div>
 
-          <div className="form-field">
-            <Label htmlFor="priority">Prioriteit</Label>
+          {/* Priority */}
+          <div className="new-ticket-sheet__field">
+            <label className="new-ticket-sheet__label">
+              <AlertTriangle className="new-ticket-sheet__label-icon" />
+              Prioriteit
+            </label>
             <Select value={priority} onValueChange={(val) => { if (val !== null) { setPriority(val); setPriorityAutoSet(false); } }}>
-              <SelectTrigger>
+              <SelectTrigger className="new-ticket-sheet__select">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -238,16 +222,21 @@ export function NewTicketSheet({
               </SelectContent>
             </Select>
             {priorityAutoSet && (
-              <p className="form-field__hint text-muted">
-                Prioriteit overgenomen van contact
-              </p>
+              <p className="new-ticket-sheet__hint">Prioriteit overgenomen van contact</p>
             )}
           </div>
 
-          <Button type="submit" disabled={loading} className="new-ticket-sheet__submit">
-            {loading && <Loader2 className="icon icon--sm icon--spin" />}
-            Ticket aanmaken
-          </Button>
+          {/* Submit */}
+          <button type="submit" className="new-ticket-sheet__submit" disabled={loading}>
+            {loading ? (
+              <Loader2 className="new-ticket-sheet__spinner" />
+            ) : (
+              <>
+                <Send />
+                <span>Ticket aanmaken</span>
+              </>
+            )}
+          </button>
         </form>
       </SheetContent>
     </Sheet>

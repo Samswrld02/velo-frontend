@@ -35,9 +35,7 @@
     color: var(--color-primary-foreground);
   }
 
-  .dark & {
-    background: rgba(255, 255, 255, 0.04);
-  }
+  background: rgba(255, 255, 255, 0.04);
 
   &__indicator {
     display: grid;

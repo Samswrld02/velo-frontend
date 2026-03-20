@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
 
@@ -30,33 +29,89 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="stack stack--gap-4">
-      <div className="form-field">
-        <Label htmlFor="email">E-mailadres</Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder="agent@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          autoComplete="email"
-        />
+    <form onSubmit={handleSubmit} className="login-form">
+      {/* Email */}
+      <div className="login-form__field">
+        <label htmlFor="email" className="login-form__label">
+          E-mailadres
+        </label>
+        <div className="login-form__input-wrapper">
+          <Mail className="login-form__input-icon" />
+          <input
+            id="email"
+            type="email"
+            className="login-form__input"
+            placeholder="agent@velo.nl"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+          />
+        </div>
       </div>
-      <div className="form-field">
-        <Label htmlFor="password">Wachtwoord</Label>
-        <Input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          autoComplete="current-password"
-        />
+
+      {/* Password */}
+      <div className="login-form__field">
+        <div className="login-form__label-row">
+          <label htmlFor="password" className="login-form__label">
+            Wachtwoord
+          </label>
+          <a href="#" className="login-form__forgot">
+            Wachtwoord vergeten?
+          </a>
+        </div>
+        <div className="login-form__input-wrapper">
+          <Lock className="login-form__input-icon" />
+          <input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            className="login-form__input login-form__input--password"
+            placeholder="••••••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoComplete="current-password"
+          />
+          <button
+            type="button"
+            className="login-form__toggle-password"
+            onClick={() => setShowPassword(!showPassword)}
+            tabIndex={-1}
+          >
+            {showPassword ? <Eye /> : <EyeOff />}
+          </button>
+        </div>
       </div>
-      <Button type="submit" className="btn--full-width" disabled={loading}>
-        {loading ? <Loader2 className="icon icon--sm icon--spin" /> : "Inloggen"}
-      </Button>
+
+      {/* Remember me */}
+      <div className="login-form__remember">
+        <input
+          id="remember"
+          type="checkbox"
+          className="login-form__checkbox"
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+        />
+        <label htmlFor="remember" className="login-form__remember-label">
+          30 dagen ingelogd blijven
+        </label>
+      </div>
+
+      {/* Submit */}
+      <button
+        type="submit"
+        className="login-form__submit"
+        disabled={loading}
+      >
+        {loading ? (
+          <Loader2 className="login-form__spinner" />
+        ) : (
+          <>
+            <span>Inloggen</span>
+            <ArrowRight className="login-form__submit-arrow" />
+          </>
+        )}
+      </button>
     </form>
   );
 }

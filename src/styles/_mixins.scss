@@ -1,5 +1,5 @@
 // =============================================================================
-// SCSS Mixins
+// SCSS Mixins — Deep Indigo Atmospheric
 // =============================================================================
 
 // --- Glassmorphism ---
@@ -89,21 +89,21 @@
   border: 0;
 }
 
-// --- Card surface ---
+// --- Card surface — tonal layering (no structural borders) ---
 @mixin card-surface {
   background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-sm);
 }
 
 @mixin card-surface-interactive {
   @include card-surface;
-  @include transition((box-shadow, border-color, transform));
+  @include transition((box-shadow, border-color, transform, background-color));
 
   &:hover {
+    background: var(--color-surface-container-high);
     box-shadow: var(--shadow-md);
-    border-color: var(--color-border);
   }
 }
 
