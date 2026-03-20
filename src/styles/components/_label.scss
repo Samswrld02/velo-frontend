@@ -12,4 +12,8 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  &--xs {
+    font-size: var(--text-xs);
+  }
 }
