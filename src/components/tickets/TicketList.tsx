@@ -15,6 +15,7 @@ interface TicketListProps {
   tickets: Ticket[];
   tagColorMap: Record<string, string>;
   loading?: boolean;
+  selectedTicketId?: number;
   onSelect: (ticket: Ticket) => void;
 }
 
@@ -40,6 +41,7 @@ export function TicketList({
   tickets,
   tagColorMap,
   loading,
+  selectedTicketId,
   onSelect,
 }: TicketListProps) {
   if (loading) {
@@ -71,7 +73,10 @@ export function TicketList({
           key={ticket.id}
           className={cn(
             "ticket-card",
+            "card--interactive",
             ticket.priority && `ticket-card--priority-${ticket.priority}`,
+            !ticket.is_read && "ticket-card--unread",
+            selectedTicketId === ticket.id && "ticket-card--selected",
           )}
           onClick={() => onSelect(ticket)}
         >

@@ -54,16 +54,20 @@
 // =============================================================================
 .ticket-card {
   position: relative;
-  border-left: 3px solid transparent;
-  transition: border-color var(--duration-normal) var(--ease-default);
+  transition: box-shadow var(--duration-normal) var(--ease-default);
 
-  &--priority-low { border-left-color: var(--color-priority-low); }
-  &--priority-normal { border-left-color: var(--color-priority-normal); }
-  &--priority-high { border-left-color: var(--color-priority-high); }
-  &--priority-critical { border-left-color: var(--color-priority-critical); }
+  &--priority-low { box-shadow: inset 3px 0 0 var(--color-priority-low); }
+  &--priority-normal { box-shadow: inset 3px 0 0 var(--color-priority-normal); }
+  &--priority-high { box-shadow: inset 3px 0 0 var(--color-priority-high); }
+  &--priority-critical { box-shadow: inset 3px 0 0 var(--color-priority-critical); }
 
   &--unread {
     background: color-mix(in srgb, var(--color-primary) 4%, var(--color-card));
+  }
+
+  &--selected {
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card));
+    box-shadow: inset 3px 0 0 var(--color-primary);
   }
 
   &__content {

@@ -76,7 +76,7 @@
   overflow: hidden;
   margin-top: var(--space-2);
 
-  &-fill {
+  &__fill {
     height: 100%;
     border-radius: var(--radius-full);
     background: var(--color-status-resolved);
@@ -100,7 +100,7 @@
   overflow: hidden;
   margin-top: var(--space-1);
 
-  &-fill {
+  &__fill {
     height: 100%;
     border-radius: var(--radius-full);
     background: var(--color-primary);

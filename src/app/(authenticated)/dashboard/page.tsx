@@ -243,9 +243,10 @@ export default function DashboardPage() {
             <Skeleton style={{ height: 36, width: 192, marginBottom: 8 }} />
             <Skeleton style={{ height: 20, width: 320 }} />
           </div>
-          <div className="bento-grid bento-grid--cols-4">
+          <div className="bento-grid bento-grid--cols-12">
+            {/* Row 1: 4 KPI skeletons */}
             {Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i}>
+              <Card key={`r1-${i}`} className="bento-grid__item--span-3">
                 <CardHeader className="card__header card__header--row">
                   <Skeleton style={{ height: 16, width: 96 }} />
                   <Skeleton style={{ height: 16, width: 16, borderRadius: 4 }} />
@@ -256,10 +257,9 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
             ))}
-          </div>
-          <div className="bento-grid bento-grid--cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i}>
+            {/* Row 2: 3 KPI skeletons + 1 hero skeleton */}
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Card key={`r2-${i}`} className="bento-grid__item--span-3">
                 <CardHeader className="card__header card__header--row">
                   <Skeleton style={{ height: 16, width: 112 }} />
                   <Skeleton style={{ height: 16, width: 16, borderRadius: 4 }} />
@@ -270,33 +270,43 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
             ))}
-          </div>
-          <Card>
-            <CardHeader>
-              <Skeleton style={{ height: 20, width: 128 }} />
-              <Skeleton style={{ height: 16, width: 224 }} />
-            </CardHeader>
-            <CardContent>
-              <Skeleton style={{ height: 300, width: "100%" }} />
-            </CardContent>
-          </Card>
-          <div className="bento-grid bento-grid--cols-2">
-            <Card>
+            <Card className="bento-grid__item--span-3">
+              <CardHeader className="card__header card__header--row">
+                <Skeleton style={{ height: 16, width: 112 }} />
+                <Skeleton style={{ height: 16, width: 16, borderRadius: 4 }} />
+              </CardHeader>
+              <CardContent>
+                <Skeleton style={{ height: 40, width: 80, marginBottom: 4 }} />
+                <Skeleton style={{ height: 12, width: 80 }} />
+              </CardContent>
+            </Card>
+            {/* Row 3: Chart + Activity Feed */}
+            <Card className="bento-grid__item--span-8">
+              <CardHeader>
+                <Skeleton style={{ height: 20, width: 128 }} />
+                <Skeleton style={{ height: 16, width: 224 }} />
+              </CardHeader>
+              <CardContent>
+                <Skeleton style={{ height: 300, width: "100%" }} />
+              </CardContent>
+            </Card>
+            <Card className="bento-grid__item--span-4">
               <CardHeader>
                 <Skeleton style={{ height: 20, width: 160 }} />
                 <Skeleton style={{ height: 16, width: 256 }} />
               </CardHeader>
               <CardContent>
-                <Skeleton style={{ height: 420, width: "100%" }} />
+                <Skeleton style={{ height: 300, width: "100%" }} />
               </CardContent>
             </Card>
-            <Card>
+            {/* Row 4: Agent Performance */}
+            <Card className="bento-grid__item--span-full">
               <CardHeader>
                 <Skeleton style={{ height: 20, width: 144 }} />
                 <Skeleton style={{ height: 16, width: 192 }} />
               </CardHeader>
               <CardContent>
-                <Skeleton style={{ height: 372, width: "100%" }} />
+                <Skeleton style={{ height: 200, width: "100%" }} />
               </CardContent>
             </Card>
           </div>
@@ -317,9 +327,10 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* KPI Cards Row 1 */}
-        <div className="bento-grid bento-grid--cols-4 dashboard__kpi-cards">
-          <Card>
+        {/* Single 12-column bento grid */}
+        <div className="bento-grid bento-grid--cols-12 dashboard__kpi-cards">
+          {/* Row 1: Status KPI cards (4 × span-3) */}
+          <Card className="bento-grid__item--span-3">
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Nieuw</CardTitle>
               <Ticket className="dashboard__kpi-icon dashboard__kpi-icon--blue" />
@@ -332,7 +343,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bento-grid__item--span-3">
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">
                 In behandeling
@@ -347,7 +358,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bento-grid__item--span-3">
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Opgelost</CardTitle>
               <CheckCircle className="dashboard__kpi-icon dashboard__kpi-icon--green" />
@@ -360,7 +371,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bento-grid__item--span-3">
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Gesloten</CardTitle>
               <XCircle className="dashboard__kpi-icon dashboard__kpi-icon--muted" />
@@ -374,11 +385,9 @@ export default function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-        </div>
 
-        {/* KPI Cards Row 2 */}
-        <div className="bento-grid bento-grid--cols-4 dashboard__kpi-cards">
-          <Card>
+          {/* Row 2: Metric KPI cards (3 × span-3) + SLA hero (span-3) */}
+          <Card className="bento-grid__item--span-3">
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">
                 Gem. Responstijd
@@ -393,7 +402,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bento-grid__item--span-3">
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">
                 Gem. Oplostijd
@@ -408,7 +417,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bento-grid__item--span-3">
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Deze week</CardTitle>
               <TrendingDown className="dashboard__kpi-icon dashboard__kpi-icon--blue" />
@@ -421,7 +430,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bento-grid__item--span-3 card--glass">
             <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">
                 SLA Overschreden
@@ -429,7 +438,7 @@ export default function DashboardPage() {
               <AlertTriangle className="dashboard__kpi-icon dashboard__kpi-icon--red" />
             </CardHeader>
             <CardContent>
-              <div className="dashboard__kpi-value dashboard__kpi-value--danger">
+              <div className="dashboard__kpi-value dashboard__kpi-value--danger dashboard__kpi-value--hero">
                 {stats?.sla_breached_count ?? 0}
               </div>
               <p className="text-muted text-caption">
@@ -443,108 +452,105 @@ export default function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-        </div>
 
-        {/* Ticket Trend Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Ticket Trend</CardTitle>
-            <CardDescription>
-              Aangemaakt vs opgelost (laatste 14 dagen)
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div style={{ height: 300 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trendChartData}>
-                  <defs>
-                    <linearGradient
-                      id="colorCreated"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop
-                        offset="5%"
-                        stopColor="var(--color-primary)"
-                        stopOpacity={0.3}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor="var(--color-primary)"
-                        stopOpacity={0}
-                      />
-                    </linearGradient>
-                    <linearGradient
-                      id="colorResolved"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop
-                        offset="5%"
-                        stopColor="var(--color-status-resolved)"
-                        stopOpacity={0.3}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor="var(--color-status-resolved)"
-                        stopOpacity={0}
-                      />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    className="dashboard__chart-grid"
-                  />
-                  <XAxis
-                    dataKey="label"
-                    className="dashboard__chart-axis"
-                    tick={{ fill: "var(--color-muted-foreground)" }}
-                  />
-                  <YAxis
-                    className="dashboard__chart-axis"
-                    tick={{ fill: "var(--color-muted-foreground)" }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "var(--color-card)",
-                      border: "1px solid var(--color-border)",
-                      borderRadius: 8,
-                    }}
-                    labelStyle={{ color: "var(--color-foreground)" }}
-                  />
-                  <Legend />
-                  <Area
-                    type="monotone"
-                    dataKey="created"
-                    name="Aangemaakt"
-                    stroke="var(--color-primary)"
-                    fillOpacity={1}
-                    fill="url(#colorCreated)"
-                    strokeWidth={2}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="resolved"
-                    name="Opgelost"
-                    stroke="var(--color-status-resolved)"
-                    fillOpacity={1}
-                    fill="url(#colorResolved)"
-                    strokeWidth={2}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+          {/* Row 3: Chart (span-8) + Activity Feed (span-4) */}
+          <Card className="bento-grid__item--span-8">
+            <CardHeader>
+              <CardTitle>Ticket Trend</CardTitle>
+              <CardDescription>
+                Aangemaakt vs opgelost (laatste 14 dagen)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div style={{ height: 300 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={trendChartData}>
+                    <defs>
+                      <linearGradient
+                        id="colorCreated"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="5%"
+                          stopColor="var(--color-primary)"
+                          stopOpacity={0.3}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor="var(--color-primary)"
+                          stopOpacity={0}
+                        />
+                      </linearGradient>
+                      <linearGradient
+                        id="colorResolved"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="5%"
+                          stopColor="var(--color-status-resolved)"
+                          stopOpacity={0.3}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor="var(--color-status-resolved)"
+                          stopOpacity={0}
+                        />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      className="dashboard__chart-grid"
+                    />
+                    <XAxis
+                      dataKey="label"
+                      className="dashboard__chart-axis"
+                      tick={{ fill: "var(--color-muted-foreground)" }}
+                    />
+                    <YAxis
+                      className="dashboard__chart-axis"
+                      tick={{ fill: "var(--color-muted-foreground)" }}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "var(--color-card)",
+                        border: "1px solid var(--color-border)",
+                        borderRadius: 8,
+                      }}
+                      labelStyle={{ color: "var(--color-foreground)" }}
+                    />
+                    <Legend />
+                    <Area
+                      type="monotone"
+                      dataKey="created"
+                      name="Aangemaakt"
+                      stroke="var(--color-primary)"
+                      fillOpacity={1}
+                      fill="url(#colorCreated)"
+                      strokeWidth={2}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="resolved"
+                      name="Opgelost"
+                      stroke="var(--color-status-resolved)"
+                      fillOpacity={1}
+                      fill="url(#colorResolved)"
+                      strokeWidth={2}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
 
-        {/* Activity Feed + Agent Performance */}
-        <div className="bento-grid bento-grid--cols-2">
           {/* Activity Feed */}
-          <Card>
+          <Card className="bento-grid__item--span-4">
             <CardHeader>
               <CardTitle>Activiteiten Feed</CardTitle>
               <CardDescription>
@@ -616,8 +622,8 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          {/* Agent Performance */}
-          <Card>
+          {/* Row 4: Agent Performance (full width) */}
+          <Card className="bento-grid__item--span-full">
             <CardHeader>
               <CardTitle>Agent Prestaties</CardTitle>
               <CardDescription>Overzicht per teamlid</CardDescription>
