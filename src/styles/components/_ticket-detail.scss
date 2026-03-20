@@ -115,12 +115,43 @@
     gap: var(--space-4);
   }
 
+  // --- Not-found state ---
+  &__not-found {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-16);
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  // --- Tab panel spacing ---
+  &__tab-panel {
+    margin-top: var(--space-4);
+  }
+
   // --- Card blocks ---
   &__card {
     background: var(--color-surface-container);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: var(--radius-2xl);
     overflow: hidden;
+
+    &--padded {
+      padding: var(--space-5);
+    }
+
+    &--empty {
+      padding: var(--space-16);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  &__card-body {
+    padding: var(--space-4);
   }
 
   &__card-header {
@@ -142,6 +173,14 @@
     font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
     color: var(--color-foreground);
+
+    &--mb {
+      margin-bottom: var(--space-4);
+    }
+
+    &--mb-sm {
+      margin-bottom: var(--space-3);
+    }
   }
 
   // --- Composer ---
@@ -160,8 +199,14 @@
     border: 1px solid rgba(255, 255, 255, 0.05);
   }
 
+  &__submit-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
   &__send-btn {
     gap: var(--space-1);
+    @include icon-size(14px);
   }
 
   &__note-warning {
@@ -195,12 +240,31 @@
     flex-shrink: 0;
   }
 
+  &__sidebar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__sidebar-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    @include icon-size(12px);
+  }
+
+  &__sidebar-requester-info {
+    min-width: 0;
+  }
+
   &__sidebar-value {
     font-size: var(--text-sm);
     color: var(--color-foreground);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include truncate;
+
+    &--bold {
+      font-weight: var(--font-weight-medium);
+    }
   }
 
   // --- Sidebar divider ---
@@ -266,5 +330,36 @@
       height: 1px;
       background: rgba(255, 255, 255, 0.05);
     }
+  }
+
+  // --- Loading skeletons ---
+  &__skel-title {
+    height: 2rem;
+    width: 12rem;
+  }
+
+  &__skel-subtitle {
+    height: 1.5rem;
+    width: 24rem;
+  }
+
+  &__skel-card-lg {
+    height: 16rem;
+    border-radius: var(--radius-2xl);
+  }
+
+  &__skel-card-md {
+    height: 12rem;
+    border-radius: var(--radius-2xl);
+  }
+
+  &__skel-card-sm {
+    height: 8rem;
+    border-radius: var(--radius-2xl);
+  }
+
+  &__skel-message {
+    height: 6rem;
+    border-radius: var(--radius-lg);
   }
 }

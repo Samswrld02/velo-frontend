@@ -271,12 +271,12 @@ function ContactTableSkeleton() {
         <tbody>
           {Array.from({ length: 5 }).map((_, i) => (
             <tr key={i} className="contacts-row contacts-row--skeleton">
-              <td className="contacts-row__cell"><div className="contacts-row__skel" style={{ width: "8rem" }} /></td>
-              <td className="contacts-row__cell"><div className="contacts-row__skel" style={{ width: "10rem" }} /></td>
-              <td className="contacts-row__cell contacts-row__cell--md"><div className="contacts-row__skel" style={{ width: "6rem" }} /></td>
-              <td className="contacts-row__cell contacts-row__cell--lg"><div className="contacts-row__skel" style={{ width: "7rem" }} /></td>
-              <td className="contacts-row__cell contacts-row__cell--sm"><div className="contacts-row__skel" style={{ width: "4rem" }} /></td>
-              <td className="contacts-row__cell"><div className="contacts-row__skel" style={{ width: "3.5rem", marginLeft: "auto" }} /></td>
+              <td className="contacts-row__cell"><div className="contacts-row__skel contacts-row__skel--name" /></td>
+              <td className="contacts-row__cell"><div className="contacts-row__skel contacts-row__skel--email" /></td>
+              <td className="contacts-row__cell contacts-row__cell--md"><div className="contacts-row__skel contacts-row__skel--phone" /></td>
+              <td className="contacts-row__cell contacts-row__cell--lg"><div className="contacts-row__skel contacts-row__skel--company" /></td>
+              <td className="contacts-row__cell contacts-row__cell--sm"><div className="contacts-row__skel contacts-row__skel--priority" /></td>
+              <td className="contacts-row__cell"><div className="contacts-row__skel contacts-row__skel--actions" /></td>
             </tr>
           ))}
         </tbody>

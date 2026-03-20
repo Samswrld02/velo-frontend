@@ -388,6 +388,13 @@
   background: var(--color-surface-container);
   border-radius: var(--radius-sm);
   animation: shimmer 1.5s ease-in-out infinite;
+
+  &--name { width: 8rem; }
+  &--email { width: 10rem; }
+  &--phone { width: 6rem; }
+  &--company { width: 7rem; }
+  &--priority { width: 4rem; }
+  &--actions { width: 3.5rem; margin-left: auto; }
 }
 
 // =============================================================================

@@ -185,24 +185,24 @@ export default function DashboardPage() {
       <div className="dash-page">
         <div className="dash">
           <div className="dash__header">
-            <Skeleton style={{ height: 36, width: 240, marginBottom: 8 }} />
-            <Skeleton style={{ height: 18, width: 360 }} />
+            <Skeleton className="dash__skel-title" />
+            <Skeleton className="dash__skel-subtitle" />
           </div>
           <div className="dash__grid">
             <div className="dash__cell dash__cell--8 dash__cell--row-2">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
             <div className="dash__cell dash__cell--4">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
             <div className="dash__cell dash__cell--4">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
             <div className="dash__cell dash__cell--4">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
             <div className="dash__cell dash__cell--8">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
           </div>
         </div>

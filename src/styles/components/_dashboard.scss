@@ -459,3 +459,21 @@
   color: var(--color-muted-foreground);
   opacity: 0.5;
 }
+
+// --- Loading skeletons ---
+.dash__skel-title {
+  height: 36px;
+  width: 240px;
+  margin-bottom: 8px;
+}
+
+.dash__skel-subtitle {
+  height: 18px;
+  width: 360px;
+}
+
+.dash__skel-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: var(--radius-2xl);
+}
