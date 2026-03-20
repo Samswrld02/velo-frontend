@@ -67,6 +67,7 @@
     &--active {
       background: var(--color-primary-muted);
       color: var(--color-primary);
+      box-shadow: inset 3px 0 0 var(--color-primary);
 
       &:hover {
         background: var(--color-primary-muted);
@@ -150,5 +151,14 @@
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
     @include truncate;
+  }
+
+  &__notification-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-destructive);
+    margin-left: auto;
+    flex-shrink: 0;
   }
 }

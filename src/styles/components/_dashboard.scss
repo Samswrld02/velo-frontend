@@ -49,6 +49,63 @@
   &--danger {
     color: var(--color-destructive);
   }
+
+  &--hero {
+    font-size: var(--text-4xl);
+  }
+}
+
+// --- KPI cards staggered entrance ---
+.dashboard__kpi-cards {
+  > * {
+    animation: kpi-entrance var(--duration-slow) var(--ease-out) both;
+
+    @for $i from 1 through 8 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{($i - 1) * 80}ms;
+      }
+    }
+  }
+}
+
+// --- SLA bar ---
+.dashboard__sla-bar {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-muted);
+  overflow: hidden;
+  margin-top: var(--space-2);
+
+  &__fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--color-status-resolved);
+    transition: width var(--duration-slow) var(--ease-default);
+
+    &--warning {
+      background: var(--color-priority-high);
+    }
+
+    &--danger {
+      background: var(--color-destructive);
+    }
+  }
+}
+
+// --- Agent progress bar ---
+.dashboard__agent-progress {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-muted);
+  overflow: hidden;
+  margin-top: var(--space-1);
+
+  &__fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    transition: width var(--duration-slow) var(--ease-default);
+  }
 }
 
 // --- Chart ---

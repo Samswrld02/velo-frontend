@@ -49,6 +49,7 @@ export interface Ticket {
   due_at: string | null;
   sla_deadline: string | null;
   sla_breached: boolean;
+  is_read: boolean;
   gmail_thread_id: string | null;
   created_at: string;
   updated_at: string;

@@ -30,10 +30,11 @@
     &:hover {
       border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
       box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
     }
 
     &:active {
-      transform: translateY(1px);
+      transform: translateY(0);
     }
   }
 

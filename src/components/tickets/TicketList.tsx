@@ -8,12 +8,14 @@ import { TagBadge } from "./TagBadge";
 import { SlaDeadlineBadge } from "./SlaDeadlineBadge";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { Ticket } from "@/api/types";
 
 interface TicketListProps {
   tickets: Ticket[];
   tagColorMap: Record<string, string>;
   loading?: boolean;
+  selectedTicketId?: string;
   onSelect: (ticket: Ticket) => void;
 }
 
@@ -39,6 +41,7 @@ export function TicketList({
   tickets,
   tagColorMap,
   loading,
+  selectedTicketId,
   onSelect,
 }: TicketListProps) {
   if (loading) {
@@ -64,11 +67,17 @@ export function TicketList({
   }
 
   return (
-    <div className="stack stack--gap-2">
+    <div className="stack stack--gap-2 stagger-children">
       {tickets.map((ticket) => (
         <Card
           key={ticket.id}
-          className="ticket-card"
+          className={cn(
+            "ticket-card",
+            "card--interactive",
+            ticket.priority && `ticket-card--priority-${ticket.priority}`,
+            !ticket.is_read && "ticket-card--unread",
+            selectedTicketId === ticket.id && "ticket-card--selected",
+          )}
           onClick={() => onSelect(ticket)}
         >
           <CardContent className="ticket-card__content">
