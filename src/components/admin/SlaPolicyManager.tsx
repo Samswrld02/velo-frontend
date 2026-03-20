@@ -24,6 +24,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
 import type { SlaPolicy } from "@/api/types";
 
 const PRIORITIES = ["critical", "high", "normal", "low"] as const;
@@ -492,32 +502,26 @@ export function SlaPolicyManager() {
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>SLA-beleid verwijderen</DialogTitle>
-          </DialogHeader>
-          <p className="text-muted">
-            Weet je zeker dat je &ldquo;{deletingPolicy?.name}&rdquo; wilt verwijderen?
-            Dit kan niet ongedaan worden gemaakt.
-          </p>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}
-            >
-              Annuleren
-            </Button>
-            <Button
-              variant="destructive"
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>SLA-beleid verwijderen</AlertDialogTitle>
+            <AlertDialogDescription>
+              Weet je zeker dat je &ldquo;{deletingPolicy?.name}&rdquo; wilt verwijderen?
+              Dit kan niet ongedaan worden gemaakt.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
               onClick={handleConfirmDelete}
               disabled={deleteMutation.isPending}
             >
               {deleteMutation.isPending ? "Verwijderen..." : "Verwijderen"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

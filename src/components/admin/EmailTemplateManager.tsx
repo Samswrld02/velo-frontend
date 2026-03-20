@@ -136,9 +136,21 @@ export function EmailTemplateManager() {
   if (showEditor) {
     return (
       <div className="stack stack--gap-6">
-        <h2 className="admin-section__title">
-          {editTemplate ? "Template bewerken" : "Nieuwe template"}
-        </h2>
+        <div className="admin-section__header">
+          <div>
+            <h2 className="admin-section__title">
+              {editTemplate ? "Template bewerken" : "Nieuwe template"}
+            </h2>
+            <p className="admin-section__subtitle">
+              {editTemplate ? "Wijzig de template-inhoud en instellingen" : "Maak een nieuwe e-mailtemplate aan"}
+            </p>
+          </div>
+          <div className="admin-section__actions">
+            <Button variant="outline" size="sm" onClick={handleEditorCancel}>
+              Annuleren
+            </Button>
+          </div>
+        </div>
         <EmailTemplateEditor
           template={editTemplate}
           onSave={handleEditorSave}

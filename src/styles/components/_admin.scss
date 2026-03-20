@@ -203,10 +203,8 @@
 
 // --- Notice component ---
 .notice {
+  @include card-surface;
   padding: var(--space-4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-raised);
 
   &--muted {
     background: var(--color-muted);
@@ -242,13 +240,17 @@
 
 // --- Cron Job monitor ---
 .cron-job {
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: var(--radius-lg);
+  @include card-surface;
   overflow: hidden;
-  @include transition(border-color);
+  @include transition((border-color, box-shadow));
 
   &:hover {
     border-color: rgba(167, 165, 255, 0.12);
+  }
+
+  &--running {
+    border-color: rgba(167, 165, 255, 0.2);
+    box-shadow: 0 0 12px rgba(167, 165, 255, 0.06);
   }
 
   &__header {
@@ -366,8 +368,7 @@
 
 // --- SLA Policy ---
 .sla-policy {
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: var(--radius-lg);
+  @include card-surface;
   padding: var(--space-4);
   @include transition(border-color);
 
@@ -465,10 +466,8 @@
 
 // --- Setup guide (InboxSetupGuide) ---
 .setup-guide {
+  @include card-surface;
   padding: var(--space-4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-raised);
 
   &__title {
     font-size: var(--text-sm);
@@ -517,8 +516,7 @@
 // Inbox Item (InboxManagement)
 // =============================================================================
 .inbox-item {
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: var(--radius-lg);
+  @include card-surface;
   overflow: hidden;
   @include transition(border-color);
 
@@ -573,8 +571,7 @@
 // Automation Rule (InboxAutomation)
 // =============================================================================
 .automation-rule {
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: var(--radius-lg);
+  @include card-surface;
   overflow: hidden;
   @include transition(border-color);
 

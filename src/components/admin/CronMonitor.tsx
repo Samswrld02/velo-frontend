@@ -96,7 +96,7 @@ function CronJobRow({ job }: { job: CronJob }) {
   const logs = logsData?.data ?? [];
 
   return (
-    <div className="cron-job">
+    <div className={`cron-job${triggerMutation.isPending ? " cron-job--running" : ""}`}>
       <div className="cron-job__header">
         <button
           type="button"
