@@ -127,7 +127,7 @@
     height: 28px;
     gap: var(--space-1);
     padding: 0 var(--space-2-5);
-    font-size: 12.8px;
+    font-size: var(--text-sm);
     border-radius: var(--radius-sm);
 
     svg:not([class*="size-"]) {

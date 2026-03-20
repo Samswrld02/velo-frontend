@@ -1,6 +1,8 @@
 /** @type {import('postcss-load-config').Config} */
 const config = {
-  plugins: {},
+  plugins: {
+    autoprefixer: {},
+  },
 };
 
 export default config;

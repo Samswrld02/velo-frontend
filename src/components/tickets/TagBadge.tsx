@@ -17,9 +17,9 @@ export function TagBadge({ name, color, onRemove, className }: TagBadgeProps) {
       variant="outline"
       className={cn("badge--tag", className)}
       style={{
-        backgroundColor: `${color}1A`,
+        backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
         color: color,
-        borderColor: `${color}33`,
+        borderColor: `color-mix(in srgb, ${color} 20%, transparent)`,
       }}
     >
       {name}

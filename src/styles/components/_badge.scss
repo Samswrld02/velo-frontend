@@ -95,4 +95,54 @@
     background: var(--color-muted);
     color: var(--color-muted-foreground);
   }
+
+  // --- Status modifiers ---
+  &--status-new {
+    background: var(--color-status-new-bg);
+    color: var(--color-status-new);
+    border-color: var(--color-status-new);
+  }
+
+  &--status-in_progress {
+    background: var(--color-status-in-progress-bg);
+    color: var(--color-status-in-progress);
+    border-color: var(--color-status-in-progress);
+  }
+
+  &--status-resolved {
+    background: var(--color-status-resolved-bg);
+    color: var(--color-status-resolved);
+    border-color: var(--color-status-resolved);
+  }
+
+  &--status-closed {
+    background: var(--color-status-closed-bg);
+    color: var(--color-status-closed);
+    border-color: var(--color-status-closed);
+  }
+
+  // --- Priority modifiers ---
+  &--priority-low {
+    background: var(--color-priority-low-bg);
+    color: var(--color-priority-low);
+    border-color: var(--color-priority-low);
+  }
+
+  &--priority-normal {
+    background: var(--color-priority-normal-bg);
+    color: var(--color-priority-normal);
+    border-color: var(--color-priority-normal);
+  }
+
+  &--priority-high {
+    background: var(--color-priority-high-bg);
+    color: var(--color-priority-high);
+    border-color: var(--color-priority-high);
+  }
+
+  &--priority-critical {
+    background: var(--color-priority-critical-bg);
+    color: var(--color-priority-critical);
+    border-color: var(--color-priority-critical);
+  }
 }

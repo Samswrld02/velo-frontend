@@ -9,54 +9,22 @@ interface StatusBadgeProps {
   status: Status;
 }
 
-const statusConfig: Record<Status, { label: string; style: React.CSSProperties }> = {
-  new: {
-    label: "Nieuw",
-    style: {
-      backgroundColor: "var(--color-status-new-bg)",
-      color: "var(--color-status-new)",
-      borderColor: "var(--color-status-new)",
-    },
-  },
-  in_progress: {
-    label: "In behandeling",
-    style: {
-      backgroundColor: "var(--color-status-in-progress-bg)",
-      color: "var(--color-status-in-progress)",
-      borderColor: "var(--color-status-in-progress)",
-    },
-  },
-  resolved: {
-    label: "Opgelost",
-    style: {
-      backgroundColor: "var(--color-status-resolved-bg)",
-      color: "var(--color-status-resolved)",
-      borderColor: "var(--color-status-resolved)",
-    },
-  },
-  closed: {
-    label: "Gesloten",
-    style: {
-      backgroundColor: "var(--color-status-closed-bg)",
-      color: "var(--color-status-closed)",
-      borderColor: "var(--color-status-closed)",
-    },
-  },
+const statusLabels: Record<Status, string> = {
+  new: "Nieuw",
+  in_progress: "In behandeling",
+  resolved: "Opgelost",
+  closed: "Gesloten",
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const config = statusConfig[status as Status] ?? {
-    label: status,
-    style: {},
-  };
+  const label = statusLabels[status as Status] ?? status;
 
   return (
     <Badge
       variant="outline"
       className={cn("badge--status", `badge--status-${status}`)}
-      style={config.style}
     >
-      {config.label}
+      {label}
     </Badge>
   );
 }
