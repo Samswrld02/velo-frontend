@@ -147,12 +147,12 @@ export function NewTicketSheet({
 
   return (
     <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <SheetContent className="sm:max-w-lg overflow-y-auto">
+      <SheetContent className="new-ticket-sheet">
         <SheetHeader>
           <SheetTitle>Nieuw ticket</SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit} className="space-y-6 pt-6">
-          <div className="space-y-2">
+        <form onSubmit={handleSubmit} className="new-ticket-sheet__form">
+          <div className="form-field">
             <Label htmlFor="inbox">Inbox *</Label>
             <Select value={selectedInbox} onValueChange={(val) => { if (val !== null) setSelectedInbox(val); }}>
               <SelectTrigger>
@@ -168,13 +168,13 @@ export function NewTicketSheet({
             </Select>
           </div>
 
-          <div className="space-y-2">
+          <div className="form-field">
             <Label htmlFor="contact">Contact *</Label>
             <Input
               placeholder="Zoek contact..."
               value={contactSearch}
               onChange={(e) => setContactSearch(e.target.value)}
-              className="mb-2"
+              className="form-field__search-input"
             />
             <Select
               value={selectedContact}
@@ -194,7 +194,7 @@ export function NewTicketSheet({
                   </SelectItem>
                 ))}
                 {contacts.length === 0 && !contactsLoading && (
-                  <div className="px-2 py-4 text-sm text-muted-foreground text-center">
+                  <div className="select__empty-state text-muted">
                     Geen contacten gevonden
                   </div>
                 )}
@@ -202,7 +202,7 @@ export function NewTicketSheet({
             </Select>
           </div>
 
-          <div className="space-y-2">
+          <div className="form-field">
             <Label htmlFor="subject">Onderwerp *</Label>
             <Input
               id="subject"
@@ -213,7 +213,7 @@ export function NewTicketSheet({
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="form-field">
             <Label htmlFor="description">Beschrijving</Label>
             <Textarea
               id="description"
@@ -224,7 +224,7 @@ export function NewTicketSheet({
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="form-field">
             <Label htmlFor="priority">Prioriteit</Label>
             <Select value={priority} onValueChange={(val) => { if (val !== null) { setPriority(val); setPriorityAutoSet(false); } }}>
               <SelectTrigger>
@@ -238,14 +238,14 @@ export function NewTicketSheet({
               </SelectContent>
             </Select>
             {priorityAutoSet && (
-              <p className="text-xs text-muted-foreground">
+              <p className="form-field__hint text-muted">
                 Prioriteit overgenomen van contact
               </p>
             )}
           </div>
 
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+          <Button type="submit" disabled={loading} className="new-ticket-sheet__submit">
+            {loading && <Loader2 className="icon icon--sm icon--spin" />}
             Ticket aanmaken
           </Button>
         </form>

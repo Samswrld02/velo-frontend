@@ -105,7 +105,7 @@ export function InboxAutomation() {
 
   const { data: inboxes } = useQuery({
     queryKey: ["admin", "inboxes"],
-    queryFn: getInboxes,
+    queryFn: () => getInboxes(),
     staleTime: 60_000,
   });
 
@@ -375,57 +375,57 @@ export function InboxAutomation() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Automatisering</h2>
+    <div className="stack stack--gap-4">
+      <div className="row row--between row--center">
+        <h2 className="heading-3">Automatisering</h2>
         <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="h-4 w-4" />
+          <Plus className="icon icon--sm" />
           Nieuwe regel
         </Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Laden...</p>
+        <p className="text-muted">Laden...</p>
       ) : !rules || rules.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted">
           Geen automatiseringsregels gevonden.
         </p>
       ) : (
-        <div className="space-y-2">
+        <div className="stack stack--gap-2">
           {rules.map((rule) => (
-            <div key={rule.id} className="border rounded-lg">
-              <div className="flex items-center gap-3 p-3">
+            <div key={rule.id} className="automation-rule">
+              <div className="automation-rule__header">
                 <button
                   type="button"
                   onClick={() => handleToggleExpand(rule.id)}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="automation-rule__expand-btn"
                 >
                   {expandedRuleId === rule.id ? (
-                    <ChevronDown className="h-4 w-4" />
+                    <ChevronDown className="icon icon--sm" />
                   ) : (
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="icon icon--sm" />
                   )}
                 </button>
-                <Zap className="h-4 w-4 text-yellow-500" />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">{rule.name}</span>
+                <Zap className="icon icon--sm icon--warning" />
+                <div className="automation-rule__info">
+                  <div className="row row--gap-2 row--center">
+                    <span className="automation-rule__name">{rule.name}</span>
                     <Badge variant={rule.is_active ? "outline" : "destructive"}>
                       {rule.is_active ? "Actief" : "Inactief"}
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
+                  <p className="automation-rule__event">
                     Event: {eventTypeLabel(rule.event_type)}
                   </p>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="row row--gap-1 row--center">
                   <Button
                     variant="ghost"
                     size="icon-sm"
                     title="Bewerken"
                     onClick={() => handleEditOpen(rule)}
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="icon icon--sm" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -433,15 +433,15 @@ export function InboxAutomation() {
                     title="Verwijderen"
                     onClick={() => handleDeleteOpen(rule)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="icon icon--sm" />
                   </Button>
                 </div>
               </div>
 
               {expandedRuleId === rule.id && (
-                <div className="border-t px-3 py-3 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-medium text-muted-foreground">
+                <div className="automation-rule__actions">
+                  <div className="row row--between row--center">
+                    <h4 className="automation-rule__actions-title">
                       Acties
                     </h4>
                     <Button
@@ -449,28 +449,28 @@ export function InboxAutomation() {
                       size="xs"
                       onClick={() => handleAddActionOpen(rule.id)}
                     >
-                      <Plus className="h-3 w-3" />
+                      <Plus className="icon icon--xs" />
                       Actie toevoegen
                     </Button>
                   </div>
                   {expandedActions && expandedActions.length > 0 ? (
-                    <div className="space-y-1">
+                    <div className="stack stack--gap-1">
                       {expandedActions.map((action: InboxAutomationAction) => (
                         <div
                           key={action.id}
-                          className="flex items-center justify-between rounded px-2 py-1.5 text-xs hover:bg-muted/50"
+                          className="automation-action"
                         >
                           <div>
-                            <span className="font-medium">
+                            <span className="automation-action__type">
                               {action.action_type}
                             </span>
                             {action.action_config.to_email && (
-                              <span className="text-muted-foreground ml-2">
+                              <span className="automation-action__detail">
                                 → {action.action_config.to_email}
                               </span>
                             )}
                             {action.template?.name && (
-                              <span className="text-muted-foreground ml-2">
+                              <span className="automation-action__detail">
                                 (Template: {action.template.name})
                               </span>
                             )}
@@ -484,13 +484,13 @@ export function InboxAutomation() {
                             }
                             disabled={deleteActionMutation.isPending}
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="icon icon--xs" />
                           </Button>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-caption">
                       Geen acties geconfigureerd.
                     </p>
                   )}
@@ -503,12 +503,12 @@ export function InboxAutomation() {
 
       {/* Create Rule Dialog */}
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Nieuwe automatiseringsregel</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="rule-name">Naam</Label>
               <Input
                 id="rule-name"
@@ -516,7 +516,7 @@ export function InboxAutomation() {
                 onChange={handleCreateNameChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Inbox</Label>
               <Select
                 value={createInboxId}
@@ -534,7 +534,7 @@ export function InboxAutomation() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Event type</Label>
               <Select
                 value={createEventType}
@@ -568,12 +568,12 @@ export function InboxAutomation() {
 
       {/* Edit Rule Dialog */}
       <Dialog open={editRule !== null} onOpenChange={handleEditClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Regel bewerken</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="rule-edit-name">Naam</Label>
               <Input
                 id="rule-edit-name"
@@ -581,7 +581,7 @@ export function InboxAutomation() {
                 onChange={handleEditNameChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Event type</Label>
               <Select
                 value={editEventType}
@@ -599,7 +599,7 @@ export function InboxAutomation() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="row row--gap-2 row--center">
               <Switch
                 checked={editActive}
                 onCheckedChange={handleEditActiveChange}
@@ -620,12 +620,12 @@ export function InboxAutomation() {
 
       {/* Add Action Dialog */}
       <Dialog open={addActionRuleId !== null} onOpenChange={handleAddActionClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Actie toevoegen</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="action-to">Aan (e-mail)</Label>
               <Input
                 id="action-to"
@@ -635,7 +635,7 @@ export function InboxAutomation() {
                 placeholder="Optioneel"
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Template</Label>
               <Select
                 value={actionTemplateId}
@@ -653,7 +653,7 @@ export function InboxAutomation() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="action-subject">Onderwerp</Label>
               <Input
                 id="action-subject"
@@ -662,7 +662,7 @@ export function InboxAutomation() {
                 placeholder="Optioneel (wordt overschreven door template)"
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="action-body">Body</Label>
               <Textarea
                 id="action-body"

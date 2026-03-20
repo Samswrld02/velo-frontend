@@ -1,0 +1,148 @@
+@use "../mixins" as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: 20px;
+  width: fit-content;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  padding: var(--space-0-5) var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  @include transition((background-color, color, border-color));
+
+  & > svg {
+    pointer-events: none;
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  // --- Variants ---
+  &--default {
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
+  &--secondary {
+    background: var(--color-secondary);
+    color: var(--color-secondary-foreground);
+  }
+
+  &--destructive {
+    background: var(--color-destructive-muted);
+    color: var(--color-destructive);
+  }
+
+  &--outline {
+    border-color: var(--color-border);
+    color: var(--color-foreground);
+  }
+
+  &--ghost {
+    &:hover {
+      background: var(--color-muted);
+      color: var(--color-muted-foreground);
+    }
+  }
+
+  &--link {
+    color: var(--color-primary);
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  // --- Extra modifiers ---
+  &--clickable {
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  &--inline {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  &--pill {
+    border-radius: var(--radius-full);
+  }
+
+  &--xs {
+    height: 16px;
+    padding: 0 5px;
+    font-size: 10px;
+  }
+
+  &--active {
+    background: var(--color-status-resolved-bg);
+    color: var(--color-status-resolved);
+  }
+
+  &--inactive {
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+  }
+
+  // --- Status modifiers ---
+  &--status-new {
+    background: var(--color-status-new-bg);
+    color: var(--color-status-new);
+    border-color: var(--color-status-new);
+  }
+
+  &--status-in_progress {
+    background: var(--color-status-in-progress-bg);
+    color: var(--color-status-in-progress);
+    border-color: var(--color-status-in-progress);
+  }
+
+  &--status-resolved {
+    background: var(--color-status-resolved-bg);
+    color: var(--color-status-resolved);
+    border-color: var(--color-status-resolved);
+  }
+
+  &--status-closed {
+    background: var(--color-status-closed-bg);
+    color: var(--color-status-closed);
+    border-color: var(--color-status-closed);
+  }
+
+  // --- Priority modifiers ---
+  &--priority-low {
+    background: var(--color-priority-low-bg);
+    color: var(--color-priority-low);
+    border-color: var(--color-priority-low);
+  }
+
+  &--priority-normal {
+    background: var(--color-priority-normal-bg);
+    color: var(--color-priority-normal);
+    border-color: var(--color-priority-normal);
+  }
+
+  &--priority-high {
+    background: var(--color-priority-high-bg);
+    color: var(--color-priority-high);
+    border-color: var(--color-priority-high);
+  }
+
+  &--priority-critical {
+    background: var(--color-priority-critical-bg);
+    color: var(--color-priority-critical);
+    border-color: var(--color-priority-critical);
+  }
+}

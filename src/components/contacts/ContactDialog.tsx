@@ -183,7 +183,7 @@ export function ContactDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="dialog-content--md">
         <DialogHeader>
           <DialogTitle>
             {isEditing ? "Contact bewerken" : "Nieuw contact"}
@@ -195,8 +195,8 @@ export function ContactDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
+        <form onSubmit={handleSubmit} className="stack stack--gap-4">
+          <div className="form-field">
             <Label htmlFor="contact-name">Naam *</Label>
             <Input
               id="contact-name"
@@ -206,11 +206,11 @@ export function ContactDialog({
               aria-invalid={!!errors.name}
             />
             {errors.name && (
-              <p className="text-xs text-destructive">{errors.name}</p>
+              <p className="form-field__error">{errors.name}</p>
             )}
           </div>
 
-          <div className="space-y-1.5">
+          <div className="form-field">
             <Label htmlFor="contact-email">E-mailadres *</Label>
             <Input
               id="contact-email"
@@ -221,11 +221,11 @@ export function ContactDialog({
               aria-invalid={!!errors.email}
             />
             {errors.email && (
-              <p className="text-xs text-destructive">{errors.email}</p>
+              <p className="form-field__error">{errors.email}</p>
             )}
           </div>
 
-          <div className="space-y-1.5">
+          <div className="form-field">
             <Label htmlFor="contact-phone">Telefoon</Label>
             <Input
               id="contact-phone"
@@ -235,7 +235,7 @@ export function ContactDialog({
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="form-field">
             <Label htmlFor="contact-company">Bedrijf</Label>
             <Input
               id="contact-company"
@@ -247,7 +247,7 @@ export function ContactDialog({
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="form-field">
             <Label htmlFor="contact-function">Functietitel</Label>
             <Input
               id="contact-function"
@@ -259,10 +259,10 @@ export function ContactDialog({
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="form-field">
             <Label>Standaard prioriteit</Label>
             <Select value={form.priority} onValueChange={handlePriorityChange}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -274,27 +274,27 @@ export function ContactDialog({
             </Select>
           </div>
 
-          <div className="flex items-start gap-3 rounded-md border p-3">
+          <div className="contact-flag-field">
             <Checkbox
               id="contact-flagged"
               checked={form.is_flagged}
               onCheckedChange={handleFlaggedChange}
-              className="mt-0.5"
+              className="contact-flag-field__checkbox"
             />
-            <div className="space-y-0.5">
-              <Label htmlFor="contact-flagged" className="cursor-pointer">
+            <div className="contact-flag-field__content">
+              <Label htmlFor="contact-flagged" className="contact-flag-field__label">
                 Geblokkeerd
               </Label>
-              <p className="text-xs text-muted-foreground">
+              <p className="contact-flag-field__description">
                 Inkomende e-mails van dit contact worden genegeerd
               </p>
             </div>
           </div>
 
           {isEditing && contact?.trello_board_name && (
-            <div className="rounded-md border p-3">
-              <p className="text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">Trello:</span>{" "}
+            <div className="contact-trello-info">
+              <p className="contact-trello-info__text">
+                <span className="contact-trello-info__label">Trello:</span>{" "}
                 {contact.trello_board_name}
               </p>
             </div>

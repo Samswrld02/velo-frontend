@@ -1,0 +1,132 @@
+@use "../mixins" as *;
+
+.tabs {
+  display: flex;
+  gap: var(--space-2);
+
+  &--horizontal {
+    flex-direction: column;
+  }
+}
+
+.tabs-list {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  padding: 3px;
+  color: var(--color-muted-foreground);
+  height: 32px;
+
+  &--default {
+    background: var(--color-muted);
+  }
+
+  &--line {
+    gap: var(--space-1);
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .tabs--vertical & {
+    height: auto;
+    flex-direction: column;
+  }
+}
+
+.tabs-trigger {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  height: calc(100% - 1px);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: var(--space-0-5) var(--space-1-5);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  color: var(--color-muted-foreground);
+  @include transition((background-color, color, box-shadow, border-color));
+
+  .tabs--vertical & {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-ring);
+    outline: 1px solid var(--color-primary);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  svg {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  // Active state in default variant
+  .tabs-list--default &[data-active],
+  .tabs-list--default &[aria-selected="true"] {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-sm);
+
+    .dark & {
+      border-color: var(--color-input);
+      background: rgba(255, 255, 255, 0.04);
+    }
+  }
+
+  // Active state in line variant
+  .tabs-list--line &[data-active],
+  .tabs-list--line &[aria-selected="true"] {
+    background: transparent;
+    color: var(--color-foreground);
+    box-shadow: none;
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  // Line indicator
+  &::after {
+    content: "";
+    position: absolute;
+    background: var(--color-foreground);
+    opacity: 0;
+    @include transition(opacity);
+
+    .tabs--horizontal & {
+      inset: auto 0 -5px 0;
+      height: 2px;
+    }
+
+    .tabs--vertical & {
+      inset: 0 -4px 0 auto;
+      width: 2px;
+    }
+  }
+}
+
+.tabs-content {
+  flex: 1;
+  font-size: var(--text-sm);
+  outline: none;
+}

@@ -29,13 +29,13 @@ import type { CronJob, CronExecutionLog } from "@/api/types";
 function StatusIcon({ status }: { status: CronExecutionLog["status"] }) {
   switch (status) {
     case "success":
-      return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+      return <CheckCircle2 className="icon icon--sm icon--success" />;
     case "failed":
-      return <XCircle className="h-4 w-4 text-destructive" />;
+      return <XCircle className="icon icon--sm icon--destructive" />;
     case "running":
-      return <RefreshCw className="h-4 w-4 text-blue-500 animate-spin" />;
+      return <RefreshCw className="icon icon--sm icon--info icon--spin" />;
     default:
-      return <Clock className="h-4 w-4 text-muted-foreground" />;
+      return <Clock className="icon icon--sm icon--muted" />;
   }
 }
 
@@ -95,35 +95,35 @@ function CronJobRow({ job }: { job: CronJob }) {
   const logs = logsData?.data ?? [];
 
   return (
-    <div className="border rounded-lg">
-      <div className="flex items-center gap-3 p-3">
+    <div className="cron-job">
+      <div className="cron-job__header">
         <button
           type="button"
           onClick={handleToggleExpand}
-          className="text-muted-foreground hover:text-foreground"
+          className="cron-job__expand-btn"
           aria-label={expanded ? "Inklappen" : "Uitklappen"}
         >
           {expanded ? (
-            <ChevronDown className="h-4 w-4" />
+            <ChevronDown className="icon icon--sm" />
           ) : (
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="icon icon--sm" />
           )}
         </button>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">{job.name}</span>
+        <div className="cron-job__info">
+          <div className="row row--gap-2 row--center">
+            <span className="cron-job__name">{job.name}</span>
             <span
-              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+              className={`badge badge--pill ${
                 job.is_active
-                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                  : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                  ? "badge--active"
+                  : "badge--inactive"
               }`}
             >
               {job.is_active ? "Actief" : "Inactief"}
             </span>
           </div>
-          <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
+          <div className="cron-job__meta">
             <span>Elke {job.interval_minutes} min</span>
             {job.last_run_at && (
               <span>
@@ -143,7 +143,7 @@ function CronJobRow({ job }: { job: CronJob }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="row row--gap-1 row--center">
           <Button
             variant="ghost"
             size="sm"
@@ -152,9 +152,9 @@ function CronJobRow({ job }: { job: CronJob }) {
             title={job.is_active ? "Deactiveren" : "Activeren"}
           >
             {job.is_active ? (
-              <Pause className="h-4 w-4" />
+              <Pause className="icon icon--sm" />
             ) : (
-              <Play className="h-4 w-4" />
+              <Play className="icon icon--sm" />
             )}
           </Button>
           <Button
@@ -165,48 +165,48 @@ function CronJobRow({ job }: { job: CronJob }) {
             title="Nu uitvoeren"
           >
             <RefreshCw
-              className={`h-4 w-4 ${triggerMutation.isPending ? "animate-spin" : ""}`}
+              className={`icon icon--sm ${triggerMutation.isPending ? "icon--spin" : ""}`}
             />
           </Button>
         </div>
       </div>
 
       {expanded && (
-        <div className="border-t px-3 py-2">
-          <h4 className="text-xs font-medium text-muted-foreground mb-2">
+        <div className="cron-job__logs">
+          <h4 className="cron-job__logs-title">
             Uitvoeringslog
           </h4>
           {logsLoading ? (
-            <p className="text-xs text-muted-foreground py-2">Laden...</p>
+            <p className="text-caption">Laden...</p>
           ) : logs.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-2">
+            <p className="text-caption">
               Geen uitvoeringen gevonden.
             </p>
           ) : (
-            <div className="space-y-1">
+            <div className="stack stack--gap-1">
               {logs.map((log) => (
                 <div
                   key={log.id}
-                  className="flex items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-muted/50"
+                  className="cron-log-entry"
                 >
                   <StatusIcon status={log.status} />
-                  <span className="text-muted-foreground min-w-[100px]">
+                  <span className="cron-log-entry__time">
                     {format(new Date(log.started_at), "d MMM HH:mm:ss", {
                       locale: nl,
                     })}
                   </span>
-                  <span className="capitalize">{log.status}</span>
+                  <span className="cron-log-entry__status">{log.status}</span>
                   {log.records_processed !== null && (
-                    <span className="text-muted-foreground">
+                    <span className="text-muted">
                       {log.records_processed} verwerkt
                     </span>
                   )}
-                  <span className="text-muted-foreground ml-auto">
+                  <span className="cron-log-entry__duration">
                     {formatDuration(log.execution_time_ms)}
                   </span>
                   {log.error_message && (
                     <span
-                      className="text-destructive truncate max-w-[200px]"
+                      className="cron-log-entry__error"
                       title={log.error_message}
                     >
                       {log.error_message}
@@ -264,19 +264,19 @@ export function CronMonitor() {
   if (!isAdmin) return null;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Cronjob Monitor</h2>
+    <div className="stack stack--gap-4">
+      <div className="row row--between row--center">
+        <h2 className="heading-3">Cronjob Monitor</h2>
       </div>
 
       {!cronJobs ? (
-        <p className="text-sm text-muted-foreground">Laden...</p>
+        <p className="text-muted">Laden...</p>
       ) : cronJobs.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted">
           Geen cronjobs geconfigureerd.
         </p>
       ) : (
-        <div className="space-y-2">
+        <div className="stack stack--gap-2">
           {cronJobs.map((job) => (
             <CronJobRow key={job.id} job={job} />
           ))}

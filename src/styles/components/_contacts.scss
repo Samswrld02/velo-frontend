@@ -1,0 +1,131 @@
+// =============================================================================
+// Contacts Page
+// =============================================================================
+
+.contacts__header-icon {
+  flex-shrink: 0;
+}
+
+// --- Search ---
+.contacts__search-wrapper {
+  position: relative;
+  flex: 1;
+  max-width: 400px;
+}
+
+.contacts__search-icon {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--color-muted-foreground);
+  pointer-events: none;
+}
+
+.contacts__search-input {
+  padding-left: 36px !important;
+}
+
+// --- Table ---
+.contacts__table-wrapper {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.contacts__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.contacts__table-header-row {
+  background: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.contacts__table-th {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-muted-foreground);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+
+  &--md {
+    @media (max-width: 1024px) {
+      display: none;
+    }
+  }
+
+  &--lg {
+    @media (max-width: 1200px) {
+      display: none;
+    }
+  }
+
+  &--sm {
+    @media (max-width: 768px) {
+      display: none;
+    }
+  }
+
+  &--right {
+    text-align: right;
+  }
+}
+
+.contacts__table-row {
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: background-color var(--duration-fast) var(--ease-default);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: var(--color-accent);
+  }
+}
+
+.contacts__table-td {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  vertical-align: middle;
+
+  &--md {
+    @media (max-width: 1024px) {
+      display: none;
+    }
+  }
+
+  &--lg {
+    @media (max-width: 1200px) {
+      display: none;
+    }
+  }
+
+  &--sm {
+    @media (max-width: 768px) {
+      display: none;
+    }
+  }
+}
+
+.contacts__flagged-badge {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.contacts__trello-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.contacts__skeleton-cell {
+  background: var(--color-muted);
+  border-radius: var(--radius-sm);
+  animation: pulse 2s ease-in-out infinite;
+}

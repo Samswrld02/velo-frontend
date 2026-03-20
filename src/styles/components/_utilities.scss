@@ -1,0 +1,92 @@
+// =============================================================================
+// Utility Classes
+// =============================================================================
+
+// --- Visually hidden (screen-reader only) ---
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// --- Icon system ---
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+
+  &--xs {
+    width: 12px;
+    height: 12px;
+  }
+
+  &--sm {
+    width: 16px;
+    height: 16px;
+  }
+
+  &--md {
+    width: 20px;
+    height: 20px;
+  }
+
+  &--lg {
+    width: 24px;
+    height: 24px;
+  }
+
+  &--spin {
+    animation: spin 1s linear infinite;
+  }
+
+  &--mr {
+    margin-right: var(--space-1);
+  }
+
+  &--inline {
+    display: inline;
+    vertical-align: -2px;
+  }
+
+  // Semantic colors
+  &--success {
+    color: var(--color-status-resolved);
+  }
+
+  &--destructive {
+    color: var(--color-destructive);
+  }
+
+  &--info {
+    color: var(--color-status-in-progress);
+  }
+
+  &--muted {
+    color: var(--color-muted-foreground);
+  }
+
+  &--primary {
+    color: var(--color-primary);
+  }
+}
+
+// --- Text utilities ---
+.text-success {
+  color: var(--color-status-resolved);
+}
+
+// --- Font weight utilities ---
+.font-medium {
+  font-weight: var(--font-weight-medium);
+}
+
+// --- Full-width button modifier ---
+.btn--full-width {
+  width: 100%;
+}

@@ -212,38 +212,38 @@ export function NotificationBell() {
           <button
             type="button"
             aria-label="Meldingen"
-            className="relative rounded-md p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            className="notification-bell"
             onClick={handleTriggerClick}
           />
         }
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="icon icon--md" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-medium text-destructive-foreground">
+          <span className="notification-bell__badge">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0">
-        <div className="flex items-center justify-between border-b px-3 py-2">
-          <h3 className="text-sm font-medium">Meldingen</h3>
+      <PopoverContent align="end" className="notification-popover">
+        <div className="notification-popover__header">
+          <h3 className="notification-popover__title">Meldingen</h3>
           {unreadCount > 0 && (
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="notification-popover__mark-all"
             >
               Alles gelezen
             </button>
           )}
         </div>
-        <ScrollArea className="max-h-80">
+        <ScrollArea className="notification-popover__scroll">
           {notifications.length === 0 ? (
-            <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+            <div className="notification-popover__empty">
               Geen meldingen
             </div>
           ) : (
-            <div className="divide-y">
+            <div className="notification-list">
               {notifications.map((notification) => (
                 <div
                   key={notification.id}
@@ -254,31 +254,31 @@ export function NotificationBell() {
                     if (e.key === "Enter")
                       handleNotificationClick(notification);
                   }}
-                  className={`group relative px-3 py-2.5 text-sm cursor-pointer hover:bg-accent transition-colors ${
-                    !notification.is_read ? "bg-primary/5" : ""
+                  className={`notification-item ${
+                    !notification.is_read ? "notification-item--unread" : ""
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-medium text-muted-foreground">
+                  <div className="notification-item__header">
+                    <span className="notification-item__type">
                       {NOTIFICATION_TYPE_LABELS[notification.type] ??
                         notification.type}
                     </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="notification-item__actions">
                       {!notification.is_read && (
-                        <span className="mt-0.5 h-2 w-2 rounded-full bg-primary" />
+                        <span className="notification-item__unread-dot" />
                       )}
                       <button
                         type="button"
                         aria-label="Melding verwijderen"
                         onClick={(e) => handleDelete(e, notification.id)}
-                        className="mt-0.5 opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted-foreground hover:text-foreground transition-opacity"
+                        className="notification-item__delete-btn"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="icon icon--xs" />
                       </button>
                     </div>
                   </div>
                   {notification.subject && (
-                    <p className="mt-0.5 text-sm font-medium truncate pr-6">
+                    <p className="notification-item__subject">
                       {notification.ticket_number
                         ? `#${notification.ticket_number} — `
                         : ""}
@@ -286,11 +286,11 @@ export function NotificationBell() {
                     </p>
                   )}
                   {notification.customer_name && (
-                    <p className="text-xs text-muted-foreground truncate">
+                    <p className="notification-item__customer">
                       {notification.customer_name}
                     </p>
                   )}
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="notification-item__time">
                     {formatDistanceToNow(new Date(notification.created_at), {
                       addSuffix: true,
                       locale: nl,

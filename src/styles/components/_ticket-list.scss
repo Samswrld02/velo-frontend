@@ -1,0 +1,50 @@
+// =============================================================================
+// Ticket List Page
+// =============================================================================
+
+.tickets__inbox-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-4);
+}
+
+.tickets__inbox-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-muted-foreground);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--duration-normal) var(--ease-default),
+    border-color var(--duration-normal) var(--ease-default);
+  margin-bottom: -1px;
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+
+  &--active {
+    color: var(--color-foreground);
+    border-bottom-color: var(--color-primary);
+  }
+
+  &--inactive {
+    color: var(--color-muted-foreground);
+  }
+}
+
+.tickets__inbox-badge {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  min-width: 20px;
+  text-align: center;
+}

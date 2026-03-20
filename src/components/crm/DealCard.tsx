@@ -39,37 +39,37 @@ export function DealCard({ deal, onDealClick }: DealCardProps) {
       {...listeners}
       {...attributes}
       onClick={handleClick}
-      className={`cursor-grab p-3 transition-shadow hover:shadow-md active:cursor-grabbing ${
+      className={`deal-card ${
         deal.is_rotting
-          ? "border-l-4 border-l-destructive bg-destructive/5"
+          ? "deal-card--rotting"
           : ""
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-medium leading-tight truncate">
+      <div className="deal-card__header">
+        <p className="deal-card__title">
           {deal.title}
         </p>
         {deal.is_rotting && (
-          <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
+          <AlertTriangle className="icon icon--sm icon--destructive deal-card__alert" />
         )}
       </div>
 
       {deal.contact?.name && (
-        <div className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-          <User className="h-3 w-3 shrink-0" />
-          <span className="truncate">{deal.contact.name}</span>
+        <div className="deal-card__contact">
+          <User className="icon icon--xs" />
+          <span className="deal-card__contact-name">{deal.contact.name}</span>
         </div>
       )}
 
-      <div className="mt-2 flex items-center justify-between gap-2">
+      <div className="deal-card__footer">
         {deal.value != null && deal.value > 0 && (
-          <span className="text-xs font-mono text-muted-foreground">
+          <span className="deal-card__value">
             {formatCurrency(deal.value)}
           </span>
         )}
         {deal.expected_close_date && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Calendar className="h-3 w-3" />
+          <div className="deal-card__date">
+            <Calendar className="icon icon--xs" />
             <span>
               {new Date(deal.expected_close_date).toLocaleDateString("nl-NL", {
                 day: "numeric",
@@ -81,7 +81,7 @@ export function DealCard({ deal, onDealClick }: DealCardProps) {
       </div>
 
       {deal.owner?.name && (
-        <p className="mt-1 text-xs text-muted-foreground truncate">
+        <p className="deal-card__owner">
           {deal.owner.name}
         </p>
       )}

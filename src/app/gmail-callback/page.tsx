@@ -49,32 +49,33 @@ function GmailCallbackContent() {
   }, [exchange]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center space-y-4">
+    <div className="center" style={{ minHeight: "100vh" }}>
+      <div className="stack stack--gap-2" style={{ textAlign: "center" }}>
         {status === "processing" && (
           <>
-            <Loader2 className="h-12 w-12 animate-spin mx-auto text-muted-foreground" />
-            <p className="text-muted-foreground">
+            <Loader2 className="gmail-callback__spinner text-muted" style={{ height: "3rem", width: "3rem", margin: "0 auto" }} />
+            <p className="text-muted">
               Gmail verbinding verwerken...
             </p>
           </>
         )}
         {status === "success" && (
           <>
-            <CheckCircle className="h-12 w-12 mx-auto text-green-500" />
-            <p className="font-medium">Gmail verbonden!</p>
-            <p className="text-sm text-muted-foreground">
+            <CheckCircle style={{ height: "3rem", width: "3rem", margin: "0 auto", color: "var(--color-status-resolved)" }} />
+            <p style={{ fontWeight: 500 }}>Gmail verbonden!</p>
+            <p className="text-muted text-caption">
               Je wordt doorgestuurd...
             </p>
           </>
         )}
         {status === "error" && (
           <>
-            <XCircle className="h-12 w-12 mx-auto text-red-500" />
-            <p className="font-medium text-red-600">{errorMessage}</p>
+            <XCircle style={{ height: "3rem", width: "3rem", margin: "0 auto", color: "var(--color-destructive)" }} />
+            <p style={{ fontWeight: 500, color: "var(--color-destructive)" }}>{errorMessage}</p>
             <button
               onClick={() => router.push("/koppelingen")}
-              className="text-sm text-primary underline"
+              className="gmail-callback__link"
+              style={{ fontSize: "0.875rem", color: "var(--color-primary)", textDecoration: "underline", background: "none", border: "none", cursor: "pointer" }}
             >
               Terug naar koppelingen
             </button>
@@ -89,8 +90,8 @@ export default function GmailCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <Loader2 className="h-12 w-12 animate-spin text-muted-foreground" />
+        <div className="center" style={{ minHeight: "100vh" }}>
+          <Loader2 className="text-muted" style={{ height: "3rem", width: "3rem", animation: "spin 1s linear infinite" }} />
         </div>
       }
     >

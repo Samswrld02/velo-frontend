@@ -29,21 +29,21 @@ interface KpiCardProps {
 function KpiCard({ title, value, icon: Icon, subtitle, variant }: KpiCardProps) {
   return (
     <Card>
-      <CardContent className="flex items-center gap-4 p-4">
+      <CardContent className="kpi-card">
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+          className={`kpi-card__icon-wrapper ${
             variant === "destructive"
-              ? "bg-destructive/10 text-destructive"
-              : "bg-primary/10 text-primary"
+              ? "kpi-card__icon-wrapper--destructive"
+              : "kpi-card__icon-wrapper--primary"
           }`}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="icon icon--md" />
         </div>
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{title}</p>
-          <p className="text-lg font-semibold truncate">{value}</p>
+        <div className="kpi-card__content">
+          <p className="kpi-card__label">{title}</p>
+          <p className="kpi-card__value">{value}</p>
           {subtitle && (
-            <p className="text-xs text-muted-foreground">{subtitle}</p>
+            <p className="kpi-card__subtitle">{subtitle}</p>
           )}
         </div>
       </CardContent>
@@ -120,16 +120,16 @@ export function CrmDashboard({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12 text-muted-foreground">
+      <div className="dashboard__loading">
         Dashboard laden...
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="stack stack--gap-6">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="bento-grid bento-grid--cols-4">
         <KpiCard
           title="Pipeline waarde"
           value={formatCurrency(kpis.pipelineValue)}
@@ -154,25 +154,25 @@ export function CrmDashboard({
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="bento-grid bento-grid--cols-3">
         {/* Revenue Forecast */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">
-              <TrendingUp className="mr-1.5 inline h-4 w-4" />
+        <Card>
+          <CardHeader className="card__header--compact">
+            <CardTitle className="card__title--sm">
+              <TrendingUp className="icon icon--sm icon--inline" />
               Omzetprognose
             </CardTitle>
           </CardHeader>
           <CardContent>
             {forecast.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Geen deals met verwachte sluitdatum</p>
+              <p className="text-muted">Geen deals met verwachte sluitdatum</p>
             ) : (
-              <div className="space-y-3">
+              <div className="stack stack--gap-3">
                 {forecast.map((f) => (
-                  <div key={f.id} className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm truncate">{f.title}</p>
-                      <p className="text-xs text-muted-foreground">
+                  <div key={f.id} className="dashboard-list-item">
+                    <div className="dashboard-list-item__content">
+                      <p className="dashboard-list-item__title">{f.title}</p>
+                      <p className="dashboard-list-item__subtitle">
                         {new Date(f.date).toLocaleDateString("nl-NL", {
                           day: "numeric",
                           month: "short",
@@ -181,9 +181,9 @@ export function CrmDashboard({
                         {f.probability}% kans
                       </p>
                     </div>
-                    <div className="shrink-0 text-right">
-                      <p className="text-sm font-mono">{formatCurrency(f.weighted)}</p>
-                      <p className="text-xs text-muted-foreground font-mono">
+                    <div className="dashboard-list-item__values">
+                      <p className="dashboard-list-item__value">{formatCurrency(f.weighted)}</p>
+                      <p className="dashboard-list-item__value--secondary">
                         {formatCurrency(f.value)}
                       </p>
                     </div>
@@ -195,33 +195,33 @@ export function CrmDashboard({
         </Card>
 
         {/* Upcoming Activities */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">
-              <Calendar className="mr-1.5 inline h-4 w-4" />
+        <Card>
+          <CardHeader className="card__header--compact">
+            <CardTitle className="card__title--sm">
+              <Calendar className="icon icon--sm icon--inline" />
               Komende activiteiten
             </CardTitle>
           </CardHeader>
           <CardContent>
             {upcomingActivities.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Geen geplande activiteiten</p>
+              <p className="text-muted">Geen geplande activiteiten</p>
             ) : (
-              <div className="space-y-3">
+              <div className="stack stack--gap-3">
                 {upcomingActivities.map((a) => (
-                  <div key={a.id} className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm truncate">{a.title}</p>
-                      <p className="text-xs text-muted-foreground">
+                  <div key={a.id} className="dashboard-list-item">
+                    <div className="dashboard-list-item__content">
+                      <p className="dashboard-list-item__title">{a.title}</p>
+                      <p className="dashboard-list-item__subtitle">
                         {a.contact?.name ?? a.deal?.title ?? ""}
                       </p>
                     </div>
-                    <div className="shrink-0 flex items-center gap-2">
+                    <div className="dashboard-list-item__actions">
                       {a.is_overdue && (
-                        <Badge variant="destructive" className="text-xs">
+                        <Badge variant="destructive" className="badge--xs">
                           Te laat
                         </Badge>
                       )}
-                      <span className="text-xs text-muted-foreground">
+                      <span className="dashboard-list-item__date">
                         {new Date(a.due_date!).toLocaleDateString("nl-NL", {
                           day: "numeric",
                           month: "short",
@@ -236,29 +236,29 @@ export function CrmDashboard({
         </Card>
 
         {/* Customer Health */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">
-              <Heart className="mr-1.5 inline h-4 w-4" />
+        <Card>
+          <CardHeader className="card__header--compact">
+            <CardTitle className="card__title--sm">
+              <Heart className="icon icon--sm icon--inline" />
               Klantgezondheid
             </CardTitle>
           </CardHeader>
           <CardContent>
             {atRiskContacts.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Alle contacten gezond</p>
+              <p className="text-muted">Alle contacten gezond</p>
             ) : (
-              <div className="space-y-3">
+              <div className="stack stack--gap-3">
                 {atRiskContacts.map((c) => (
-                  <div key={c.id} className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm truncate">{c.name ?? c.email}</p>
-                      <p className="text-xs text-muted-foreground">
+                  <div key={c.id} className="dashboard-list-item">
+                    <div className="dashboard-list-item__content">
+                      <p className="dashboard-list-item__title">{c.name ?? c.email}</p>
+                      <p className="dashboard-list-item__subtitle">
                         {c.dealCount} deals · {formatCurrency(c.dealValue)}
                       </p>
                     </div>
                     <Badge
                       variant={c.status === "critical" ? "destructive" : "secondary"}
-                      className="shrink-0"
+                      className="badge--shrink"
                     >
                       {c.status === "critical" ? "Kritiek" : "Waarschuwing"}
                     </Badge>

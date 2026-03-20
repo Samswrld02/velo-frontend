@@ -80,7 +80,7 @@ export function InboxManagement() {
 
   const { data: inboxes, isLoading } = useQuery({
     queryKey: ["admin", "inboxes"],
-    queryFn: getInboxes,
+    queryFn: () => getInboxes(),
     staleTime: 60_000,
   });
 
@@ -323,50 +323,50 @@ export function InboxManagement() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Inboxen</h2>
+    <div className="stack stack--gap-4">
+      <div className="row row--between row--center">
+        <h2 className="heading-3">Inboxen</h2>
         <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="h-4 w-4" />
+          <Plus className="icon icon--sm" />
           Nieuwe inbox
         </Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Laden...</p>
+        <p className="text-muted">Laden...</p>
       ) : !inboxes || inboxes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted">
           Geen inboxen gevonden.
         </p>
       ) : (
-        <div className="space-y-2">
+        <div className="stack stack--gap-2">
           {inboxes.map((inbox) => (
-            <div key={inbox.id} className="border rounded-lg">
-              <div className="flex items-center gap-3 p-3">
+            <div key={inbox.id} className="inbox-item">
+              <div className="inbox-item__header">
                 <button
                   type="button"
                   onClick={() => handleToggleExpand(inbox.id)}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="inbox-item__expand-btn"
                 >
                   {expandedId === inbox.id ? (
-                    <ChevronDown className="h-4 w-4" />
+                    <ChevronDown className="icon icon--sm" />
                   ) : (
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="icon icon--sm" />
                   )}
                 </button>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">{inbox.name}</span>
+                <div className="inbox-item__info">
+                  <div className="row row--gap-2 row--center">
+                    <span className="inbox-item__name">{inbox.name}</span>
                     <Badge variant={inbox.is_active ? "outline" : "destructive"}>
                       {inbox.is_active ? "Actief" : "Inactief"}
                     </Badge>
                     <Badge variant="secondary">{inbox.connection_type}</Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
+                  <p className="inbox-item__email">
                     {inbox.email_address}
                   </p>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="row row--gap-1 row--center">
                   {inbox.connection_type === "gmail" && (
                     <Button
                       variant="ghost"
@@ -376,7 +376,7 @@ export function InboxManagement() {
                       disabled={syncMutation.isPending}
                     >
                       <RefreshCw
-                        className={`h-4 w-4 ${syncMutation.isPending ? "animate-spin" : ""}`}
+                        className={`icon icon--sm ${syncMutation.isPending ? "icon--spin" : ""}`}
                       />
                     </Button>
                   )}
@@ -386,7 +386,7 @@ export function InboxManagement() {
                     title="Gebruikers beheren"
                     onClick={() => handleUsersOpen(inbox.id)}
                   >
-                    <UserPlus className="h-4 w-4" />
+                    <UserPlus className="icon icon--sm" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -394,7 +394,7 @@ export function InboxManagement() {
                     title="Bewerken"
                     onClick={() => handleEditOpen(inbox)}
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="icon icon--sm" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -402,12 +402,12 @@ export function InboxManagement() {
                     title="Verwijderen"
                     onClick={() => handleDeleteOpen(inbox)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="icon icon--sm" />
                   </Button>
                 </div>
               </div>
               {expandedId === inbox.id && (
-                <div className="border-t px-3 py-3">
+                <div className="inbox-item__setup">
                   <InboxSetupGuide inbox={inbox} />
                 </div>
               )}
@@ -418,12 +418,12 @@ export function InboxManagement() {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Nieuwe inbox</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="inbox-name">Naam</Label>
               <Input
                 id="inbox-name"
@@ -431,7 +431,7 @@ export function InboxManagement() {
                 onChange={handleCreateNameChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="inbox-email">E-mailadres</Label>
               <Input
                 id="inbox-email"
@@ -440,7 +440,7 @@ export function InboxManagement() {
                 onChange={handleCreateEmailAddrChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="inbox-reply">Reply-from adres</Label>
               <Input
                 id="inbox-reply"
@@ -450,7 +450,7 @@ export function InboxManagement() {
                 placeholder="Optioneel"
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label>Verbindingstype</Label>
               <Select
                 value={createConnectionType}
@@ -481,12 +481,12 @@ export function InboxManagement() {
 
       {/* Edit Dialog */}
       <Dialog open={editInbox !== null} onOpenChange={handleEditClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Inbox bewerken</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="inbox-edit-name">Naam</Label>
               <Input
                 id="inbox-edit-name"
@@ -494,7 +494,7 @@ export function InboxManagement() {
                 onChange={handleEditNameChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="inbox-edit-email">E-mailadres</Label>
               <Input
                 id="inbox-edit-email"
@@ -503,7 +503,7 @@ export function InboxManagement() {
                 onChange={handleEditEmailAddrChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="inbox-edit-reply">Reply-from adres</Label>
               <Input
                 id="inbox-edit-reply"
@@ -513,7 +513,7 @@ export function InboxManagement() {
                 placeholder="Optioneel"
               />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="row row--gap-2 row--center">
               <Switch checked={editActive} onCheckedChange={handleEditActiveChange} />
               <Label>Actief</Label>
             </div>
@@ -531,12 +531,12 @@ export function InboxManagement() {
 
       {/* Users Dialog */}
       <Dialog open={usersInboxId !== null} onOpenChange={handleUsersClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Inbox gebruikers</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="flex gap-2">
+          <div className="stack stack--gap-4 dialog-body">
+            <div className="row row--gap-2">
               <Input
                 placeholder="Email van gebruiker..."
                 value={addUserEmail}
@@ -547,16 +547,16 @@ export function InboxManagement() {
                 onClick={handleAddUser}
                 disabled={addUserMutation.isPending || !addUserEmail.trim()}
               >
-                <UserPlus className="h-4 w-4" />
+                <UserPlus className="icon icon--sm" />
                 Toevoegen
               </Button>
             </div>
             {inboxUsers && inboxUsers.length > 0 ? (
-              <div className="space-y-1 max-h-60 overflow-y-auto">
+              <div className="user-list user-list--scrollable">
                 {inboxUsers.map((user: User) => (
                   <div
                     key={user.id}
-                    className="flex items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-muted/50"
+                    className="user-list__item"
                   >
                     <span>
                       {user.name} ({user.email})
@@ -568,13 +568,13 @@ export function InboxManagement() {
                       onClick={() => handleRemoveUser(user.id)}
                       disabled={removeUserMutation.isPending}
                     >
-                      <UserMinus className="h-4 w-4" />
+                      <UserMinus className="icon icon--sm" />
                     </Button>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted">
                 Geen gebruikers gekoppeld aan deze inbox.
               </p>
             )}

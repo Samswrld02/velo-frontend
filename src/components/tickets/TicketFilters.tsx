@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search, X, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface AssigneeOption {
   id: string;
@@ -95,24 +96,27 @@ export function TicketFilters({
   }, [assigneeFilter, assigneeOptions]);
 
   return (
-    <div className="flex flex-col sm:flex-row gap-4">
-      <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+    <div className="ticket-filters">
+      <div className="ticket-filters__search">
+        <Search className="ticket-filters__search-icon icon icon--sm" />
         <Input
           placeholder="Zoek tickets..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9"
+          className="ticket-filters__search-input"
         />
       </div>
 
       <Select value={assigneeFilter} onValueChange={(val) => { if (val !== null) onAssigneeFilterChange(val); }}>
         <SelectTrigger
-          className={`w-full sm:w-[200px] ${isFiltered ? "border-primary" : ""}`}
+          className={cn(
+            "ticket-filters__assignee-select",
+            isFiltered && "ticket-filters__assignee-select--active",
+          )}
         >
-          <div className="flex items-center gap-2">
+          <div className="row row--gap-2">
             <SelectValue>{getDisplayLabel()}</SelectValue>
-            {assigneeFilter !== "all" && <Check className="h-4 w-4 text-primary" />}
+            {assigneeFilter !== "all" && <Check className="icon icon--sm ticket-filters__check-icon" />}
           </div>
         </SelectTrigger>
         <SelectContent>
@@ -122,7 +126,7 @@ export function TicketFilters({
           )}
           {assigneeOptions.length > 0 && (
             <>
-              <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground border-t mt-1 pt-2">
+              <div className="ticket-filters__assignee-group-label">
                 Medewerkers
               </div>
               {assigneeOptions.map((assignee) => (
@@ -140,7 +144,7 @@ export function TicketFilters({
           render={
             <Button
               variant="outline"
-              className="w-full sm:w-[200px] justify-between"
+              className="ticket-filters__filter-btn"
             />
           }
         >
@@ -151,7 +155,7 @@ export function TicketFilters({
           </span>
           {statusFilter.length > 0 && (
             <X
-              className="h-4 w-4 ml-2"
+              className="icon icon--sm ticket-filters__clear-icon"
               onClick={(e) => {
                 e.stopPropagation();
                 onStatusChange([]);
@@ -159,11 +163,11 @@ export function TicketFilters({
             />
           )}
         </PopoverTrigger>
-        <PopoverContent className="w-[200px] p-3">
-          <div className="space-y-2">
-            <div className="font-medium text-sm mb-2">Status</div>
+        <PopoverContent className="ticket-filters__popover">
+          <div className="ticket-filters__popover-list">
+            <div className="ticket-filters__popover-title">Status</div>
             {statusOptions.map((option) => (
-              <div key={option.value} className="flex items-center space-x-2">
+              <div key={option.value} className="ticket-filters__popover-item">
                 <Checkbox
                   id={`status-${option.value}`}
                   checked={statusFilter.includes(option.value)}
@@ -171,7 +175,7 @@ export function TicketFilters({
                 />
                 <label
                   htmlFor={`status-${option.value}`}
-                  className="text-sm cursor-pointer flex-1"
+                  className="ticket-filters__popover-label"
                 >
                   {option.label}
                 </label>
@@ -186,7 +190,7 @@ export function TicketFilters({
           render={
             <Button
               variant="outline"
-              className="w-full sm:w-[200px] justify-between"
+              className="ticket-filters__filter-btn"
             />
           }
         >
@@ -197,7 +201,7 @@ export function TicketFilters({
           </span>
           {priorityFilter.length > 0 && (
             <X
-              className="h-4 w-4 ml-2"
+              className="icon icon--sm ticket-filters__clear-icon"
               onClick={(e) => {
                 e.stopPropagation();
                 onPriorityChange([]);
@@ -205,11 +209,11 @@ export function TicketFilters({
             />
           )}
         </PopoverTrigger>
-        <PopoverContent className="w-[200px] p-3">
-          <div className="space-y-2">
-            <div className="font-medium text-sm mb-2">Prioriteit</div>
+        <PopoverContent className="ticket-filters__popover">
+          <div className="ticket-filters__popover-list">
+            <div className="ticket-filters__popover-title">Prioriteit</div>
             {priorityOptions.map((option) => (
-              <div key={option.value} className="flex items-center space-x-2">
+              <div key={option.value} className="ticket-filters__popover-item">
                 <Checkbox
                   id={`priority-${option.value}`}
                   checked={priorityFilter.includes(option.value)}
@@ -217,7 +221,7 @@ export function TicketFilters({
                 />
                 <label
                   htmlFor={`priority-${option.value}`}
-                  className="text-sm cursor-pointer flex-1"
+                  className="ticket-filters__popover-label"
                 >
                   {option.label}
                 </label>

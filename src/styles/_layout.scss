@@ -1,0 +1,171 @@
+// =============================================================================
+// Layout System
+// =============================================================================
+
+// --- App Shell ---
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100vh;
+  background: var(--color-background);
+
+  &--collapsed {
+    grid-template-columns: var(--sidebar-collapsed-width) 1fr;
+  }
+}
+
+.app-shell__main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.app-shell__content {
+  flex: 1;
+  padding: var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+// --- Page layouts ---
+.page {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.page__title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+
+.page__description {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  margin-top: var(--space-1);
+}
+
+.page__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+// --- Bento Grid ---
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-4);
+}
+
+.bento-grid--cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.bento-grid--cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.bento-grid--cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.bento-grid__item--span-2 {
+  grid-column: span 2;
+}
+
+.bento-grid__item--span-3 {
+  grid-column: span 3;
+}
+
+.bento-grid__item--span-full {
+  grid-column: 1 / -1;
+}
+
+// --- Stack (vertical flex) ---
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  &--gap-1 { gap: var(--space-1); }
+  &--gap-2 { gap: var(--space-2); }
+  &--gap-3 { gap: var(--space-3); }
+  &--gap-6 { gap: var(--space-6); }
+  &--gap-8 { gap: var(--space-8); }
+}
+
+// --- Row (horizontal flex) ---
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  &--gap-1 { gap: var(--space-1); }
+  &--gap-2 { gap: var(--space-2); }
+  &--gap-3 { gap: var(--space-3); }
+  &--gap-4 { gap: var(--space-4); }
+  &--center {
+    justify-content: center;
+  }
+  &--between {
+    justify-content: space-between;
+  }
+  &--end {
+    justify-content: flex-end;
+  }
+  &--wrap {
+    flex-wrap: wrap;
+  }
+}
+
+// --- Centered ---
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+// --- Two-column split layout ---
+.split-view {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  min-height: 0;
+}
+
+.split-view--sidebar {
+  grid-template-columns: 340px 1fr;
+}
+
+// --- Divider ---
+.divider {
+  height: 1px;
+  background: var(--color-border);
+  border: none;
+  margin: var(--space-4) 0;
+
+  &--subtle {
+    background: var(--color-border-subtle);
+  }
+
+  &--vertical {
+    width: 1px;
+    height: auto;
+    align-self: stretch;
+    margin: 0 var(--space-2);
+  }
+}

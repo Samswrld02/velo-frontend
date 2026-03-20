@@ -30,14 +30,14 @@ export function EmailThread({ messages, onTrelloClick, onDeleteMessage }: EmailT
 
   if (messages.length === 0) {
     return (
-      <div className="text-center py-8 text-muted-foreground">
+      <div className="email-thread__empty text-muted">
         Geen berichten gevonden.
       </div>
     );
   }
 
   return (
-    <div className="space-y-3 p-4">
+    <div className="email-thread">
       {/* First message always expanded */}
       <EmailThreadMessage
         key={visibleMessages[0].id}
@@ -56,9 +56,9 @@ export function EmailThread({ messages, onTrelloClick, onDeleteMessage }: EmailT
         <button
           type="button"
           onClick={handleExpand}
-          className="flex items-center gap-2 w-full justify-center py-2 text-sm text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted/50"
+          className="email-thread__expand-btn"
         >
-          <ChevronDown className="h-4 w-4" />
+          <ChevronDown className="icon icon--sm" />
           {hiddenCount} verborgen berichten tonen
         </button>
       )}

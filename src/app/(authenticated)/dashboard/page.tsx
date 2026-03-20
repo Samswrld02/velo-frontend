@@ -65,14 +65,14 @@ const EVENT_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, { bg: string; icon: string }> = {
-  status: { bg: "bg-yellow-500/10", icon: "text-yellow-500" },
-  priority: { bg: "bg-orange-500/10", icon: "text-orange-500" },
-  assignee: { bg: "bg-blue-500/10", icon: "text-blue-500" },
-  tag: { bg: "bg-purple-500/10", icon: "text-purple-500" },
-  message: { bg: "bg-green-500/10", icon: "text-green-500" },
-  trello: { bg: "bg-violet-500/10", icon: "text-violet-500" },
-  contact: { bg: "bg-cyan-500/10", icon: "text-cyan-500" },
-  other: { bg: "bg-muted", icon: "text-muted-foreground" },
+  status: { bg: "dashboard__activity-icon--status", icon: "dashboard__activity-icon-svg--status" },
+  priority: { bg: "dashboard__activity-icon--priority", icon: "dashboard__activity-icon-svg--priority" },
+  assignee: { bg: "dashboard__activity-icon--assignee", icon: "dashboard__activity-icon-svg--assignee" },
+  tag: { bg: "dashboard__activity-icon--tag", icon: "dashboard__activity-icon-svg--tag" },
+  message: { bg: "dashboard__activity-icon--message", icon: "dashboard__activity-icon-svg--message" },
+  trello: { bg: "dashboard__activity-icon--trello", icon: "dashboard__activity-icon-svg--trello" },
+  contact: { bg: "dashboard__activity-icon--contact", icon: "dashboard__activity-icon-svg--contact" },
+  other: { bg: "dashboard__activity-icon--other", icon: "dashboard__activity-icon-svg--other" },
 };
 
 function getActivityType(eventType: string): string {
@@ -124,7 +124,7 @@ function ActivityIcon({
   className?: string;
 }) {
   const colors = TYPE_COLORS[type] ?? TYPE_COLORS.other;
-  const iconClass = `h-5 w-5 ${colors.icon} ${className ?? ""}`;
+  const iconClass = `dashboard__activity-icon-svg ${colors.icon} ${className ?? ""}`;
 
   switch (type) {
     case "status":
@@ -237,137 +237,139 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <main className="container mx-auto p-6">
-          <div className="mb-6">
-            <Skeleton className="h-9 w-48 mb-2" />
-            <Skeleton className="h-5 w-80" />
+      <div className="page">
+        <div className="stack stack--gap-6">
+          <div>
+            <Skeleton style={{ height: 36, width: 192, marginBottom: 8 }} />
+            <Skeleton style={{ height: 20, width: 320 }} />
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+          <div className="bento-grid bento-grid--cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <Card key={i}>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-4 w-4 rounded" />
+                <CardHeader className="card__header card__header--row">
+                  <Skeleton style={{ height: 16, width: 96 }} />
+                  <Skeleton style={{ height: 16, width: 16, borderRadius: 4 }} />
                 </CardHeader>
                 <CardContent>
-                  <Skeleton className="h-8 w-16 mb-1" />
-                  <Skeleton className="h-3 w-20" />
+                  <Skeleton style={{ height: 32, width: 64, marginBottom: 4 }} />
+                  <Skeleton style={{ height: 12, width: 80 }} />
                 </CardContent>
               </Card>
             ))}
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+          <div className="bento-grid bento-grid--cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <Card key={i}>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <Skeleton className="h-4 w-28" />
-                  <Skeleton className="h-4 w-4 rounded" />
+                <CardHeader className="card__header card__header--row">
+                  <Skeleton style={{ height: 16, width: 112 }} />
+                  <Skeleton style={{ height: 16, width: 16, borderRadius: 4 }} />
                 </CardHeader>
                 <CardContent>
-                  <Skeleton className="h-8 w-16 mb-1" />
-                  <Skeleton className="h-3 w-20" />
+                  <Skeleton style={{ height: 32, width: 64, marginBottom: 4 }} />
+                  <Skeleton style={{ height: 12, width: 80 }} />
                 </CardContent>
               </Card>
             ))}
           </div>
-          <Card className="mb-6">
+          <Card>
             <CardHeader>
-              <Skeleton className="h-5 w-32" />
-              <Skeleton className="h-4 w-56" />
+              <Skeleton style={{ height: 20, width: 128 }} />
+              <Skeleton style={{ height: 16, width: 224 }} />
             </CardHeader>
             <CardContent>
-              <Skeleton className="h-[300px] w-full" />
+              <Skeleton style={{ height: 300, width: "100%" }} />
             </CardContent>
           </Card>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="bento-grid bento-grid--cols-2">
             <Card>
               <CardHeader>
-                <Skeleton className="h-5 w-40" />
-                <Skeleton className="h-4 w-64" />
+                <Skeleton style={{ height: 20, width: 160 }} />
+                <Skeleton style={{ height: 16, width: 256 }} />
               </CardHeader>
               <CardContent>
-                <Skeleton className="h-[420px] w-full" />
+                <Skeleton style={{ height: 420, width: "100%" }} />
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <Skeleton className="h-5 w-36" />
-                <Skeleton className="h-4 w-48" />
+                <Skeleton style={{ height: 20, width: 144 }} />
+                <Skeleton style={{ height: 16, width: 192 }} />
               </CardHeader>
               <CardContent>
-                <Skeleton className="h-[372px] w-full" />
+                <Skeleton style={{ height: 372, width: "100%" }} />
               </CardContent>
             </Card>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="container mx-auto p-6">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground">
-            Overzicht van alle tickets en statistieken
-          </p>
+    <div className="page">
+      <div className="stack stack--gap-6">
+        <div className="page__header">
+          <div>
+            <h1 className="page__title">Dashboard</h1>
+            <p className="page__description">
+              Overzicht van alle tickets en statistieken
+            </p>
+          </div>
         </div>
 
         {/* KPI Cards Row 1 */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+        <div className="bento-grid bento-grid--cols-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Nieuw</CardTitle>
-              <Ticket className="h-4 w-4 text-blue-500" />
+            <CardHeader className="card__header card__header--row">
+              <CardTitle className="dashboard__kpi-label">Nieuw</CardTitle>
+              <Ticket className="dashboard__kpi-icon dashboard__kpi-icon--blue" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.new_count ?? 0}</div>
-              <p className="text-xs text-muted-foreground">
+              <div className="dashboard__kpi-value">{stats?.new_count ?? 0}</div>
+              <p className="text-muted text-caption">
                 Wachten op agent
               </p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
+            <CardHeader className="card__header card__header--row">
+              <CardTitle className="dashboard__kpi-label">
                 In behandeling
               </CardTitle>
-              <Clock className="h-4 w-4 text-yellow-500" />
+              <Clock className="dashboard__kpi-icon dashboard__kpi-icon--yellow" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="dashboard__kpi-value">
                 {stats?.in_progress_count ?? 0}
               </div>
-              <p className="text-xs text-muted-foreground">Actief bezig</p>
+              <p className="text-muted text-caption">Actief bezig</p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Opgelost</CardTitle>
-              <CheckCircle className="h-4 w-4 text-green-500" />
+            <CardHeader className="card__header card__header--row">
+              <CardTitle className="dashboard__kpi-label">Opgelost</CardTitle>
+              <CheckCircle className="dashboard__kpi-icon dashboard__kpi-icon--green" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="dashboard__kpi-value">
                 {stats?.resolved_count ?? 0}
               </div>
-              <p className="text-xs text-muted-foreground">Afgehandeld</p>
+              <p className="text-muted text-caption">Afgehandeld</p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Gesloten</CardTitle>
-              <XCircle className="h-4 w-4 text-muted-foreground" />
+            <CardHeader className="card__header card__header--row">
+              <CardTitle className="dashboard__kpi-label">Gesloten</CardTitle>
+              <XCircle className="dashboard__kpi-icon dashboard__kpi-icon--muted" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="dashboard__kpi-value">
                 {stats?.closed_count ?? 0}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted text-caption">
                 Definitief afgesloten
               </p>
             </CardContent>
@@ -375,62 +377,62 @@ export default function DashboardPage() {
         </div>
 
         {/* KPI Cards Row 2 */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+        <div className="bento-grid bento-grid--cols-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
+            <CardHeader className="card__header card__header--row">
+              <CardTitle className="dashboard__kpi-label">
                 Gem. Responstijd
               </CardTitle>
-              <Zap className="h-4 w-4 text-primary" />
+              <Zap className="dashboard__kpi-icon dashboard__kpi-icon--primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="dashboard__kpi-value">
                 {formatHours(stats?.avg_response_time_hours)}
               </div>
-              <p className="text-xs text-muted-foreground">Eerste reactie</p>
+              <p className="text-muted text-caption">Eerste reactie</p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
+            <CardHeader className="card__header card__header--row">
+              <CardTitle className="dashboard__kpi-label">
                 Gem. Oplostijd
               </CardTitle>
-              <TrendingUp className="h-4 w-4 text-green-500" />
+              <TrendingUp className="dashboard__kpi-icon dashboard__kpi-icon--green" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="dashboard__kpi-value">
                 {formatHours(stats?.avg_resolution_time_hours)}
               </div>
-              <p className="text-xs text-muted-foreground">Tot oplossing</p>
+              <p className="text-muted text-caption">Tot oplossing</p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Deze week</CardTitle>
-              <TrendingDown className="h-4 w-4 text-blue-500" />
+            <CardHeader className="card__header card__header--row">
+              <CardTitle className="dashboard__kpi-label">Deze week</CardTitle>
+              <TrendingDown className="dashboard__kpi-icon dashboard__kpi-icon--blue" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="dashboard__kpi-value">
                 {stats?.this_week_count ?? 0}
               </div>
-              <p className="text-xs text-muted-foreground">Nieuwe tickets</p>
+              <p className="text-muted text-caption">Nieuwe tickets</p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
+            <CardHeader className="card__header card__header--row">
+              <CardTitle className="dashboard__kpi-label">
                 SLA Overschreden
               </CardTitle>
-              <AlertTriangle className="h-4 w-4 text-red-500" />
+              <AlertTriangle className="dashboard__kpi-icon dashboard__kpi-icon--red" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-500">
+              <div className="dashboard__kpi-value dashboard__kpi-value--danger">
                 {stats?.sla_breached_count ?? 0}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted text-caption">
                 {totalTickets > 0
                   ? (
                       ((stats?.sla_breached_count ?? 0) / totalTickets) *
@@ -444,7 +446,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Ticket Trend Chart */}
-        <Card className="mb-6">
+        <Card>
           <CardHeader>
             <CardTitle>Ticket Trend</CardTitle>
             <CardDescription>
@@ -452,7 +454,7 @@ export default function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[300px]">
+            <div style={{ height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={trendChartData}>
                   <defs>
@@ -465,12 +467,12 @@ export default function DashboardPage() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="hsl(var(--primary))"
+                        stopColor="var(--color-primary)"
                         stopOpacity={0.3}
                       />
                       <stop
                         offset="95%"
-                        stopColor="hsl(var(--primary))"
+                        stopColor="var(--color-primary)"
                         stopOpacity={0}
                       />
                     </linearGradient>
@@ -483,43 +485,43 @@ export default function DashboardPage() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="hsl(142, 76%, 36%)"
+                        stopColor="var(--color-status-resolved)"
                         stopOpacity={0.3}
                       />
                       <stop
                         offset="95%"
-                        stopColor="hsl(142, 76%, 36%)"
+                        stopColor="var(--color-status-resolved)"
                         stopOpacity={0}
                       />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    className="stroke-border"
+                    className="dashboard__chart-grid"
                   />
                   <XAxis
                     dataKey="label"
-                    className="text-xs"
-                    tick={{ fill: "hsl(var(--muted-foreground))" }}
+                    className="dashboard__chart-axis"
+                    tick={{ fill: "var(--color-muted-foreground)" }}
                   />
                   <YAxis
-                    className="text-xs"
-                    tick={{ fill: "hsl(var(--muted-foreground))" }}
+                    className="dashboard__chart-axis"
+                    tick={{ fill: "var(--color-muted-foreground)" }}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
+                      backgroundColor: "var(--color-card)",
+                      border: "1px solid var(--color-border)",
+                      borderRadius: 8,
                     }}
-                    labelStyle={{ color: "hsl(var(--foreground))" }}
+                    labelStyle={{ color: "var(--color-foreground)" }}
                   />
                   <Legend />
                   <Area
                     type="monotone"
                     dataKey="created"
                     name="Aangemaakt"
-                    stroke="hsl(var(--primary))"
+                    stroke="var(--color-primary)"
                     fillOpacity={1}
                     fill="url(#colorCreated)"
                     strokeWidth={2}
@@ -528,7 +530,7 @@ export default function DashboardPage() {
                     type="monotone"
                     dataKey="resolved"
                     name="Opgelost"
-                    stroke="hsl(142, 76%, 36%)"
+                    stroke="var(--color-status-resolved)"
                     fillOpacity={1}
                     fill="url(#colorResolved)"
                     strokeWidth={2}
@@ -540,7 +542,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Activity Feed + Agent Performance */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="bento-grid bento-grid--cols-2">
           {/* Activity Feed */}
           <Card>
             <CardHeader>
@@ -549,9 +551,9 @@ export default function DashboardPage() {
                 Recente gebeurtenissen en automatiseringen
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
-              <ScrollArea className="h-[420px]">
-                <div className="divide-y divide-border">
+            <CardContent style={{ padding: 0 }}>
+              <ScrollArea style={{ height: 420 }}>
+                <div className="dashboard__activity-list">
                   {activities && activities.length > 0 ? (
                     activities.map((activity) => {
                       const type = getActivityType(activity.event_type);
@@ -561,36 +563,36 @@ export default function DashboardPage() {
                       return (
                         <div
                           key={activity.id}
-                          className="flex items-start gap-4 p-4 hover:bg-muted/50 transition-colors"
+                          className="dashboard__activity-item"
                         >
                           <div
-                            className={`flex items-center justify-center w-10 h-10 rounded-full shrink-0 ${colors.bg}`}
+                            className={`dashboard__activity-icon ${colors.bg}`}
                           >
                             <ActivityIcon type={type} />
                           </div>
-                          <div className="flex-1 min-w-0 space-y-1">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <p className="text-sm font-semibold">
+                          <div className="dashboard__activity-body">
+                            <div className="row row--between">
+                              <div className="row row--gap-2">
+                                <p className="dashboard__activity-label">
                                   {EVENT_LABELS[activity.event_type] ??
                                     activity.event_type}
                                 </p>
                                 {activity.actor_name && (
-                                  <span className="text-xs text-muted-foreground">
+                                  <span className="text-muted text-caption">
                                     door {activity.actor_name}
                                   </span>
                                 )}
                               </div>
                               {activity.ticket_number && (
-                                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                                <span className="dashboard__activity-ticket-badge">
                                   #{activity.ticket_number}
                                 </span>
                               )}
                             </div>
-                            <p className="text-sm text-muted-foreground line-clamp-2">
+                            <p className="dashboard__activity-description text-muted">
                               {getActivityDescription(activity)}
                             </p>
-                            <p className="text-xs text-muted-foreground/70">
+                            <p className="dashboard__activity-time">
                               {formatDistanceToNow(
                                 new Date(activity.created_at),
                                 {
@@ -604,9 +606,9 @@ export default function DashboardPage() {
                       );
                     })
                   ) : (
-                    <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                      <Mail className="h-10 w-10 mb-3 opacity-40" />
-                      <p className="text-sm">Geen recente activiteiten</p>
+                    <div className="dashboard__empty-state">
+                      <Mail className="dashboard__empty-icon" />
+                      <p className="text-caption">Geen recente activiteiten</p>
                     </div>
                   )}
                 </div>
@@ -622,8 +624,8 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               {agentStats && agentStats.length > 0 ? (
-                <ScrollArea className="h-[372px]">
-                  <div className="grid gap-3">
+                <ScrollArea style={{ height: 372 }}>
+                  <div className="stack stack--gap-3">
                     {agentStats.map((agent) => {
                       const resolvedPercent =
                         agent.assigned_count > 0
@@ -636,44 +638,44 @@ export default function DashboardPage() {
                       return (
                         <div
                           key={agent.agent_id}
-                          className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
+                          className="dashboard__agent-card"
                         >
-                          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 shrink-0">
-                            <User className="h-5 w-5 text-primary" />
+                          <div className="dashboard__agent-avatar">
+                            <User className="dashboard__agent-avatar-icon" />
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-semibold truncate">
+                          <div className="dashboard__agent-info">
+                            <p className="dashboard__agent-name">
                               {agent.agent_name}
                             </p>
-                            <div className="flex items-center gap-4 mt-1">
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Ticket className="h-3 w-3" />
+                            <div className="row row--gap-4" style={{ marginTop: 4 }}>
+                              <div className="row row--gap-1 text-muted text-caption">
+                                <Ticket style={{ height: 12, width: 12 }} />
                                 <span>{agent.assigned_count} totaal</span>
                               </div>
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <CheckCircle className="h-3 w-3" />
+                              <div className="row row--gap-1 text-muted text-caption">
+                                <CheckCircle style={{ height: 12, width: 12 }} />
                                 <span>{agent.resolved_count} opgelost</span>
                               </div>
                             </div>
                           </div>
-                          <div className="flex flex-col items-end gap-1 shrink-0">
-                            <div className="flex items-center gap-1.5">
-                              <CheckCircle className="h-4 w-4 text-green-500" />
-                              <span className="text-sm font-medium">
+                          <div className="dashboard__agent-stats">
+                            <div className="row row--gap-1">
+                              <CheckCircle style={{ height: 16, width: 16, color: "var(--color-status-resolved)" }} />
+                              <span className="dashboard__agent-resolved-count">
                                 {agent.resolved_count}
                               </span>
-                              <span className="text-xs text-muted-foreground">
+                              <span className="text-muted text-caption">
                                 opgelost
                               </span>
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                              <Zap className="h-3 w-3" />
+                            <div className="row row--gap-1 text-muted text-caption">
+                              <Zap style={{ height: 12, width: 12 }} />
                               <span>
                                 {agent.avg_response_time_hours != null
                                   ? `${agent.avg_response_time_hours.toFixed(1)}u resp.`
                                   : "—"}
                               </span>
-                              <span className="ml-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
+                              <span className="dashboard__agent-percent-badge">
                                 {resolvedPercent}%
                               </span>
                             </div>
@@ -684,15 +686,15 @@ export default function DashboardPage() {
                   </div>
                 </ScrollArea>
               ) : (
-                <div className="flex flex-col items-center justify-center h-[372px] text-muted-foreground">
-                  <User className="h-10 w-10 mb-3 opacity-40" />
-                  <p className="text-sm">Geen toegewezen tickets</p>
+                <div className="dashboard__empty-state" style={{ height: 372 }}>
+                  <User className="dashboard__empty-icon" />
+                  <p className="text-caption">Geen toegewezen tickets</p>
                 </div>
               )}
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

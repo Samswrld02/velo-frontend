@@ -30,8 +30,8 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-2">
+    <form onSubmit={handleSubmit} className="stack stack--gap-4">
+      <div className="form-field">
         <Label htmlFor="email">E-mailadres</Label>
         <Input
           id="email"
@@ -43,7 +43,7 @@ export function LoginForm() {
           autoComplete="email"
         />
       </div>
-      <div className="space-y-2">
+      <div className="form-field">
         <Label htmlFor="password">Wachtwoord</Label>
         <Input
           id="password"
@@ -54,8 +54,8 @@ export function LoginForm() {
           autoComplete="current-password"
         />
       </div>
-      <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Inloggen"}
+      <Button type="submit" className="btn--full-width" disabled={loading}>
+        {loading ? <Loader2 className="icon icon--sm icon--spin" /> : "Inloggen"}
       </Button>
     </form>
   );

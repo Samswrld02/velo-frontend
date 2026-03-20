@@ -1,0 +1,115 @@
+@use "../mixins" as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  padding: var(--space-4) 0;
+  font-size: var(--text-sm);
+  color: var(--color-card-foreground);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+
+  &--sm {
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+  }
+
+  &--glass {
+    @include glass;
+    box-shadow: var(--shadow-sm);
+  }
+
+  &--interactive {
+    @include transition((box-shadow, border-color, transform));
+    cursor: pointer;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+      box-shadow: var(--shadow-md);
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+
+  &__header {
+    display: grid;
+    grid-template-rows: auto;
+    align-items: start;
+    gap: var(--space-1);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: 0 var(--space-4);
+
+    .card--sm & {
+      padding: 0 var(--space-3);
+    }
+
+    &--with-action {
+      grid-template-columns: 1fr auto;
+    }
+  }
+
+  &__title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    font-weight: var(--font-weight-medium);
+
+    .card--sm & {
+      font-size: var(--text-sm);
+    }
+  }
+
+  &__description {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  &__action {
+    grid-column-start: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    justify-self: end;
+  }
+
+  &__content {
+    padding: 0 var(--space-4);
+
+    .card--sm & {
+      padding: 0 var(--space-3);
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-muted);
+    padding: var(--space-4);
+
+    .card--sm & {
+      padding: var(--space-3);
+    }
+  }
+
+  // Extra header modifiers
+  &__header--row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__header--compact {
+    padding: 0 var(--space-3);
+    gap: var(--space-0-5);
+  }
+
+  &__title--sm {
+    font-size: var(--text-sm);
+  }
+}

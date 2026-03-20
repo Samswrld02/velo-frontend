@@ -1,0 +1,29 @@
+@use "../mixins" as *;
+
+.tooltip-content {
+  z-index: var(--z-tooltip);
+  display: inline-flex;
+  width: fit-content;
+  max-width: 320px;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-md);
+  background: var(--color-foreground);
+  padding: var(--space-1-5) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-background);
+  animation: popover-in var(--duration-fast) var(--ease-out);
+
+  &[data-closed] {
+    animation: popover-out var(--duration-fast) var(--ease-in);
+  }
+}
+
+.tooltip-arrow {
+  z-index: var(--z-tooltip);
+  width: 10px;
+  height: 10px;
+  transform: translateY(calc(-50% - 2px)) rotate(45deg);
+  border-radius: 2px;
+  background: var(--color-foreground);
+}

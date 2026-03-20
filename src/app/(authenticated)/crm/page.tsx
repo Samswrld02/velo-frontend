@@ -111,19 +111,19 @@ export default function CrmPage() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4 p-4 lg:p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">CRM</h1>
-        <div className="flex items-center gap-2">
+    <div className="stack" style={{ gap: "1rem", padding: "1rem" }}>
+      <div className="row row--between">
+        <h1 className="page__title">CRM</h1>
+        <div className="row" style={{ gap: "0.5rem" }}>
           {activeTab === "pipeline" && (
             <Button size="sm" onClick={handleNewDeal}>
-              <Plus className="mr-1.5 h-4 w-4" />
+              <Plus style={{ marginRight: "0.375rem", height: "1rem", width: "1rem" }} />
               Deal
             </Button>
           )}
           {activeTab === "agenda" && (
             <Button size="sm" onClick={handleNewActivity}>
-              <Plus className="mr-1.5 h-4 w-4" />
+              <Plus style={{ marginRight: "0.375rem", height: "1rem", width: "1rem" }} />
               Activiteit
             </Button>
           )}
@@ -131,18 +131,18 @@ export default function CrmPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <div className="flex items-center justify-between gap-4">
+        <div className="row row--between" style={{ gap: "1rem" }}>
           <TabsList variant="line">
             <TabsTrigger value="pipeline">
-              <Kanban className="h-4 w-4" />
+              <Kanban style={{ height: "1rem", width: "1rem" }} />
               Pipeline
             </TabsTrigger>
             <TabsTrigger value="dashboard">
-              <LayoutDashboard className="h-4 w-4" />
+              <LayoutDashboard style={{ height: "1rem", width: "1rem" }} />
               Dashboard
             </TabsTrigger>
             <TabsTrigger value="agenda">
-              <CalendarDays className="h-4 w-4" />
+              <CalendarDays style={{ height: "1rem", width: "1rem" }} />
               Agenda
             </TabsTrigger>
           </TabsList>
@@ -152,7 +152,7 @@ export default function CrmPage() {
               value={currentPipeline?.id ?? ""}
               onValueChange={handlePipelineChange}
             >
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger style={{ width: "200px" }}>
                 <SelectValue placeholder="Pipeline" />
               </SelectTrigger>
               <SelectContent>
@@ -166,18 +166,18 @@ export default function CrmPage() {
           )}
         </div>
 
-        <TabsContent value="pipeline" className="mt-4">
+        <TabsContent value="pipeline" style={{ marginTop: "1rem" }}>
           {pipelineLoading ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
+            <div className="center text-muted" style={{ padding: "3rem 0" }}>
               Pipeline laden...
             </div>
           ) : stages.length === 0 ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
+            <div className="center text-muted" style={{ padding: "3rem 0" }}>
               Geen pipeline gevonden. Maak eerst een pipeline aan.
             </div>
           ) : (
             <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-              <div className="flex gap-4 overflow-x-auto pb-4" style={{ minHeight: 400 }}>
+              <div className="crm__pipeline-columns" style={{ display: "flex", gap: "1rem", overflowX: "auto", paddingBottom: "1rem", minHeight: 400 }}>
                 {stages.map((stage) => (
                   <PipelineColumn
                     key={stage.id}
@@ -191,7 +191,7 @@ export default function CrmPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="dashboard" className="mt-4">
+        <TabsContent value="dashboard" style={{ marginTop: "1rem" }}>
           <CrmDashboard
             deals={deals}
             stages={stages}
@@ -201,7 +201,7 @@ export default function CrmPage() {
           />
         </TabsContent>
 
-        <TabsContent value="agenda" className="mt-4">
+        <TabsContent value="agenda" style={{ marginTop: "1rem" }}>
           <CrmAgenda
             activities={activities}
             loading={activitiesLoading}

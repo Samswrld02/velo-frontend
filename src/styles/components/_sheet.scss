@@ -1,0 +1,122 @@
+@use "../mixins" as *;
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--overlay-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  @include transition(opacity);
+  transition-duration: var(--duration-slow);
+
+  &[data-ending-style],
+  &[data-starting-style] {
+    opacity: 0;
+  }
+}
+
+.sheet-content {
+  position: fixed;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: var(--color-background);
+  background-clip: padding-box;
+  font-size: var(--text-sm);
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--duration-normal) ease-in-out, opacity var(--duration-normal) ease-in-out;
+
+  &[data-ending-style],
+  &[data-starting-style] {
+    opacity: 0;
+  }
+
+  // --- Sides ---
+  &--right {
+    inset: 0 0 0 auto;
+    height: 100%;
+    width: 75%;
+    border-left: 1px solid var(--color-border);
+
+    @media (min-width: 640px) {
+      max-width: 384px;
+    }
+
+    &[data-ending-style],
+    &[data-starting-style] {
+      transform: translateX(40px);
+    }
+  }
+
+  &--left {
+    inset: 0 auto 0 0;
+    height: 100%;
+    width: 75%;
+    border-right: 1px solid var(--color-border);
+
+    @media (min-width: 640px) {
+      max-width: 384px;
+    }
+
+    &[data-ending-style],
+    &[data-starting-style] {
+      transform: translateX(-40px);
+    }
+  }
+
+  &--top {
+    inset: 0 0 auto 0;
+    height: auto;
+    border-bottom: 1px solid var(--color-border);
+
+    &[data-ending-style],
+    &[data-starting-style] {
+      transform: translateY(-40px);
+    }
+  }
+
+  &--bottom {
+    inset: auto 0 0 0;
+    height: auto;
+    border-top: 1px solid var(--color-border);
+
+    &[data-ending-style],
+    &[data-starting-style] {
+      transform: translateY(40px);
+    }
+  }
+}
+
+.sheet-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.sheet-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  padding: var(--space-4);
+}
+
+.sheet-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.sheet-title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.sheet-description {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}

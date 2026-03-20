@@ -135,7 +135,7 @@ export function OrganizationManagement() {
     mutationFn: ({ id, file }: { id: string; file: File }) =>
       uploadAdminOrganizationLogo(id, file),
     onSuccess: () => {
-      toast.success("Logo geüpload.");
+      toast.success("Logo geupload.");
       queryClient.invalidateQueries({ queryKey: ["admin", "organizations"] });
     },
     onError: () => {
@@ -347,27 +347,27 @@ export function OrganizationManagement() {
   const meta = data?.meta;
 
   return (
-    <div className="space-y-4">
+    <div className="stack stack--gap-4">
       <input
         ref={fileInputRef}
         type="file"
         accept="image/*"
-        className="hidden"
+        className="visually-hidden"
         onChange={handleFileChange}
       />
 
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Organisaties</h2>
+      <div className="row row--between row--center">
+        <h2 className="heading-3">Organisaties</h2>
         <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="h-4 w-4" />
+          <Plus className="icon icon--sm" />
           Nieuwe organisatie
         </Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Laden...</p>
+        <p className="text-muted">Laden...</p>
       ) : orgs.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted">
           Geen organisaties gevonden.
         </p>
       ) : (
@@ -379,7 +379,7 @@ export function OrganizationManagement() {
                 <TableHead>Naam</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Externe ref.</TableHead>
-                <TableHead className="text-right">Acties</TableHead>
+                <TableHead className="table__head--right">Acties</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -390,26 +390,26 @@ export function OrganizationManagement() {
                       <img
                         src={org.logo_url}
                         alt={org.name}
-                        className="h-8 w-8 rounded object-cover"
+                        className="org-logo"
                       />
                     ) : (
-                      <div className="h-8 w-8 rounded bg-muted flex items-center justify-center text-xs text-muted-foreground">
+                      <div className="org-logo org-logo--placeholder">
                         {org.name.charAt(0).toUpperCase()}
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="font-medium">{org.name}</TableCell>
+                  <TableCell className="table__cell--bold">{org.name}</TableCell>
                   <TableCell>{org.email ?? "—"}</TableCell>
                   <TableCell>{org.external_ref ?? "—"}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
+                  <TableCell className="table__cell--right">
+                    <div className="row row--end row--gap-1 row--center">
                       <Button
                         variant="ghost"
                         size="icon-sm"
                         title="Logo uploaden"
                         onClick={() => handleLogoClick(org.id)}
                       >
-                        <Upload className="h-4 w-4" />
+                        <Upload className="icon icon--sm" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -417,7 +417,7 @@ export function OrganizationManagement() {
                         title="Gebruikers beheren"
                         onClick={() => handleUsersOpen(org)}
                       >
-                        <UserPlus className="h-4 w-4" />
+                        <UserPlus className="icon icon--sm" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -425,7 +425,7 @@ export function OrganizationManagement() {
                         title="Bewerken"
                         onClick={() => handleEditOpen(org)}
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="icon icon--sm" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -433,7 +433,7 @@ export function OrganizationManagement() {
                         title="Verwijderen"
                         onClick={() => handleDeleteOpen(org)}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="icon icon--sm" />
                       </Button>
                     </div>
                   </TableCell>
@@ -443,12 +443,12 @@ export function OrganizationManagement() {
           </Table>
 
           {meta && meta.last_page > 1 && (
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
+            <div className="row row--between row--center">
+              <p className="text-muted">
                 Pagina {meta.current_page} van {meta.last_page} ({meta.total}{" "}
                 totaal)
               </p>
-              <div className="flex gap-2">
+              <div className="row row--gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -473,12 +473,12 @@ export function OrganizationManagement() {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Nieuwe organisatie</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="org-create-name">Naam</Label>
               <Input
                 id="org-create-name"
@@ -486,7 +486,7 @@ export function OrganizationManagement() {
                 onChange={handleCreateNameChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="org-create-email">Email</Label>
               <Input
                 id="org-create-email"
@@ -495,7 +495,7 @@ export function OrganizationManagement() {
                 onChange={handleCreateEmailChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="org-create-phone">Telefoon</Label>
               <Input
                 id="org-create-phone"
@@ -503,7 +503,7 @@ export function OrganizationManagement() {
                 onChange={handleCreatePhoneChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="org-create-address">Adres</Label>
               <Input
                 id="org-create-address"
@@ -511,7 +511,7 @@ export function OrganizationManagement() {
                 onChange={handleCreateAddressChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="org-create-ref">Externe referentie</Label>
               <Input
                 id="org-create-ref"
@@ -533,12 +533,12 @@ export function OrganizationManagement() {
 
       {/* Edit Dialog */}
       <Dialog open={editOrg !== null} onOpenChange={handleEditClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>Organisatie bewerken</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
+          <div className="form-grid form-grid--padded">
+            <div className="form-field">
               <Label htmlFor="org-edit-name">Naam</Label>
               <Input
                 id="org-edit-name"
@@ -546,7 +546,7 @@ export function OrganizationManagement() {
                 onChange={handleEditNameChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="org-edit-email">Email</Label>
               <Input
                 id="org-edit-email"
@@ -555,7 +555,7 @@ export function OrganizationManagement() {
                 onChange={handleEditEmailChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="org-edit-phone">Telefoon</Label>
               <Input
                 id="org-edit-phone"
@@ -563,7 +563,7 @@ export function OrganizationManagement() {
                 onChange={handleEditPhoneChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="org-edit-address">Adres</Label>
               <Input
                 id="org-edit-address"
@@ -571,7 +571,7 @@ export function OrganizationManagement() {
                 onChange={handleEditAddressChange}
               />
             </div>
-            <div className="grid gap-2">
+            <div className="form-field">
               <Label htmlFor="org-edit-ref">Externe referentie</Label>
               <Input
                 id="org-edit-ref"
@@ -593,14 +593,14 @@ export function OrganizationManagement() {
 
       {/* Users Dialog */}
       <Dialog open={usersOrg !== null} onOpenChange={handleUsersClose}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="dialog-content--md">
           <DialogHeader>
             <DialogTitle>
               Gebruikers — {usersOrg?.name}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="flex gap-2">
+          <div className="stack stack--gap-4 dialog-body">
+            <div className="row row--gap-2">
               <Input
                 placeholder="Email van gebruiker..."
                 value={addUserEmail}
@@ -611,20 +611,20 @@ export function OrganizationManagement() {
                 onClick={handleAddUser}
                 disabled={addUserMutation.isPending || !addUserEmail.trim()}
               >
-                <UserPlus className="h-4 w-4" />
+                <UserPlus className="icon icon--sm" />
                 Toevoegen
               </Button>
             </div>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-muted">
               Voer het e-mailadres in van een bestaande gebruiker om deze aan de
               organisatie toe te voegen.
             </div>
             {orgMembers && orgMembers.length > 0 && (
-              <div className="space-y-1 max-h-60 overflow-y-auto">
+              <div className="user-list user-list--scrollable">
                 {orgMembers.map((user: User) => (
                   <div
                     key={user.id}
-                    className="flex items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-muted/50"
+                    className="user-list__item"
                   >
                     <span>
                       {user.name} ({user.email})
@@ -636,7 +636,7 @@ export function OrganizationManagement() {
                       onClick={() => handleRemoveUser(user.id)}
                       disabled={removeUserMutation.isPending}
                     >
-                      <UserMinus className="h-4 w-4" />
+                      <UserMinus className="icon icon--sm" />
                     </Button>
                   </div>
                 ))}

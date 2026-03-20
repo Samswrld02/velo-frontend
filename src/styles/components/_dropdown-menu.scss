@@ -1,0 +1,209 @@
+@use "../mixins" as *;
+
+.dropdown-menu-content {
+  z-index: var(--z-dropdown);
+  min-width: 128px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-popover);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  padding: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-popover-foreground);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--glass-border);
+  outline: none;
+  animation: popover-in var(--duration-fast) var(--ease-out);
+
+  &[data-closed] {
+    animation: popover-out var(--duration-fast) var(--ease-in);
+  }
+}
+
+.dropdown-menu-item {
+  position: relative;
+  display: flex;
+  cursor: default;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-1-5);
+  font-size: var(--text-sm);
+  outline: none;
+  user-select: none;
+  @include transition-fast(background-color);
+
+  &:focus,
+  &:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+
+  &--inset {
+    padding-left: 28px;
+  }
+
+  &--destructive {
+    color: var(--color-destructive);
+
+    &:focus,
+    &:hover {
+      background: var(--color-destructive-muted);
+      color: var(--color-destructive);
+    }
+
+    svg {
+      color: var(--color-destructive);
+    }
+  }
+
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  svg {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.dropdown-menu-label {
+  padding: var(--space-1) var(--space-1-5);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-muted-foreground);
+
+  &--inset {
+    padding-left: 28px;
+  }
+}
+
+.dropdown-menu-separator {
+  margin: var(--space-1) calc(var(--space-1) * -1);
+  height: 1px;
+  background: var(--color-border);
+  pointer-events: none;
+}
+
+.dropdown-menu-shortcut {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-muted-foreground);
+}
+
+.dropdown-menu-checkbox-item {
+  position: relative;
+  display: flex;
+  cursor: default;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-8) var(--space-1) var(--space-1-5);
+  font-size: var(--text-sm);
+  outline: none;
+  user-select: none;
+
+  &:focus,
+  &:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  svg {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.dropdown-menu-checkbox-item__indicator {
+  pointer-events: none;
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdown-menu-radio-item {
+  position: relative;
+  display: flex;
+  cursor: default;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-8) var(--space-1) var(--space-1-5);
+  font-size: var(--text-sm);
+  outline: none;
+  user-select: none;
+
+  &:focus,
+  &:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  svg {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.dropdown-menu-radio-item__indicator {
+  pointer-events: none;
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdown-menu-sub-trigger {
+  display: flex;
+  cursor: default;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-1-5);
+  font-size: var(--text-sm);
+  outline: none;
+  user-select: none;
+
+  &:focus,
+  &:hover,
+  &[data-popup-open],
+  &[data-open] {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+
+  svg {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  &--inset {
+    padding-left: 28px;
+  }
+}

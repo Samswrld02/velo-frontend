@@ -9,38 +9,22 @@ interface StatusBadgeProps {
   status: Status;
 }
 
-const statusConfig: Record<Status, { label: string; className: string }> = {
-  new: {
-    label: "Nieuw",
-    className:
-      "bg-status-new/10 text-status-new border-status-new/20",
-  },
-  in_progress: {
-    label: "In behandeling",
-    className:
-      "bg-status-in-progress/10 text-status-in-progress border-status-in-progress/20",
-  },
-  resolved: {
-    label: "Opgelost",
-    className:
-      "bg-status-resolved/10 text-status-resolved border-status-resolved/20",
-  },
-  closed: {
-    label: "Gesloten",
-    className:
-      "bg-status-closed/10 text-status-closed border-status-closed/20",
-  },
+const statusLabels: Record<Status, string> = {
+  new: "Nieuw",
+  in_progress: "In behandeling",
+  resolved: "Opgelost",
+  closed: "Gesloten",
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const config = statusConfig[status as Status] ?? {
-    label: status,
-    className: "bg-muted text-muted-foreground border-border",
-  };
+  const label = statusLabels[status as Status] ?? status;
 
   return (
-    <Badge variant="outline" className={cn("font-medium", config.className)}>
-      {config.label}
+    <Badge
+      variant="outline"
+      className={cn("badge--status", `badge--status-${status}`)}
+    >
+      {label}
     </Badge>
   );
 }

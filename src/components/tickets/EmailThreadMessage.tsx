@@ -102,63 +102,63 @@ export function EmailThreadMessage({
   return (
     <div
       className={cn(
-        "border rounded-lg transition-colors",
+        "email-message",
         isInternal
-          ? "bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-800"
-          : "bg-card border-border hover:bg-muted/30",
+          ? "email-message--internal"
+          : "email-message--default",
       )}
     >
       {/* Header — always visible */}
       <button
         type="button"
         onClick={toggleExpanded}
-        className="flex items-center gap-3 w-full p-3 text-left"
+        className="email-message__header"
       >
         {expanded ? (
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronDown className="icon icon--sm email-message__chevron" />
         ) : (
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronRight className="icon icon--sm email-message__chevron" />
         )}
 
-        <Avatar className="h-8 w-8 shrink-0">
+        <Avatar className="email-message__avatar">
           <AvatarFallback
             className={cn(
-              "text-xs font-medium",
-              isAgent && "bg-primary/10 text-primary",
-              isContact && "bg-blue-500 text-white",
-              message.author_type === "system" && "bg-muted text-muted-foreground",
+              "email-message__avatar-fallback",
+              isAgent && "email-message__avatar-fallback--agent",
+              isContact && "email-message__avatar-fallback--contact",
+              message.author_type === "system" && "email-message__avatar-fallback--system",
             )}
           >
             {getAuthorInitial(authorName)}
           </AvatarFallback>
         </Avatar>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-sm truncate">{authorName}</span>
+        <div className="email-message__meta">
+          <div className="email-message__meta-row">
+            <span className="email-message__author">{authorName}</span>
             {isInternal && (
               <Badge
                 variant="outline"
-                className="bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700 text-xs"
+                className="email-message__internal-badge"
               >
                 Interne notitie
               </Badge>
             )}
             {message.via && (
-              <span className="text-xs text-muted-foreground">
+              <span className="email-message__via text-muted text-caption">
                 via {message.via}
               </span>
             )}
           </div>
           {!expanded && (
-            <p className="text-sm text-muted-foreground truncate">{snippet}</p>
+            <p className="email-message__snippet text-muted">{snippet}</p>
           )}
         </div>
 
         <Tooltip>
           <TooltipTrigger
             render={
-              <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0" />
+              <span className="email-message__timestamp text-muted" />
             }
           >
             {formatDistanceToNow(date, { addSuffix: true, locale: nl })}
@@ -175,22 +175,22 @@ export function EmailThreadMessage({
                 role="button"
                 tabIndex={0}
                 onClick={(e) => e.stopPropagation()}
-                className="shrink-0 p-1 rounded hover:bg-accent cursor-pointer"
+                className="email-message__actions-trigger"
               />
             }
           >
-            <MoreVertical className="h-4 w-4 text-muted-foreground" />
+            <MoreVertical className="icon icon--sm text-muted" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {onTrelloClick && (
               <DropdownMenuItem onClick={handleTrelloClick}>
-                <ExternalLink className="h-4 w-4 mr-2" />
+                <ExternalLink className="icon icon--sm dropdown-menu__item-icon" />
                 Toevoegen aan Trello
               </DropdownMenuItem>
             )}
             {onDelete && (
               <DropdownMenuItem onClick={handleDelete}>
-                <Trash2 className="h-4 w-4 mr-2" />
+                <Trash2 className="icon icon--sm dropdown-menu__item-icon" />
                 Verwijderen
               </DropdownMenuItem>
             )}
@@ -200,12 +200,12 @@ export function EmailThreadMessage({
 
       {/* Body — only when expanded */}
       {expanded && (
-        <div className="px-3 pb-3 pl-[52px]">
+        <div className="email-message__body">
           {authorEmail && (
-            <p className="text-xs text-muted-foreground mb-2">{authorEmail}</p>
+            <p className="email-message__author-email text-muted">{authorEmail}</p>
           )}
           <div
-            className="prose prose-sm dark:prose-invert max-w-none break-words [&_img]:max-w-full [&_img]:h-auto"
+            className="email-message__content prose"
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(message.body) }}
           />
         </div>
