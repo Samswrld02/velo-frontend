@@ -3,8 +3,10 @@
 // =============================================================================
 
 .header {
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-background);
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--glass-bg-heavy);
+  backdrop-filter: blur(var(--glass-blur-heavy));
+  -webkit-backdrop-filter: blur(var(--glass-blur-heavy));
   flex-shrink: 0;
   position: sticky;
   top: 0;

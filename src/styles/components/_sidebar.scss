@@ -7,8 +7,10 @@
   height: 100vh;
   position: sticky;
   top: 0;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-right: 1px solid var(--glass-border);
+  background: var(--glass-bg-heavy);
+  backdrop-filter: blur(var(--glass-blur-heavy));
+  -webkit-backdrop-filter: blur(var(--glass-blur-heavy));
   padding: var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -104,7 +106,7 @@
     flex-direction: column;
     gap: 2px;
     padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--glass-border);
     margin-top: var(--space-2);
   }
 

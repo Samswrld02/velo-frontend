@@ -202,7 +202,7 @@ export default function KoppelingenPage() {
           <div className="bento-grid bento-grid--cols-2">
             {gmailInboxes.map((inbox) => (
               <Card key={inbox.id}>
-                <CardHeader className="card__header row row--between">
+                <CardHeader className="card__header card__header--row">
                   <div className="stack stack--gap-2">
                     <CardTitle className="koppelingen__inbox-title row" style={{ gap: "0.5rem" }}>
                       <Mail style={{ height: "1rem", width: "1rem" }} />
@@ -257,7 +257,7 @@ export default function KoppelingenPage() {
         <h2 className="heading-4">Trello-koppeling</h2>
 
         <Card>
-          <CardHeader className="card__header row row--between">
+          <CardHeader className="card__header card__header--row">
             <div className="stack stack--gap-2">
               <CardTitle className="koppelingen__inbox-title row" style={{ gap: "0.5rem" }}>
                 <Link2 style={{ height: "1rem", width: "1rem" }} />

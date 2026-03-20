@@ -238,87 +238,89 @@ export default function DashboardPage() {
   if (isLoading) {
     return (
       <div className="page">
-        <main className="page__content">
-          <div style={{ marginBottom: "1.5rem" }}>
-            <Skeleton style={{ height: "2.25rem", width: "12rem", marginBottom: "0.5rem" }} />
-            <Skeleton style={{ height: "1.25rem", width: "20rem" }} />
+        <div className="stack stack--gap-6">
+          <div>
+            <Skeleton style={{ height: 36, width: 192, marginBottom: 8 }} />
+            <Skeleton style={{ height: 20, width: 320 }} />
           </div>
-          <div className="bento-grid bento-grid--cols-4" style={{ marginBottom: "1.5rem" }}>
+          <div className="bento-grid bento-grid--cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <Card key={i}>
-                <CardHeader className="card__header row row--between">
-                  <Skeleton style={{ height: "1rem", width: "6rem" }} />
-                  <Skeleton style={{ height: "1rem", width: "1rem", borderRadius: "0.25rem" }} />
+                <CardHeader className="card__header card__header--row">
+                  <Skeleton style={{ height: 16, width: 96 }} />
+                  <Skeleton style={{ height: 16, width: 16, borderRadius: 4 }} />
                 </CardHeader>
                 <CardContent>
-                  <Skeleton style={{ height: "2rem", width: "4rem", marginBottom: "0.25rem" }} />
-                  <Skeleton style={{ height: "0.75rem", width: "5rem" }} />
+                  <Skeleton style={{ height: 32, width: 64, marginBottom: 4 }} />
+                  <Skeleton style={{ height: 12, width: 80 }} />
                 </CardContent>
               </Card>
             ))}
           </div>
-          <div className="bento-grid bento-grid--cols-4" style={{ marginBottom: "1.5rem" }}>
+          <div className="bento-grid bento-grid--cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <Card key={i}>
-                <CardHeader className="card__header row row--between">
-                  <Skeleton style={{ height: "1rem", width: "7rem" }} />
-                  <Skeleton style={{ height: "1rem", width: "1rem", borderRadius: "0.25rem" }} />
+                <CardHeader className="card__header card__header--row">
+                  <Skeleton style={{ height: 16, width: 112 }} />
+                  <Skeleton style={{ height: 16, width: 16, borderRadius: 4 }} />
                 </CardHeader>
                 <CardContent>
-                  <Skeleton style={{ height: "2rem", width: "4rem", marginBottom: "0.25rem" }} />
-                  <Skeleton style={{ height: "0.75rem", width: "5rem" }} />
+                  <Skeleton style={{ height: 32, width: 64, marginBottom: 4 }} />
+                  <Skeleton style={{ height: 12, width: 80 }} />
                 </CardContent>
               </Card>
             ))}
           </div>
-          <Card style={{ marginBottom: "1.5rem" }}>
+          <Card>
             <CardHeader>
-              <Skeleton style={{ height: "1.25rem", width: "8rem" }} />
-              <Skeleton style={{ height: "1rem", width: "14rem" }} />
+              <Skeleton style={{ height: 20, width: 128 }} />
+              <Skeleton style={{ height: 16, width: 224 }} />
             </CardHeader>
             <CardContent>
-              <Skeleton style={{ height: "300px", width: "100%" }} />
+              <Skeleton style={{ height: 300, width: "100%" }} />
             </CardContent>
           </Card>
           <div className="bento-grid bento-grid--cols-2">
             <Card>
               <CardHeader>
-                <Skeleton style={{ height: "1.25rem", width: "10rem" }} />
-                <Skeleton style={{ height: "1rem", width: "16rem" }} />
+                <Skeleton style={{ height: 20, width: 160 }} />
+                <Skeleton style={{ height: 16, width: 256 }} />
               </CardHeader>
               <CardContent>
-                <Skeleton style={{ height: "420px", width: "100%" }} />
+                <Skeleton style={{ height: 420, width: "100%" }} />
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <Skeleton style={{ height: "1.25rem", width: "9rem" }} />
-                <Skeleton style={{ height: "1rem", width: "12rem" }} />
+                <Skeleton style={{ height: 20, width: 144 }} />
+                <Skeleton style={{ height: 16, width: 192 }} />
               </CardHeader>
               <CardContent>
-                <Skeleton style={{ height: "372px", width: "100%" }} />
+                <Skeleton style={{ height: 372, width: "100%" }} />
               </CardContent>
             </Card>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="page">
-      <main className="page__content">
+      <div className="stack stack--gap-6">
         <div className="page__header">
-          <h1 className="page__title">Dashboard</h1>
-          <p className="page__description">
-            Overzicht van alle tickets en statistieken
-          </p>
+          <div>
+            <h1 className="page__title">Dashboard</h1>
+            <p className="page__description">
+              Overzicht van alle tickets en statistieken
+            </p>
+          </div>
         </div>
 
         {/* KPI Cards Row 1 */}
-        <div className="bento-grid bento-grid--cols-4" style={{ marginBottom: "1.5rem" }}>
+        <div className="bento-grid bento-grid--cols-4">
           <Card>
-            <CardHeader className="card__header row row--between">
+            <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Nieuw</CardTitle>
               <Ticket className="dashboard__kpi-icon dashboard__kpi-icon--blue" />
             </CardHeader>
@@ -331,7 +333,7 @@ export default function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="card__header row row--between">
+            <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">
                 In behandeling
               </CardTitle>
@@ -346,7 +348,7 @@ export default function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="card__header row row--between">
+            <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Opgelost</CardTitle>
               <CheckCircle className="dashboard__kpi-icon dashboard__kpi-icon--green" />
             </CardHeader>
@@ -359,7 +361,7 @@ export default function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="card__header row row--between">
+            <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Gesloten</CardTitle>
               <XCircle className="dashboard__kpi-icon dashboard__kpi-icon--muted" />
             </CardHeader>
@@ -375,9 +377,9 @@ export default function DashboardPage() {
         </div>
 
         {/* KPI Cards Row 2 */}
-        <div className="bento-grid bento-grid--cols-4" style={{ marginBottom: "1.5rem" }}>
+        <div className="bento-grid bento-grid--cols-4">
           <Card>
-            <CardHeader className="card__header row row--between">
+            <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">
                 Gem. Responstijd
               </CardTitle>
@@ -392,7 +394,7 @@ export default function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="card__header row row--between">
+            <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">
                 Gem. Oplostijd
               </CardTitle>
@@ -407,7 +409,7 @@ export default function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="card__header row row--between">
+            <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">Deze week</CardTitle>
               <TrendingDown className="dashboard__kpi-icon dashboard__kpi-icon--blue" />
             </CardHeader>
@@ -420,7 +422,7 @@ export default function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="card__header row row--between">
+            <CardHeader className="card__header card__header--row">
               <CardTitle className="dashboard__kpi-label">
                 SLA Overschreden
               </CardTitle>
@@ -444,7 +446,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Ticket Trend Chart */}
-        <Card style={{ marginBottom: "1.5rem" }}>
+        <Card>
           <CardHeader>
             <CardTitle>Ticket Trend</CardTitle>
             <CardDescription>
@@ -452,7 +454,7 @@ export default function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div style={{ height: "300px" }}>
+            <div style={{ height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={trendChartData}>
                   <defs>
@@ -465,12 +467,12 @@ export default function DashboardPage() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="hsl(var(--primary))"
+                        stopColor="var(--color-primary)"
                         stopOpacity={0.3}
                       />
                       <stop
                         offset="95%"
-                        stopColor="hsl(var(--primary))"
+                        stopColor="var(--color-primary)"
                         stopOpacity={0}
                       />
                     </linearGradient>
@@ -483,12 +485,12 @@ export default function DashboardPage() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="hsl(142, 76%, 36%)"
+                        stopColor="var(--color-status-resolved)"
                         stopOpacity={0.3}
                       />
                       <stop
                         offset="95%"
-                        stopColor="hsl(142, 76%, 36%)"
+                        stopColor="var(--color-status-resolved)"
                         stopOpacity={0}
                       />
                     </linearGradient>
@@ -500,26 +502,26 @@ export default function DashboardPage() {
                   <XAxis
                     dataKey="label"
                     className="dashboard__chart-axis"
-                    tick={{ fill: "hsl(var(--muted-foreground))" }}
+                    tick={{ fill: "var(--color-muted-foreground)" }}
                   />
                   <YAxis
                     className="dashboard__chart-axis"
-                    tick={{ fill: "hsl(var(--muted-foreground))" }}
+                    tick={{ fill: "var(--color-muted-foreground)" }}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
+                      backgroundColor: "var(--color-card)",
+                      border: "1px solid var(--color-border)",
+                      borderRadius: 8,
                     }}
-                    labelStyle={{ color: "hsl(var(--foreground))" }}
+                    labelStyle={{ color: "var(--color-foreground)" }}
                   />
                   <Legend />
                   <Area
                     type="monotone"
                     dataKey="created"
                     name="Aangemaakt"
-                    stroke="hsl(var(--primary))"
+                    stroke="var(--color-primary)"
                     fillOpacity={1}
                     fill="url(#colorCreated)"
                     strokeWidth={2}
@@ -528,7 +530,7 @@ export default function DashboardPage() {
                     type="monotone"
                     dataKey="resolved"
                     name="Opgelost"
-                    stroke="hsl(142, 76%, 36%)"
+                    stroke="var(--color-status-resolved)"
                     fillOpacity={1}
                     fill="url(#colorResolved)"
                     strokeWidth={2}
@@ -550,7 +552,7 @@ export default function DashboardPage() {
               </CardDescription>
             </CardHeader>
             <CardContent style={{ padding: 0 }}>
-              <ScrollArea style={{ height: "420px" }}>
+              <ScrollArea style={{ height: 420 }}>
                 <div className="dashboard__activity-list">
                   {activities && activities.length > 0 ? (
                     activities.map((activity) => {
@@ -570,7 +572,7 @@ export default function DashboardPage() {
                           </div>
                           <div className="dashboard__activity-body">
                             <div className="row row--between">
-                              <div className="row" style={{ gap: "0.5rem" }}>
+                              <div className="row row--gap-2">
                                 <p className="dashboard__activity-label">
                                   {EVENT_LABELS[activity.event_type] ??
                                     activity.event_type}
@@ -622,8 +624,8 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               {agentStats && agentStats.length > 0 ? (
-                <ScrollArea style={{ height: "372px" }}>
-                  <div className="stack" style={{ gap: "0.75rem" }}>
+                <ScrollArea style={{ height: 372 }}>
+                  <div className="stack stack--gap-3">
                     {agentStats.map((agent) => {
                       const resolvedPercent =
                         agent.assigned_count > 0
@@ -645,20 +647,20 @@ export default function DashboardPage() {
                             <p className="dashboard__agent-name">
                               {agent.agent_name}
                             </p>
-                            <div className="row" style={{ gap: "1rem", marginTop: "0.25rem" }}>
-                              <div className="row text-muted text-caption" style={{ gap: "0.25rem" }}>
-                                <Ticket style={{ height: "0.75rem", width: "0.75rem" }} />
+                            <div className="row row--gap-4" style={{ marginTop: 4 }}>
+                              <div className="row row--gap-1 text-muted text-caption">
+                                <Ticket style={{ height: 12, width: 12 }} />
                                 <span>{agent.assigned_count} totaal</span>
                               </div>
-                              <div className="row text-muted text-caption" style={{ gap: "0.25rem" }}>
-                                <CheckCircle style={{ height: "0.75rem", width: "0.75rem" }} />
+                              <div className="row row--gap-1 text-muted text-caption">
+                                <CheckCircle style={{ height: 12, width: 12 }} />
                                 <span>{agent.resolved_count} opgelost</span>
                               </div>
                             </div>
                           </div>
                           <div className="dashboard__agent-stats">
-                            <div className="row" style={{ gap: "0.375rem" }}>
-                              <CheckCircle style={{ height: "1rem", width: "1rem", color: "var(--color-green-500)" }} />
+                            <div className="row row--gap-1">
+                              <CheckCircle style={{ height: 16, width: 16, color: "var(--color-status-resolved)" }} />
                               <span className="dashboard__agent-resolved-count">
                                 {agent.resolved_count}
                               </span>
@@ -666,8 +668,8 @@ export default function DashboardPage() {
                                 opgelost
                               </span>
                             </div>
-                            <div className="row text-muted text-caption" style={{ gap: "0.375rem" }}>
-                              <Zap style={{ height: "0.75rem", width: "0.75rem" }} />
+                            <div className="row row--gap-1 text-muted text-caption">
+                              <Zap style={{ height: 12, width: 12 }} />
                               <span>
                                 {agent.avg_response_time_hours != null
                                   ? `${agent.avg_response_time_hours.toFixed(1)}u resp.`
@@ -684,7 +686,7 @@ export default function DashboardPage() {
                   </div>
                 </ScrollArea>
               ) : (
-                <div className="dashboard__empty-state" style={{ height: "372px" }}>
+                <div className="dashboard__empty-state" style={{ height: 372 }}>
                   <User className="dashboard__empty-icon" />
                   <p className="text-caption">Geen toegewezen tickets</p>
                 </div>
@@ -692,7 +694,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -56,10 +56,10 @@
 
     .dark & {
       border-color: var(--color-input);
-      background: rgba(var(--color-input), 0.3);
+      background: color-mix(in srgb, var(--color-input) 30%, transparent);
 
       &:hover {
-        background: rgba(var(--color-input), 0.5);
+        background: color-mix(in srgb, var(--color-input) 50%, transparent);
       }
     }
   }
@@ -85,12 +85,12 @@
     color: var(--color-destructive);
 
     &:hover {
-      background: rgba(239, 68, 68, 0.2);
+      background: color-mix(in srgb, var(--color-destructive) 20%, transparent);
     }
 
     &:focus-visible {
-      border-color: rgba(239, 68, 68, 0.4);
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+      border-color: color-mix(in srgb, var(--color-destructive) 40%, transparent);
+      box-shadow: 0 0 0 3px var(--color-destructive-muted);
     }
   }
 

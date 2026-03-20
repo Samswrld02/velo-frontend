@@ -61,7 +61,7 @@ function GmailCallbackContent() {
         )}
         {status === "success" && (
           <>
-            <CheckCircle style={{ height: "3rem", width: "3rem", margin: "0 auto", color: "var(--color-green-500)" }} />
+            <CheckCircle style={{ height: "3rem", width: "3rem", margin: "0 auto", color: "var(--color-status-resolved)" }} />
             <p style={{ fontWeight: 500 }}>Gmail verbonden!</p>
             <p className="text-muted text-caption">
               Je wordt doorgestuurd...
@@ -70,8 +70,8 @@ function GmailCallbackContent() {
         )}
         {status === "error" && (
           <>
-            <XCircle style={{ height: "3rem", width: "3rem", margin: "0 auto", color: "var(--color-red-500)" }} />
-            <p style={{ fontWeight: 500, color: "var(--color-red-600)" }}>{errorMessage}</p>
+            <XCircle style={{ height: "3rem", width: "3rem", margin: "0 auto", color: "var(--color-destructive)" }} />
+            <p style={{ fontWeight: 500, color: "var(--color-destructive)" }}>{errorMessage}</p>
             <button
               onClick={() => router.push("/koppelingen")}
               className="gmail-callback__link"

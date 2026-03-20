@@ -99,7 +99,7 @@
     background: var(--color-primary-muted);
 
     &:hover {
-      background: rgba(62, 207, 142, 0.08);
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     }
   }
 

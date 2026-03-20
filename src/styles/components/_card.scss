@@ -28,6 +28,7 @@
     cursor: pointer;
 
     &:hover {
+      border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
       box-shadow: var(--shadow-md);
     }
 
@@ -97,6 +98,12 @@
   }
 
   // Extra header modifiers
+  &__header--row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
   &__header--compact {
     padding: 0 var(--space-3);
     gap: 2px;
