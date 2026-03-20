@@ -87,7 +87,7 @@ export default function ContactsPage() {
   const handleDeleteConfirm = useCallback(() => { if (deletingContact) deleteMutation.mutate(deletingContact.id); }, [deletingContact, deleteMutation]);
 
   if (!currentOrganization) {
-    return <div className="center"><p className="text-muted">Laden...</p></div>;
+    return <div className="contacts-page__loading"><p>Laden...</p></div>;
   }
 
   return (

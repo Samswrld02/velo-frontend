@@ -123,6 +123,7 @@
     padding: var(--space-16);
     flex-direction: column;
     gap: var(--space-4);
+    color: var(--color-muted-foreground);
   }
 
   // --- Tab panel spacing ---
@@ -147,6 +148,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: var(--text-xs);
+      color: var(--color-muted-foreground);
     }
   }
 
@@ -166,6 +169,12 @@
     width: 1.125rem;
     height: 1.125rem;
     flex-shrink: 0;
+    color: var(--color-muted-foreground);
+  }
+
+  &__card-header-count {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
   }
 
   &__card-heading {
@@ -238,18 +247,26 @@
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
+    color: var(--color-muted-foreground);
   }
 
   &__sidebar-row {
     display: flex;
     align-items: center;
     gap: var(--space-2);
+
+    &--compact {
+      font-size: var(--text-xs);
+      color: var(--color-muted-foreground);
+    }
   }
 
   &__sidebar-meta {
     display: flex;
     align-items: center;
     gap: var(--space-1-5);
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
     @include icon-size(12px);
   }
 
@@ -264,6 +281,11 @@
 
     &--bold {
       font-weight: var(--font-weight-medium);
+    }
+
+    &--secondary {
+      font-size: var(--text-xs);
+      color: var(--color-muted-foreground);
     }
   }
 

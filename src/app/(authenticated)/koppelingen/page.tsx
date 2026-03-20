@@ -187,13 +187,13 @@ export default function KoppelingenPage() {
 
         {inboxesLoading ? (
           <Card>
-            <CardContent className="koppelingen-page__empty text-muted">
+            <CardContent className="koppelingen-page__empty">
               Inboxen laden…
             </CardContent>
           </Card>
         ) : gmailInboxes.length === 0 ? (
           <Card>
-            <CardContent className="koppelingen-page__empty text-muted">
+            <CardContent className="koppelingen-page__empty">
               Geen Gmail-inboxen gevonden. Maak eerst een inbox aan via
               Instellingen.
             </CardContent>

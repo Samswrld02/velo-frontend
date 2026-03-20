@@ -31,6 +31,14 @@
   overscroll-behavior: contain;
 }
 
+.app-shell__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: var(--color-muted-foreground);
+}
+
 // --- Global accent glows (fixed, decorative) ---
 .app-shell::after,
 .app-shell::before {

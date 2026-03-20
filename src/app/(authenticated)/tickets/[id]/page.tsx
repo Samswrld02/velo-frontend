@@ -252,7 +252,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     return (
       <div className="ticket-detail">
         <div className="ticket-detail__not-found">
-          <p className="text-muted">Ticket niet gevonden.</p>
+          <p>Ticket niet gevonden.</p>
           <button className="ticket-detail__back-btn" onClick={handleBack}>
             <ArrowLeft />
           </button>
@@ -296,9 +296,9 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
               {/* Email Thread */}
               <div className="ticket-detail__card">
                 <div className="ticket-detail__card-header">
-                  <Mail className="ticket-detail__card-header-icon text-muted" />
+                  <Mail className="ticket-detail__card-header-icon" />
                   <h2 className="ticket-detail__card-heading">Berichten</h2>
-                  <span className="text-muted text-caption">({messages.length})</span>
+                  <span className="ticket-detail__card-header-count">({messages.length})</span>
                 </div>
                 {isLoadingMessages ? (
                   <div className="stack stack--gap-3 ticket-detail__card-body">
@@ -352,7 +352,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
             <TabsContent value="automation" className="ticket-detail__tab-panel">
               <div className="ticket-detail__card ticket-detail__card--empty">
-                <p className="text-muted text-caption">Wordt binnenkort beschikbaar.</p>
+                <p>Wordt binnenkort beschikbaar.</p>
               </div>
             </TabsContent>
           </Tabs>
@@ -421,12 +421,12 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
               <>
                 <SidebarField label="Aanvrager">
                   <div className="ticket-detail__sidebar-row">
-                    <User className="ticket-detail__sidebar-icon text-muted" />
+                    <User className="ticket-detail__sidebar-icon" />
                     <div className="ticket-detail__sidebar-requester-info">
                       <div className="ticket-detail__sidebar-value ticket-detail__sidebar-value--bold">
                         {ticket.requester.name ?? ticket.requester.email}
                       </div>
-                      <div className="ticket-detail__sidebar-value text-muted text-caption">
+                      <div className="ticket-detail__sidebar-value ticket-detail__sidebar-value--secondary">
                         {ticket.requester.email}
                       </div>
                     </div>
@@ -439,8 +439,8 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
             {ticket.inbox && (
               <>
                 <SidebarField label="Inbox">
-                  <div className="ticket-detail__sidebar-row text-caption">
-                    <Inbox className="ticket-detail__sidebar-icon text-muted" />
+                  <div className="ticket-detail__sidebar-row ticket-detail__sidebar-row--compact">
+                    <Inbox className="ticket-detail__sidebar-icon" />
                     <span>{ticket.inbox.name}</span>
                   </div>
                 </SidebarField>
@@ -449,7 +449,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
             )}
 
             <SidebarField label="Aangemaakt">
-              <div className="ticket-detail__sidebar-meta text-muted text-caption">
+              <div className="ticket-detail__sidebar-meta">
                 <Clock />
                 {format(new Date(ticket.created_at), "d MMM yyyy HH:mm", { locale: nl })}
               </div>
@@ -457,7 +457,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
             {ticket.resolved_at && (
               <SidebarField label="Opgelost">
-                <div className="ticket-detail__sidebar-meta text-muted text-caption">
+                <div className="ticket-detail__sidebar-meta">
                   <Clock />
                   {format(new Date(ticket.resolved_at), "d MMM yyyy HH:mm", { locale: nl })}
                 </div>
@@ -468,7 +468,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
               <SidebarField label="SLA Deadline">
                 <div className="stack stack--gap-1">
                   {ticket.sla_deadline && (
-                    <div className="ticket-detail__sidebar-meta text-muted text-caption">
+                    <div className="ticket-detail__sidebar-meta">
                       <Clock />
                       {format(parseISO(ticket.sla_deadline), "d MMM yyyy HH:mm", { locale: nl })}
                     </div>

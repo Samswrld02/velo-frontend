@@ -333,7 +333,7 @@ export default function DashboardPage() {
                 </p>
               </>
             ) : (
-              <p className="text-muted text-caption">Geen agents</p>
+              <p className="dash__empty-text">Geen agents</p>
             )}
           </section>
 
@@ -402,7 +402,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="dash__empty">
                   <Mail className="dash__empty-icon" />
-                  <p className="text-caption">Geen recente activiteiten</p>
+                  <p className="dash__empty-text">Geen recente activiteiten</p>
                 </div>
               )}
             </div>
@@ -436,7 +436,7 @@ export default function DashboardPage() {
             ) : (
               <div className="dash__empty">
                 <User className="dash__empty-icon" />
-                <p className="text-caption">Geen agents</p>
+                <p className="dash__empty-text">Geen agents</p>
               </div>
             )}
           </section>
