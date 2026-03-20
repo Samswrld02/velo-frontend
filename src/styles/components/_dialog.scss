@@ -37,6 +37,18 @@
   &[data-closed] {
     animation: scale-out var(--duration-fast) var(--ease-in);
   }
+
+  &--md {
+    @media (min-width: 640px) {
+      max-width: 520px;
+    }
+  }
+
+  &--lg {
+    @media (min-width: 640px) {
+      max-width: 680px;
+    }
+  }
 }
 
 .dialog-header {
@@ -58,6 +70,10 @@
   @media (min-width: 640px) {
     flex-direction: row;
     justify-content: flex-end;
+  }
+
+  &__left {
+    margin-right: auto;
   }
 }
 
@@ -88,19 +104,6 @@
   right: var(--space-2);
 }
 
-// Size modifiers
-.dialog-content--md {
-  @media (min-width: 640px) {
-    max-width: 520px;
-  }
-}
-
-.dialog-content--lg {
-  @media (min-width: 640px) {
-    max-width: 680px;
-  }
-}
-
 // Body area
 .dialog-body {
   display: flex;
@@ -108,9 +111,4 @@
   gap: var(--space-4);
   max-height: 60vh;
   overflow-y: auto;
-}
-
-// Footer alignment
-.dialog-footer__left {
-  margin-right: auto;
 }

@@ -52,6 +52,10 @@
     height: 16px;
     color: var(--color-muted-foreground);
   }
+
+  &--full {
+    width: 100%;
+  }
 }
 
 .select-value {
@@ -124,17 +128,17 @@
     width: 16px;
     height: 16px;
   }
-}
 
-.select-item__indicator {
-  pointer-events: none;
-  position: absolute;
-  right: 8px;
-  display: flex;
-  width: 16px;
-  height: 16px;
-  align-items: center;
-  justify-content: center;
+  &__indicator {
+    pointer-events: none;
+    position: absolute;
+    right: 8px;
+    display: flex;
+    width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .select-separator {
@@ -158,9 +162,4 @@
     width: 16px;
     height: 16px;
   }
-}
-
-// Full-width trigger modifier
-.select-trigger--full {
-  width: 100%;
 }
