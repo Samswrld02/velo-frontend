@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback, useEffect } from "react"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { User, Mail, Bell, Shield } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { RichTextEditor } from "@/components/tickets/RichTextEditor"
+import { getInitials } from "@/lib/utils"
 
 type Tab = "profiel" | "handtekening" | "meldingen"
 
@@ -21,20 +22,8 @@ const NAV_ITEMS: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: "meldingen", label: "Meldingen", icon: Bell },
 ]
 
-function getInitials(name: string): string {
-  return (
-    name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2) || "?"
-  )
-}
-
 export default function SettingsPage() {
-  const { user, isAdmin } = useAuth()
-  const queryClient = useQueryClient()
+  const { user, isAdmin, setUser } = useAuth()
   const [activeTab, setActiveTab] = useState<Tab>("profiel")
 
   // Profile form state
@@ -53,6 +42,9 @@ export default function SettingsPage() {
   const [notifAssigned, setNotifAssigned] = useState(
     () => (user?.preferences?.notifications as Record<string, boolean> | undefined)?.ticket_assigned ?? true,
   )
+  const [notifClosed, setNotifClosed] = useState(
+    () => (user?.preferences?.notifications as Record<string, boolean> | undefined)?.ticket_closed ?? true,
+  )
 
   // Sync local state when user data changes
   useEffect(() => {
@@ -63,14 +55,15 @@ export default function SettingsPage() {
       setNotifNewTicket(notifs?.new_ticket ?? true)
       setNotifReply(notifs?.ticket_reply ?? true)
       setNotifAssigned(notifs?.ticket_assigned ?? true)
+      setNotifClosed(notifs?.ticket_closed ?? true)
     }
   }, [user])
 
   const profileMutation = useMutation({
-    mutationFn: (data: { name?: string; email_signature?: string; preferences?: Record<string, unknown> }) =>
+    mutationFn: (data: { name?: string; email_signature?: string | null; preferences?: Record<string, unknown> }) =>
       updateProfile(user!.id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["auth"] })
+    onSuccess: (updatedUser) => {
+      setUser(updatedUser)
       toast.success("Instellingen opgeslagen.")
     },
     onError: () => {
@@ -83,7 +76,8 @@ export default function SettingsPage() {
   }, [name, profileMutation])
 
   const handleSaveSignature = useCallback(() => {
-    profileMutation.mutate({ email_signature: signature })
+    const normalized = signature === "" || signature === "<p></p>" ? null : signature
+    profileMutation.mutate({ email_signature: normalized })
   }, [signature, profileMutation])
 
   const handleSaveNotifications = useCallback(() => {
@@ -94,10 +88,11 @@ export default function SettingsPage() {
           new_ticket: notifNewTicket,
           ticket_reply: notifReply,
           ticket_assigned: notifAssigned,
+          ticket_closed: notifClosed,
         },
       },
     })
-  }, [notifNewTicket, notifReply, notifAssigned, user?.preferences, profileMutation])
+  }, [notifNewTicket, notifReply, notifAssigned, notifClosed, user?.preferences, profileMutation])
 
   const handleSignatureChange = useCallback((html: string) => {
     setSignature(html)
@@ -276,6 +271,19 @@ export default function SettingsPage() {
                     <Switch
                       checked={notifAssigned}
                       onCheckedChange={setNotifAssigned}
+                    />
+                  </div>
+
+                  <div className="settings__pref-row">
+                    <div className="settings__pref-info">
+                      <span className="settings__pref-label">Ticket gesloten</span>
+                      <span className="settings__pref-description">
+                        Ontvang een melding wanneer een ticket wordt gesloten.
+                      </span>
+                    </div>
+                    <Switch
+                      checked={notifClosed}
+                      onCheckedChange={setNotifClosed}
                     />
                   </div>
 

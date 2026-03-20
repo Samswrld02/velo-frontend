@@ -5,7 +5,7 @@ import { nl } from "date-fns/locale";
 import { StatusBadge } from "./StatusBadge";
 import { PriorityBadge } from "./PriorityBadge";
 import { MessageSquare } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getInitials } from "@/lib/utils";
 import type { Ticket } from "@/api/types";
 
 interface TicketListProps {
@@ -22,10 +22,6 @@ const PRIORITY_BORDER: Record<string, string> = {
   normal: "ticket-row--border-normal",
   low: "ticket-row--border-low",
 };
-
-function getInitials(name: string): string {
-  return name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
-}
 
 function TicketSkeleton() {
   return (

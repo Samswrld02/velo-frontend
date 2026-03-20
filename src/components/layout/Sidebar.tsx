@@ -31,7 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { cn } from "@/lib/utils"
+import { cn, getInitials } from "@/lib/utils"
 import type { Organization } from "@/api/types"
 
 const NAV_LINKS = [
@@ -79,17 +79,6 @@ const FOOTER_LINKS = [
     icon: HelpCircle,
   },
 ] as const
-
-function getInitials(name: string): string {
-  return (
-    name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2) || "?"
-  )
-}
 
 export function Sidebar() {
   const pathname = usePathname()
