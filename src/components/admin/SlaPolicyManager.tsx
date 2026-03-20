@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -150,15 +151,9 @@ function SlaPolicyRow({
         <div className="sla-policy__info">
           <div className="row row--gap-2 row--center">
             <span className="sla-policy__name">{policy.name}</span>
-            <span
-              className={`badge badge--pill ${
-                policy.is_active
-                  ? "badge--active"
-                  : "badge--inactive"
-              }`}
-            >
+            <Badge className={`badge--pill ${policy.is_active ? "badge--active" : "badge--inactive"}`}>
               {policy.is_active ? "Actief" : "Inactief"}
-            </span>
+            </Badge>
           </div>
           <div className="sla-policy__meta">
             {policy.response_time_hours !== null && (

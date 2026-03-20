@@ -29,6 +29,10 @@
   display: flex;
   gap: var(--space-6);
   align-items: flex-start;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 }
 
 .admin-page__content {
@@ -50,6 +54,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-0-5);
+
+  @media (max-width: 768px) {
+    width: 100%;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 }
 
 .admin-nav__item {
@@ -125,6 +136,10 @@
 .admin-kpi-strip {
   display: flex;
   gap: var(--space-4);
+
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+  }
 }
 
 .admin-kpi-tile {
@@ -446,6 +461,56 @@
 // --- Card modifier ---
 .card--padded {
   padding: var(--space-4);
+}
+
+// --- Setup guide (InboxSetupGuide) ---
+.setup-guide {
+  padding: var(--space-4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    margin-bottom: var(--space-3);
+  }
+
+  &__steps {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+    line-height: var(--leading-relaxed);
+    padding-left: var(--space-5);
+    margin-bottom: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  &__status {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+    padding-top: var(--space-3);
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+  }
+
+  &__sync-time {
+    color: var(--color-muted-foreground);
+    margin-left: var(--space-2);
+  }
+
+  &__code {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    background: rgba(167, 165, 255, 0.08);
+    padding: 2px var(--space-1);
+    border-radius: var(--radius-sm);
+  }
+
+  &__reply-from {
+    margin-left: var(--space-2);
+  }
 }
 
 // =============================================================================

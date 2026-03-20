@@ -24,6 +24,7 @@ import {
   updateCronJob,
 } from "@/api/admin";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { CronJob, CronExecutionLog } from "@/api/types";
 
 function StatusIcon({ status }: { status: CronExecutionLog["status"] }) {
@@ -113,15 +114,9 @@ function CronJobRow({ job }: { job: CronJob }) {
         <div className="cron-job__info">
           <div className="row row--gap-2 row--center">
             <span className="cron-job__name">{job.name}</span>
-            <span
-              className={`badge badge--pill ${
-                job.is_active
-                  ? "badge--active"
-                  : "badge--inactive"
-              }`}
-            >
+            <Badge className={`badge--pill ${job.is_active ? "badge--active" : "badge--inactive"}`}>
               {job.is_active ? "Actief" : "Inactief"}
-            </span>
+            </Badge>
           </div>
           <div className="cron-job__meta">
             <span>Elke {job.interval_minutes} min</span>

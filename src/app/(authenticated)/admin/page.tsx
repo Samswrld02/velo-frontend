@@ -88,18 +88,22 @@ export default function AdminPage() {
       </div>
 
       <div className="admin-page__layout">
-        <nav className="admin-nav">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              className={`admin-nav__item${activeSection === item.value ? " admin-nav__item--active" : ""}`}
-              onClick={() => handleNavClick(item.value)}
-            >
-              <item.icon className="admin-nav__icon" />
-              <span className="admin-nav__label">{item.label}</span>
-            </button>
-          ))}
+        <nav className="admin-nav" aria-label="Beheermenu">
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.value;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                className={`admin-nav__item${isActive ? " admin-nav__item--active" : ""}`}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => handleNavClick(item.value)}
+              >
+                <item.icon className="admin-nav__icon" />
+                <span className="admin-nav__label">{item.label}</span>
+              </button>
+            );
+          })}
         </nav>
 
         <div className="admin-page__content">
