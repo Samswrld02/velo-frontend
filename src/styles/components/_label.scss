@@ -1,3 +1,5 @@
+@use "../mixins" as *;
+
 .label {
   display: flex;
   align-items: center;

@@ -1,3 +1,5 @@
+@use "../mixins" as *;
+
 .separator {
   flex-shrink: 0;
   background: var(--glass-border-white);

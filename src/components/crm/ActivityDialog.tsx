@@ -186,6 +186,24 @@ export function ActivityDialog({
     if (val !== null) setAssignedTo(val);
   }, []);
 
+  const handleTitleChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value),
+    [],
+  );
+
+  const handleDueDateChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => setDueDate(e.target.value),
+    [],
+  );
+
+  const handleDescriptionChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) =>
+      setDescription(e.target.value),
+    [],
+  );
+
+  const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="dialog-content--md">
@@ -201,7 +219,7 @@ export function ActivityDialog({
             <Input
               id="activity-title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={handleTitleChange}
               placeholder="Naam van de activiteit"
             />
           </div>
@@ -245,7 +263,7 @@ export function ActivityDialog({
               id="activity-due-date"
               type="date"
               value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              onChange={handleDueDateChange}
             />
           </div>
 
@@ -307,7 +325,7 @@ export function ActivityDialog({
               id="activity-description"
               rows={3}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={handleDescriptionChange}
               placeholder="Optionele omschrijving..."
             />
           </div>
@@ -326,7 +344,7 @@ export function ActivityDialog({
           )}
           <Button
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={handleCancel}
             disabled={saving}
           >
             Annuleren

@@ -399,6 +399,16 @@ export function SlaPolicyManager() {
     setDeleteDialogOpen(false);
   }, []);
 
+  const handleDialogOpenChange = useCallback((open: boolean) => {
+    setDialogOpen(open);
+    if (!open) setEditingPolicy(null);
+  }, []);
+
+  const handleDeleteDialogOpenChange = useCallback((open: boolean) => {
+    setDeleteDialogOpen(open);
+    if (!open) setDeletingPolicy(null);
+  }, []);
+
   if (!isAdmin) return null;
 
   const isSaving = createMutation.isPending || updateMutation.isPending;
@@ -433,7 +443,7 @@ export function SlaPolicyManager() {
       )}
 
       {/* Create / Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent className="dialog-content--lg">
           <DialogHeader>
             <DialogTitle>
@@ -524,7 +534,7 @@ export function SlaPolicyManager() {
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+      <Dialog open={deleteDialogOpen} onOpenChange={handleDeleteDialogOpenChange}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>SLA-beleid verwijderen</DialogTitle>
