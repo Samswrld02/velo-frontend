@@ -13,6 +13,8 @@ function GmailCallbackContent() {
   );
   const [errorMessage, setErrorMessage] = useState("");
 
+  const handleBackToKoppelingen = useCallback(() => router.push("/koppelingen"), [router]);
+
   const exchange = useCallback(async () => {
     const code = searchParams.get("code");
     const state = searchParams.get("state"); // inbox_id
@@ -73,7 +75,7 @@ function GmailCallbackContent() {
             <XCircle className="gmail-callback__icon gmail-callback__icon--error" />
             <p className="gmail-callback__title gmail-callback__title--error">{errorMessage}</p>
             <button
-              onClick={() => router.push("/koppelingen")}
+              onClick={handleBackToKoppelingen}
               className="gmail-callback__link"
             >
               Terug naar koppelingen

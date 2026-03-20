@@ -221,6 +221,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     reorderNotepadMutation.mutate(entryIds);
   }, [queryClient, id, reorderNotepadMutation]);
 
+  const handleTrelloOpen = useCallback(() => { setTrelloOpen(true); }, []);
   const handleTrelloClick = useCallback((messageId: string) => { setTrelloMessageId(messageId); setTrelloOpen(true); }, []);
   const handleTrelloOpenChange = useCallback((open: boolean) => { setTrelloOpen(open); if (!open) setTrelloMessageId(undefined); }, []);
   const handleReplyChange = useCallback((html: string) => { setReplyBody(html); }, []);
@@ -277,7 +278,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
           </div>
           <h1 className="ticket-detail__subject">{ticket.subject}</h1>
         </div>
-        <button className="ticket-detail__trello-btn" onClick={() => setTrelloOpen(true)}>
+        <button className="ticket-detail__trello-btn" onClick={handleTrelloOpen}>
           <TrelloIcon className="ticket-detail__trello-icon" />
           Trello
         </button>

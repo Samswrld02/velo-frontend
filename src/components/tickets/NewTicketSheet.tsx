@@ -70,6 +70,8 @@ export function NewTicketSheet({
     return () => clearTimeout(timer);
   }, [open, contactSearch]);
 
+  const handleContactSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => { setContactSearch(e.target.value); }, []);
+
   const handleContactSelect = useCallback(
     (contactId: string) => {
       setSelectedContact(contactId);
@@ -185,7 +187,7 @@ export function NewTicketSheet({
               className="new-ticket-sheet__input"
               placeholder="Zoek contact..."
               value={contactSearch}
-              onChange={(e) => setContactSearch(e.target.value)}
+              onChange={handleContactSearchChange}
             />
             <Select value={selectedContact} onValueChange={handleContactValueChange}>
               <SelectTrigger className="new-ticket-sheet__select">
