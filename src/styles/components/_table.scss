@@ -12,7 +12,7 @@
 
   &__header {
     tr {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--glass-border-white);
     }
   }
 
@@ -23,7 +23,7 @@
   }
 
   &__footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--glass-border-white);
     background: var(--color-muted);
     font-weight: var(--font-weight-medium);
 
@@ -33,7 +33,7 @@
   }
 
   &__row {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--glass-border-white);
     transition: background-color var(--duration-fast);
 
     &:hover {

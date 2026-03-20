@@ -222,7 +222,7 @@
 // --- Divider ---
 .divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--glass-border-white);
   border: none;
   margin: var(--space-4) 0;
 

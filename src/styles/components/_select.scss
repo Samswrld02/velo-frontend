@@ -141,7 +141,7 @@
   pointer-events: none;
   margin: var(--space-1) calc(var(--space-1) * -1);
   height: 1px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--glass-border-white);
 }
 
 .select-scroll-button {

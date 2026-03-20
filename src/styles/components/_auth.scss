@@ -99,8 +99,8 @@
     -webkit-backdrop-filter: blur(var(--glass-blur-heavy));
     border-radius: var(--radius-2xl);
     padding: var(--space-10);
-    box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(69, 66, 116, 0.1);
+    box-shadow: 0 32px 64px -12px var(--overlay-bg-heavy);
+    border: 1px solid var(--glass-border);
   }
 
   // --- Security notice ---
@@ -110,7 +110,8 @@
     justify-content: center;
     gap: var(--space-4);
     margin-top: var(--space-8);
-    color: rgba(169, 165, 222, 0.4);
+    color: var(--color-muted-foreground);
+    opacity: 0.4;
 
     svg {
       flex-shrink: 0;
@@ -127,7 +128,7 @@
   &__security-line {
     flex: 1;
     height: 1px;
-    background: rgba(69, 66, 116, 0.2);
+    background: var(--color-border);
   }
 
   // --- Footer ---
@@ -160,7 +161,8 @@
       font-weight: var(--font-weight-semibold);
       text-transform: uppercase;
       letter-spacing: var(--tracking-widest);
-      color: rgba(100, 94, 251, 0.6);
+      color: var(--color-primary-dim);
+      opacity: 0.6;
       opacity: 0.8;
       @include transition((color, opacity));
 
@@ -242,7 +244,7 @@
     display: block;
     width: 100%;
     padding: var(--space-4) var(--space-4) var(--space-4) 3rem;
-    background: rgba(32, 26, 97, 0.4);
+    background: var(--color-input-surface);
     border: none;
     border-radius: var(--radius-lg);
     font-size: var(--text-base);
@@ -250,13 +252,13 @@
     @include transition((box-shadow, background-color));
 
     &::placeholder {
-      color: rgba(169, 165, 222, 0.5);
+      color: var(--color-input-placeholder);
     }
 
     &:focus {
       outline: none;
-      box-shadow: 0 0 0 2px rgba(167, 165, 255, 0.4);
-      background: rgba(32, 26, 97, 0.6);
+      box-shadow: 0 0 0 2px var(--color-ring);
+      background: var(--color-input-surface-focus);
     }
 
     &--password {
@@ -300,7 +302,7 @@
     height: 1.25rem;
     border-radius: var(--radius-xs);
     border: 1px solid var(--color-outline-variant);
-    background: rgba(32, 26, 97, 0.4);
+    background: var(--color-input-surface);
     accent-color: var(--color-primary);
     cursor: pointer;
   }

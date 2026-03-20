@@ -6,7 +6,7 @@
 
 .email-message {
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border-white);
   background: var(--color-surface-container);
   @include transition(border-color);
 
@@ -58,7 +58,7 @@
     }
 
     &--contact {
-      background: rgba(144, 147, 255, 0.15);
+      background: var(--color-primary-muted);
       color: var(--color-secondary);
     }
 

@@ -10,7 +10,7 @@
   padding: var(--space-4) 0;
   font-size: var(--text-sm);
   color: var(--color-card-foreground);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border-white);
   box-shadow: var(--shadow-xs);
 
   &--sm {
@@ -93,7 +93,7 @@
     display: flex;
     align-items: center;
     border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--glass-border-white);
     background: rgba(255, 255, 255, 0.02);
     padding: var(--space-4);
 

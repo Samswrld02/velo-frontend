@@ -178,6 +178,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     const body = replyBody.trim();
     if (!body || body === "<p></p>") return;
     const signature = user?.email_signature;
+    // Inline styles required — email HTML rendered by recipient mail clients without access to app CSS
     const fullBody = signature ? `${body}<br><p style="color:#6b7280;font-style:italic;white-space:pre-wrap">${signature}</p>` : body;
     replyMutation.mutate(fullBody);
   }, [replyBody, replyMutation, user?.email_signature]);
