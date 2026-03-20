@@ -74,11 +74,19 @@
   &--primary {
     color: var(--color-primary);
   }
+
+  &--warning {
+    color: var(--color-priority-high);
+  }
 }
 
 // --- Text utilities ---
 .text-success {
   color: var(--color-status-resolved);
+}
+
+.text-warning {
+  color: var(--color-priority-high);
 }
 
 // --- Font weight utilities ---
