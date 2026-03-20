@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useCallback } from "react";
+import { useEffect, useMemo, useCallback, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { format, parseISO, formatDistanceToNow } from "date-fns";
@@ -176,6 +176,17 @@ export default function DashboardPage() {
     }));
   }, [trend]);
 
+  const tooltipContentStyle = useMemo<CSSProperties>(() => ({
+    backgroundColor: "var(--color-surface-container)",
+    border: "1px solid rgba(255,255,255,0.05)",
+    borderRadius: "var(--radius-lg)",
+    color: "var(--color-foreground)",
+  }), []);
+
+  const tooltipLabelStyle = useMemo<CSSProperties>(() => ({
+    color: "var(--color-foreground)",
+  }), []);
+
   const formatHours = useCallback((value: number | null | undefined) => {
     return value != null ? `${value.toFixed(1)}u` : "—";
   }, []);
@@ -258,13 +269,8 @@ export default function DashboardPage() {
                     <XAxis dataKey="label" tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--color-surface-container)",
-                        border: "1px solid rgba(255,255,255,0.05)",
-                        borderRadius: 12,
-                        color: "var(--color-foreground)",
-                      }}
-                      labelStyle={{ color: "var(--color-foreground)" }}
+                      contentStyle={tooltipContentStyle}
+                      labelStyle={tooltipLabelStyle}
                     />
                     <Legend />
                     <Area type="monotone" dataKey="created" name="Aangemaakt" stroke="var(--color-primary)" fillOpacity={1} fill="url(#colorCreated)" strokeWidth={2} />

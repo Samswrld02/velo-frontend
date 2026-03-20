@@ -85,6 +85,35 @@ export function NewTicketSheet({
     [contacts],
   );
 
+  const handleOpenChange = useCallback(
+    (isOpen: boolean) => {
+      if (!isOpen) onClose();
+    },
+    [onClose],
+  );
+
+  const handleInboxChange = useCallback(
+    (val: string) => {
+      setSelectedInbox(val);
+    },
+    [],
+  );
+
+  const handleContactValueChange = useCallback(
+    (val: string) => {
+      handleContactSelect(val);
+    },
+    [handleContactSelect],
+  );
+
+  const handlePriorityChange = useCallback(
+    (val: string) => {
+      setPriority(val);
+      setPriorityAutoSet(false);
+    },
+    [],
+  );
+
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -117,7 +146,7 @@ export function NewTicketSheet({
   );
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent className="new-ticket-sheet">
         <SheetHeader>
           <SheetTitle className="new-ticket-sheet__title">Nieuw ticket</SheetTitle>
@@ -131,7 +160,7 @@ export function NewTicketSheet({
               <Inbox className="new-ticket-sheet__label-icon" />
               Inbox
             </label>
-            <Select value={selectedInbox} onValueChange={(val) => { if (val !== null) setSelectedInbox(val); }}>
+            <Select value={selectedInbox} onValueChange={handleInboxChange}>
               <SelectTrigger className="new-ticket-sheet__select">
                 <SelectValue placeholder="Selecteer een inbox" />
               </SelectTrigger>
@@ -156,7 +185,7 @@ export function NewTicketSheet({
               value={contactSearch}
               onChange={(e) => setContactSearch(e.target.value)}
             />
-            <Select value={selectedContact} onValueChange={(val) => { if (val !== null) handleContactSelect(val); }}>
+            <Select value={selectedContact} onValueChange={handleContactValueChange}>
               <SelectTrigger className="new-ticket-sheet__select">
                 <SelectValue placeholder={contactsLoading ? "Laden..." : "Selecteer een contact"} />
               </SelectTrigger>
@@ -210,7 +239,7 @@ export function NewTicketSheet({
               <AlertTriangle className="new-ticket-sheet__label-icon" />
               Prioriteit
             </label>
-            <Select value={priority} onValueChange={(val) => { if (val !== null) { setPriority(val); setPriorityAutoSet(false); } }}>
+            <Select value={priority} onValueChange={handlePriorityChange}>
               <SelectTrigger className="new-ticket-sheet__select">
                 <SelectValue />
               </SelectTrigger>
