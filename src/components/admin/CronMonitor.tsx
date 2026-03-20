@@ -264,10 +264,28 @@ export function CronMonitor() {
   if (!isAdmin) return null;
 
   return (
-    <div className="stack stack--gap-4">
-      <div className="row row--between row--center">
-        <h2 className="heading-3">Cronjob Monitor</h2>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Cronjob Monitor</h2>
+          <p className="admin-section__subtitle">Geplande taken en uitvoeringslogboek</p>
+        </div>
       </div>
+
+      {cronJobs && cronJobs.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Jobs</span>
+            <span className="admin-kpi-tile__value">{cronJobs.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {cronJobs.filter((j) => j.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {!cronJobs ? (
         <p className="text-muted">Laden...</p>

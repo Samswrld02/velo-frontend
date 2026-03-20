@@ -113,7 +113,12 @@ export function DiscordHooksManager() {
 
   return (
     <div className="stack stack--gap-6">
-      <h2 className="heading-3">Discord Webhooks</h2>
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Discord Webhooks</h2>
+          <p className="admin-section__subtitle">Configureer Discord notificaties per inbox</p>
+        </div>
+      </div>
 
       {/* Organization-level critical role */}
       <div className="card card--padded stack stack--gap-3">

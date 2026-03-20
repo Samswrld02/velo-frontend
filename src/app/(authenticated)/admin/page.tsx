@@ -1,7 +1,19 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  Users,
+  Building2,
+  Inbox,
+  FileText,
+  Zap,
+  ShieldBan,
+  MessageSquare,
+  LayoutGrid,
+  Clock,
+  Timer,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { CronMonitor } from "@/components/admin/CronMonitor";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { OrganizationManagement } from "@/components/admin/OrganizationManagement";
@@ -13,24 +25,28 @@ import { DiscordHooksManager } from "@/components/admin/DiscordHooksManager";
 import { TrelloCommandsManager } from "@/components/admin/TrelloCommandsManager";
 import { SlaPolicyManager } from "@/components/admin/SlaPolicyManager";
 
-const TABS = [
-  { value: "users", label: "Gebruikers" },
-  { value: "organizations", label: "Organisaties" },
-  { value: "inboxes", label: "Inboxen" },
-  { value: "templates", label: "Templates" },
-  { value: "automation", label: "Automatisering" },
-  { value: "block-patterns", label: "Blokkeerpatronen" },
-  { value: "discord", label: "Discord" },
-  { value: "trello", label: "Trello" },
-  { value: "sla", label: "SLA" },
-  { value: "cron", label: "Cronjobs" },
-] as const;
+interface NavItem {
+  value: string;
+  label: string;
+  icon: LucideIcon;
+}
 
-type TabValue = (typeof TABS)[number]["value"];
+const NAV_ITEMS: NavItem[] = [
+  { value: "users", label: "Gebruikers", icon: Users },
+  { value: "organizations", label: "Organisaties", icon: Building2 },
+  { value: "inboxes", label: "Inboxen", icon: Inbox },
+  { value: "templates", label: "Templates", icon: FileText },
+  { value: "automation", label: "Automatisering", icon: Zap },
+  { value: "block-patterns", label: "Blokkeerpatronen", icon: ShieldBan },
+  { value: "discord", label: "Discord", icon: MessageSquare },
+  { value: "trello", label: "Trello", icon: LayoutGrid },
+  { value: "sla", label: "SLA", icon: Clock },
+  { value: "cron", label: "Cronjobs", icon: Timer },
+];
 
-function TabPanel({ value, activeTab }: { value: TabValue; activeTab: TabValue }) {
-  if (value !== activeTab) return null;
+type SectionValue = (typeof NAV_ITEMS)[number]["value"];
 
+function SectionContent({ value }: { value: SectionValue }) {
   switch (value) {
     case "users":
       return <UserManagement />;
@@ -56,29 +72,40 @@ function TabPanel({ value, activeTab }: { value: TabValue; activeTab: TabValue }
 }
 
 export default function AdminPage() {
-  const [activeTab, setActiveTab] = useState<TabValue>("users");
+  const [activeSection, setActiveSection] = useState<SectionValue>("users");
 
-  const handleTabChange = useCallback((value: string | null) => {
-    if (value) setActiveTab(value as TabValue);
+  const handleNavClick = useCallback((value: string) => {
+    setActiveSection(value as SectionValue);
   }, []);
 
   return (
-    <div className="page">
-      <h1 className="page__title" style={{ marginBottom: "1.5rem" }}>Beheer</h1>
-      <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList variant="line" style={{ width: "100%", overflowX: "auto" }}>
-          {TABS.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
+    <div className="admin-page">
+      <div className="admin-page__header">
+        <h1 className="admin-page__title">Beheer</h1>
+        <p className="admin-page__subtitle">
+          Systeeminstellingen, gebruikers en integraties
+        </p>
+      </div>
+
+      <div className="admin-page__layout">
+        <nav className="admin-nav">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              className={`admin-nav__item${activeSection === item.value ? " admin-nav__item--active" : ""}`}
+              onClick={() => handleNavClick(item.value)}
+            >
+              <item.icon className="admin-nav__icon" />
+              <span className="admin-nav__label">{item.label}</span>
+            </button>
           ))}
-        </TabsList>
-        {TABS.map((tab) => (
-          <TabsContent key={tab.value} value={tab.value}>
-            <TabPanel value={tab.value} activeTab={activeTab} />
-          </TabsContent>
-        ))}
-      </Tabs>
+        </nav>
+
+        <div className="admin-page__content">
+          <SectionContent value={activeSection} />
+        </div>
+      </div>
     </div>
   );
 }

@@ -330,14 +330,34 @@ export function SlaPolicyManager() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="stack stack--gap-4">
-      <div className="row row--between row--center">
-        <h2 className="heading-3">SLA Beleid</h2>
-        <Button size="sm" onClick={handleCreate}>
-          <Plus className="icon icon--sm icon--mr" />
-          Nieuw beleid
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">SLA Beleid</h2>
+          <p className="admin-section__subtitle">Configureer respons- en oplostijden</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreate}>
+            <Plus className="icon icon--sm icon--mr" />
+            Nieuw beleid
+          </Button>
+        </div>
       </div>
+
+      {policies && policies.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Beleid</span>
+            <span className="admin-kpi-tile__value">{policies.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {policies.filter((p) => p.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {!policies ? (
         <p className="text-muted">Laden...</p>

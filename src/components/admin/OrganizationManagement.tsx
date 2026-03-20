@@ -347,7 +347,7 @@ export function OrganizationManagement() {
   const meta = data?.meta;
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="stack stack--gap-6">
       <input
         ref={fileInputRef}
         type="file"
@@ -356,13 +356,27 @@ export function OrganizationManagement() {
         onChange={handleFileChange}
       />
 
-      <div className="row row--between row--center">
-        <h2 className="heading-3">Organisaties</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuwe organisatie
-        </Button>
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Organisaties</h2>
+          <p className="admin-section__subtitle">Beheer organisaties en leden</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuwe organisatie
+          </Button>
+        </div>
       </div>
+
+      {meta && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Totaal</span>
+            <span className="admin-kpi-tile__value">{meta.total}</span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>
