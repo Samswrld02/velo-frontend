@@ -26,7 +26,7 @@
   background-clip: padding-box;
   font-size: var(--text-sm);
   box-shadow: var(--shadow-2xl);
-  transition: transform var(--duration-normal) ease-in-out, opacity var(--duration-normal) ease-in-out;
+  @include transition((transform, opacity), var(--duration-normal), ease-in-out);
 
   &[data-ending-style],
   &[data-starting-style] {

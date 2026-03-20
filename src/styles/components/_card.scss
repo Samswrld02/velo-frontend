@@ -23,6 +23,10 @@
     box-shadow: var(--shadow-sm);
   }
 
+  &--padded {
+    padding: var(--space-4);
+  }
+
   &--interactive {
     @include transition((box-shadow, border-color, transform));
     cursor: pointer;

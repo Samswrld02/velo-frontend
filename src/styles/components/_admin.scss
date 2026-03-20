@@ -97,7 +97,7 @@
     justify-content: space-between;
     padding: var(--space-3) var(--space-4);
     cursor: pointer;
-    transition: background-color var(--duration-fast) var(--ease-default);
+    @include transition-fast(background-color);
 
     &:hover {
       background: var(--color-surface-raised);
@@ -108,7 +108,7 @@
     width: 20px;
     height: 20px;
     color: var(--color-muted-foreground);
-    transition: transform var(--duration-normal) var(--ease-default);
+    @include transition(transform);
   }
 
   &__info {
@@ -290,7 +290,3 @@
   }
 }
 
-// --- Card modifier ---
-.card--padded {
-  padding: var(--space-4);
-}

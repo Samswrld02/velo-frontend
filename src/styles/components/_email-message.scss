@@ -10,6 +10,10 @@
   background: var(--color-surface-container);
   @include transition(border-color);
 
+  &--default {
+    // Base styles already applied on .email-message
+  }
+
   &--internal {
     border-color: rgba(172, 138, 255, 0.15);
     background: rgba(172, 138, 255, 0.06);

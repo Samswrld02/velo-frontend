@@ -65,7 +65,7 @@
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: var(--radius-2xl);
   overflow: hidden;
-  transition: border-color var(--duration-normal) var(--ease-default);
+  @include transition(border-color);
 
   &--over {
     border-color: var(--color-primary);
@@ -153,8 +153,7 @@
   border-radius: var(--radius-lg);
   padding: var(--space-3);
   cursor: pointer;
-  transition: box-shadow var(--duration-normal) var(--ease-default),
-    border-color var(--duration-normal) var(--ease-default);
+  @include transition((box-shadow, border-color));
 
   &:hover {
     box-shadow: var(--shadow-md);
@@ -380,8 +379,7 @@
   border: 1px solid rgba(255, 255, 255, 0.03);
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: border-color var(--duration-normal) var(--ease-default),
-    background-color var(--duration-normal) var(--ease-default);
+  @include transition((border-color, background-color));
 
   &:hover {
     border-color: rgba(255, 255, 255, 0.05);
@@ -429,53 +427,3 @@
   }
 }
 
-// --- Contact Dialog extras ---
-.contact-flag-field {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.03);
-  border-radius: var(--radius-md);
-
-  &__checkbox {
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  &__content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__label {
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-foreground);
-  }
-
-  &__description {
-    font-size: var(--text-xs);
-    color: var(--color-muted-foreground);
-    margin-top: 2px;
-  }
-}
-
-.contact-trello-info {
-  padding: var(--space-3);
-  background: var(--color-surface-raised);
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.03);
-
-  &__text {
-    font-size: var(--text-sm);
-    color: var(--color-foreground);
-  }
-
-  &__label {
-    font-size: var(--text-xs);
-    color: var(--color-muted-foreground);
-    font-weight: var(--font-weight-medium);
-    margin-bottom: 2px;
-  }
-}
