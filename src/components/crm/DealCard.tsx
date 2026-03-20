@@ -23,7 +23,6 @@ export function DealCard({ deal, onDealClick }: DealCardProps) {
 
   const style = {
     transform: CSS.Translate.toString(transform),
-    opacity: isDragging ? 0.5 : undefined,
   };
 
   const handleClick = useCallback(() => {
@@ -39,11 +38,9 @@ export function DealCard({ deal, onDealClick }: DealCardProps) {
       {...listeners}
       {...attributes}
       onClick={handleClick}
-      className={`deal-card ${
-        deal.is_rotting
-          ? "deal-card--rotting"
-          : ""
-      }`}
+      className={`deal-card${
+        deal.is_rotting ? " deal-card--rotting" : ""
+      }${isDragging ? " deal-card--dragging" : ""}`}
     >
       <div className="deal-card__header">
         <p className="deal-card__title">

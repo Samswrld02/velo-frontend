@@ -33,7 +33,7 @@
     box-shadow: 0 0 0 3px var(--color-destructive-muted);
   }
 
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--glass-bg-white-dim);
 
   // File input
   &::-webkit-file-upload-button,

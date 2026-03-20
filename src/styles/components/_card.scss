@@ -32,7 +32,7 @@
     cursor: pointer;
 
     &:hover {
-      border-color: rgba(167, 165, 255, 0.3);
+      border-color: var(--color-primary-border-active);
       box-shadow: var(--shadow-md);
       transform: translateY(-1px);
     }

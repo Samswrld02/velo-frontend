@@ -89,6 +89,7 @@
     height: var(--space-2-5);
     border-radius: var(--radius-full);
     flex-shrink: 0;
+    background-color: var(--dot-color);
   }
 
   &__name {
@@ -111,7 +112,7 @@
   }
 
   &__total {
-    margin-top: var(--space-1);
+    padding: var(--space-1) var(--space-4) 0;
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
   }
@@ -162,6 +163,10 @@
 
   &--rotting {
     border-left: 3px solid var(--color-destructive);
+  }
+
+  &--dragging {
+    opacity: 0.5;
   }
 
   &__header {

@@ -35,7 +35,7 @@ export function PipelineColumn({
         <div className="pipeline-column__title-row">
           <div
             className="pipeline-column__color-dot"
-            style={{ backgroundColor: stage.color }}
+            style={{ '--dot-color': stage.color } as React.CSSProperties}
           />
           <span className="pipeline-column__name">{stage.name}</span>
         </div>
