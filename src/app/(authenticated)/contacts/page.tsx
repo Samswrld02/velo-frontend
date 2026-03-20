@@ -85,6 +85,7 @@ export default function ContactsPage() {
   const handleEdit = useCallback((contact: Contact) => { setEditingContact(contact); setSheetOpen(true); }, []);
   const handleDeleteClick = useCallback((contact: Contact) => { setDeletingContact(contact); setConfirmDeleteOpen(true); }, []);
   const handleDeleteConfirm = useCallback(() => { if (deletingContact) deleteMutation.mutate(deletingContact.id); }, [deletingContact, deleteMutation]);
+  const handleDeleteDialogChange = useCallback((open: boolean) => { setConfirmDeleteOpen(open); if (!open) setDeletingContact(null); }, []);
 
   if (!currentOrganization) {
     return <div className="contacts-page__loading"><p>Laden...</p></div>;
@@ -195,7 +196,7 @@ export default function ContactsPage() {
       <ContactSheet open={sheetOpen} onOpenChange={setSheetOpen} contact={editingContact} />
 
       {/* Delete confirmation dialog */}
-      <Dialog open={confirmDeleteOpen} onOpenChange={(open) => { setConfirmDeleteOpen(open); if (!open) setDeletingContact(null); }}>
+      <Dialog open={confirmDeleteOpen} onOpenChange={handleDeleteDialogChange}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>Contact verwijderen</DialogTitle>
