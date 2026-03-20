@@ -93,23 +93,25 @@ export function NewTicketSheet({
   );
 
   const handleInboxChange = useCallback(
-    (val: string) => {
-      setSelectedInbox(val);
+    (val: string | null) => {
+      if (val) setSelectedInbox(val);
     },
     [],
   );
 
   const handleContactValueChange = useCallback(
-    (val: string) => {
-      handleContactSelect(val);
+    (val: string | null) => {
+      if (val) handleContactSelect(val);
     },
     [handleContactSelect],
   );
 
   const handlePriorityChange = useCallback(
-    (val: string) => {
-      setPriority(val);
-      setPriorityAutoSet(false);
+    (val: string | null) => {
+      if (val) {
+        setPriority(val);
+        setPriorityAutoSet(false);
+      }
     },
     [],
   );

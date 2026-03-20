@@ -96,7 +96,7 @@
   &__snippet {
     font-size: var(--text-sm);
     @include truncate;
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 
   &__timestamp {

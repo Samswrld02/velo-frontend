@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { Search, Bell, LayoutGrid, Plus } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"

@@ -241,7 +241,7 @@
     justify-content: center;
     font-size: 0.625rem;
     font-weight: var(--font-weight-bold);
-    color: #000;
+    color: var(--color-primary-foreground);
 
     &--more {
       background: var(--color-surface-container-highest);
@@ -469,7 +469,7 @@
   &__desc {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 
   &__meta {

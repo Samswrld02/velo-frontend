@@ -125,7 +125,7 @@
   &__meta {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 
   &__logs {
@@ -229,7 +229,7 @@
   &__meta {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 }
 

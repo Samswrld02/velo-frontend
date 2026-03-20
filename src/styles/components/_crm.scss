@@ -106,7 +106,7 @@
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
     background: var(--color-muted);
-    padding: 1px 6px;
+    padding: 1px var(--space-1-5);
     border-radius: var(--radius-full);
   }
 
@@ -261,7 +261,7 @@
   &__label {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-bottom: 2px;
+    margin-bottom: var(--space-0-5);
   }
 
   &__value {
@@ -274,7 +274,7 @@
   &__subtitle {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 }
 
@@ -395,7 +395,7 @@
     height: 16px;
     color: var(--color-muted-foreground);
     flex-shrink: 0;
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 
   &__content {
@@ -417,7 +417,7 @@
   &__meta {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 
   &__date {
