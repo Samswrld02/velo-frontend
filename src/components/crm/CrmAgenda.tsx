@@ -15,6 +15,7 @@ import {
   EyeOff,
   Plus,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { CrmActivity } from "@/api/types";
 
 const TYPE_ICONS: Record<CrmActivity["activity_type"], React.ElementType> = {
@@ -177,9 +178,7 @@ export function CrmAgenda({
       {groups.map((group) => (
         <div key={group.key}>
           <h3
-            className={`agenda-group__title ${
-              group.key === "overdue" ? "agenda-group__title--overdue" : ""
-            }`}
+            className={cn("agenda-group__title", group.key === "overdue" && "agenda-group__title--overdue")}
           >
             {group.label} ({group.activities.length})
           </h3>
@@ -224,9 +223,7 @@ function AgendaActivityCard({
 
   return (
     <Card
-      className={`agenda-card ${
-        activity.is_completed ? "agenda-card--completed" : ""
-      }`}
+      className={cn("agenda-card", activity.is_completed && "agenda-card--completed")}
       onClick={handleCardClick}
     >
       <div onClick={handleCheckboxClick}>
@@ -235,9 +232,7 @@ function AgendaActivityCard({
       <Icon className="icon icon--sm icon--muted agenda-card__type-icon" />
       <div className="agenda-card__content">
         <p
-          className={`agenda-card__title ${
-            activity.is_completed ? "agenda-card__title--done" : ""
-          }`}
+          className={cn("agenda-card__title", activity.is_completed && "agenda-card__title--done")}
         >
           {activity.title}
         </p>

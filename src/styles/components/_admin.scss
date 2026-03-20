@@ -273,6 +273,87 @@
   }
 }
 
+// --- Inbox item ---
+.inbox-item {
+  border: 1px solid var(--glass-border-white);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  &__expand-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    @include transition(color);
+
+    &:hover {
+      color: var(--color-foreground);
+    }
+  }
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+  }
+
+  &__email {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    margin-top: var(--space-0-5);
+  }
+
+  &__setup {
+    border-top: 1px solid var(--glass-bg-white-subtle);
+    padding: var(--space-4);
+    background: var(--color-surface-raised);
+  }
+}
+
+// --- User list ---
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  &--scrollable {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    @include transition(background-color);
+
+    &:hover {
+      background: var(--glass-bg-white-faint);
+    }
+  }
+}
+
 // --- Organization logo ---
 .org-logo {
   width: 64px;

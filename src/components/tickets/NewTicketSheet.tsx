@@ -70,6 +70,8 @@ export function NewTicketSheet({
     return () => clearTimeout(timer);
   }, [open, contactSearch]);
 
+  const handleSubjectChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => { setSubject(e.target.value); }, []);
+  const handleDescriptionChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => { setDescription(e.target.value); }, []);
   const handleContactSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => { setContactSearch(e.target.value); }, []);
 
   const handleContactSelect = useCallback(
@@ -165,7 +167,7 @@ export function NewTicketSheet({
               Inbox
             </label>
             <Select value={selectedInbox} onValueChange={handleInboxChange}>
-              <SelectTrigger className="new-ticket-sheet__select">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder="Selecteer een inbox" />
               </SelectTrigger>
               <SelectContent>
@@ -190,7 +192,7 @@ export function NewTicketSheet({
               onChange={handleContactSearchChange}
             />
             <Select value={selectedContact} onValueChange={handleContactValueChange}>
-              <SelectTrigger className="new-ticket-sheet__select">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder={contactsLoading ? "Laden..." : "Selecteer een contact"} />
               </SelectTrigger>
               <SelectContent>
@@ -216,7 +218,7 @@ export function NewTicketSheet({
               type="text"
               className="new-ticket-sheet__input"
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={handleSubjectChange}
               placeholder="Korte beschrijving van het probleem"
               required
             />
@@ -231,7 +233,7 @@ export function NewTicketSheet({
             <textarea
               className="new-ticket-sheet__textarea"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={handleDescriptionChange}
               placeholder="Gedetailleerde beschrijving van het probleem"
               rows={5}
             />
@@ -244,7 +246,7 @@ export function NewTicketSheet({
               Prioriteit
             </label>
             <Select value={priority} onValueChange={handlePriorityChange}>
-              <SelectTrigger className="new-ticket-sheet__select">
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
@@ -114,11 +115,7 @@ function CronJobRow({ job }: { job: CronJob }) {
           <div className="row row--gap-2 row--center">
             <span className="cron-job__name">{job.name}</span>
             <span
-              className={`badge badge--pill ${
-                job.is_active
-                  ? "badge--active"
-                  : "badge--inactive"
-              }`}
+              className={cn("badge badge--pill", job.is_active ? "badge--active" : "badge--inactive")}
             >
               {job.is_active ? "Actief" : "Inactief"}
             </span>
@@ -165,7 +162,7 @@ function CronJobRow({ job }: { job: CronJob }) {
             title="Nu uitvoeren"
           >
             <RefreshCw
-              className={`icon icon--sm ${triggerMutation.isPending ? "icon--spin" : ""}`}
+              className={cn("icon icon--sm", triggerMutation.isPending && "icon--spin")}
             />
           </Button>
         </div>

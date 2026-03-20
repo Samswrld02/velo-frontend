@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Shield } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   getSlaPolicies,
@@ -203,11 +204,7 @@ function SlaPolicyRow({
           <div className="row row--gap-2 row--center">
             <span className="sla-policy__name">{policy.name}</span>
             <span
-              className={`badge badge--pill ${
-                policy.is_active
-                  ? "badge--active"
-                  : "badge--inactive"
-              }`}
+              className={cn("badge badge--pill", policy.is_active ? "badge--active" : "badge--inactive")}
             >
               {policy.is_active ? "Actief" : "Inactief"}
             </span>
@@ -235,7 +232,7 @@ function SlaPolicyRow({
             disabled={toggleMutation.isPending}
             title={policy.is_active ? "Deactiveren" : "Activeren"}
           >
-            <Shield className={`icon icon--sm ${policy.is_active ? "icon--success" : "icon--muted"}`} />
+            <Shield className={cn("icon icon--sm", policy.is_active ? "icon--success" : "icon--muted")} />
           </Button>
           <Button variant="ghost" size="sm" onClick={handleEdit} title="Bewerken">
             <Pencil className="icon icon--sm" />

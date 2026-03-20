@@ -94,7 +94,7 @@
     align-items: center;
     border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
     border-top: 1px solid var(--glass-border-white);
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--glass-bg-white-faint);
     padding: var(--space-4);
 
     .card--sm & {

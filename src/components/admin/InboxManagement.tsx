@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -118,7 +119,7 @@ function InboxItem({
               disabled={syncMutationIsPending}
             >
               <RefreshCw
-                className={`icon icon--sm ${syncMutationIsPending ? "icon--spin" : ""}`}
+                className={cn("icon icon--sm", syncMutationIsPending && "icon--spin")}
               />
             </Button>
           )}

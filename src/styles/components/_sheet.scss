@@ -231,12 +231,13 @@
     }
   }
 
-  &__select {
-    background: var(--color-input-surface) !important;
-    border: 1px solid var(--glass-border-white) !important;
-    border-radius: var(--radius-lg) !important;
-    height: 2.75rem !important;
-    padding: 0 var(--space-4) !important;
+  // Override select-trigger base styles via descendant selector for higher specificity
+  .select-trigger {
+    background: var(--color-input-surface);
+    border: 1px solid var(--glass-border-white);
+    border-radius: var(--radius-lg);
+    height: 2.75rem;
+    padding: 0 var(--space-4);
   }
 
   &__hint {
