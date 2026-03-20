@@ -46,6 +46,111 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 
+function OrgRow({
+  org,
+  onLogoClick,
+  onUsersOpen,
+  onEditOpen,
+  onDeleteOpen,
+}: {
+  org: Organization;
+  onLogoClick: (orgId: string) => void;
+  onUsersOpen: (org: Organization) => void;
+  onEditOpen: (org: Organization) => void;
+  onDeleteOpen: (org: Organization) => void;
+}) {
+  const handleLogoClick = useCallback(() => onLogoClick(org.id), [onLogoClick, org.id]);
+  const handleUsersOpen = useCallback(() => onUsersOpen(org), [onUsersOpen, org]);
+  const handleEditOpen = useCallback(() => onEditOpen(org), [onEditOpen, org]);
+  const handleDeleteOpen = useCallback(() => onDeleteOpen(org), [onDeleteOpen, org]);
+
+  return (
+    <TableRow>
+      <TableCell>
+        {org.logo_url ? (
+          <img
+            src={org.logo_url}
+            alt={org.name}
+            className="org-logo"
+          />
+        ) : (
+          <div className="org-logo org-logo--placeholder">
+            {org.name.charAt(0).toUpperCase()}
+          </div>
+        )}
+      </TableCell>
+      <TableCell className="table__cell--bold">{org.name}</TableCell>
+      <TableCell>{org.email ?? "—"}</TableCell>
+      <TableCell>{org.external_ref ?? "—"}</TableCell>
+      <TableCell className="table__cell--right">
+        <div className="row row--end row--gap-1 row--center">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title="Logo uploaden"
+            onClick={handleLogoClick}
+          >
+            <Upload className="icon icon--sm" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title="Gebruikers beheren"
+            onClick={handleUsersOpen}
+          >
+            <UserPlus className="icon icon--sm" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title="Bewerken"
+            onClick={handleEditOpen}
+          >
+            <Pencil className="icon icon--sm" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title="Verwijderen"
+            onClick={handleDeleteOpen}
+          >
+            <Trash2 className="icon icon--sm" />
+          </Button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}
+
+function OrgMemberItem({
+  user,
+  onRemoveUser,
+  disabled,
+}: {
+  user: User;
+  onRemoveUser: (userId: string) => void;
+  disabled: boolean;
+}) {
+  const handleRemove = useCallback(() => onRemoveUser(user.id), [onRemoveUser, user.id]);
+
+  return (
+    <div className="user-list__item">
+      <span>
+        {user.name} ({user.email})
+      </span>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Verwijderen uit organisatie"
+        onClick={handleRemove}
+        disabled={disabled}
+      >
+        <UserMinus className="icon icon--sm" />
+      </Button>
+    </div>
+  );
+}
+
 export function OrganizationManagement() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
@@ -384,60 +489,14 @@ export function OrganizationManagement() {
             </TableHeader>
             <TableBody>
               {orgs.map((org) => (
-                <TableRow key={org.id}>
-                  <TableCell>
-                    {org.logo_url ? (
-                      <img
-                        src={org.logo_url}
-                        alt={org.name}
-                        className="org-logo"
-                      />
-                    ) : (
-                      <div className="org-logo org-logo--placeholder">
-                        {org.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="table__cell--bold">{org.name}</TableCell>
-                  <TableCell>{org.email ?? "—"}</TableCell>
-                  <TableCell>{org.external_ref ?? "—"}</TableCell>
-                  <TableCell className="table__cell--right">
-                    <div className="row row--end row--gap-1 row--center">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        title="Logo uploaden"
-                        onClick={() => handleLogoClick(org.id)}
-                      >
-                        <Upload className="icon icon--sm" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        title="Gebruikers beheren"
-                        onClick={() => handleUsersOpen(org)}
-                      >
-                        <UserPlus className="icon icon--sm" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        title="Bewerken"
-                        onClick={() => handleEditOpen(org)}
-                      >
-                        <Pencil className="icon icon--sm" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        title="Verwijderen"
-                        onClick={() => handleDeleteOpen(org)}
-                      >
-                        <Trash2 className="icon icon--sm" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
+                <OrgRow
+                  key={org.id}
+                  org={org}
+                  onLogoClick={handleLogoClick}
+                  onUsersOpen={handleUsersOpen}
+                  onEditOpen={handleEditOpen}
+                  onDeleteOpen={handleDeleteOpen}
+                />
               ))}
             </TableBody>
           </Table>
@@ -622,23 +681,12 @@ export function OrganizationManagement() {
             {orgMembers && orgMembers.length > 0 && (
               <div className="user-list user-list--scrollable">
                 {orgMembers.map((user: User) => (
-                  <div
+                  <OrgMemberItem
                     key={user.id}
-                    className="user-list__item"
-                  >
-                    <span>
-                      {user.name} ({user.email})
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Verwijderen uit organisatie"
-                      onClick={() => handleRemoveUser(user.id)}
-                      disabled={removeUserMutation.isPending}
-                    >
-                      <UserMinus className="icon icon--sm" />
-                    </Button>
-                  </div>
+                    user={user}
+                    onRemoveUser={handleRemoveUser}
+                    disabled={removeUserMutation.isPending}
+                  />
                 ))}
               </div>
             )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, memo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -56,6 +56,47 @@ const MATCH_TYPE_LABELS: Record<EmailBlockPattern["match_type"], string> = {
   exact: "Exact",
   regex: "Regex",
 };
+
+interface PatternActionsProps {
+  pattern: EmailBlockPattern;
+  onEdit: (pattern: EmailBlockPattern) => void;
+  onDelete: (pattern: EmailBlockPattern) => void;
+}
+
+const PatternActions = memo(function PatternActions({
+  pattern,
+  onEdit,
+  onDelete,
+}: PatternActionsProps) {
+  const handleEdit = useCallback(() => {
+    onEdit(pattern);
+  }, [onEdit, pattern]);
+
+  const handleDelete = useCallback(() => {
+    onDelete(pattern);
+  }, [onDelete, pattern]);
+
+  return (
+    <div className="row row--end row--gap-1 row--center">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Bewerken"
+        onClick={handleEdit}
+      >
+        <Pencil className="icon icon--sm" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Verwijderen"
+        onClick={handleDelete}
+      >
+        <Trash2 className="icon icon--sm" />
+      </Button>
+    </div>
+  );
+});
 
 export function EmailBlockPatterns() {
   const queryClient = useQueryClient();
@@ -261,24 +302,11 @@ export function EmailBlockPatterns() {
                   </Badge>
                 </TableCell>
                 <TableCell className="table__cell--right">
-                  <div className="row row--end row--gap-1 row--center">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Bewerken"
-                      onClick={() => handleEditOpen(pattern)}
-                    >
-                      <Pencil className="icon icon--sm" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Verwijderen"
-                      onClick={() => handleDeleteOpen(pattern)}
-                    >
-                      <Trash2 className="icon icon--sm" />
-                    </Button>
-                  </div>
+                  <PatternActions
+                    pattern={pattern}
+                    onEdit={handleEditOpen}
+                    onDelete={handleDeleteOpen}
+                  />
                 </TableCell>
               </TableRow>
             ))}

@@ -34,6 +34,45 @@ import {
 } from "@/components/ui/alert-dialog";
 import { EmailTemplateEditor } from "./EmailTemplateEditor";
 
+function TemplateRowActions({
+  template,
+  onEdit,
+  onDelete,
+}: {
+  template: EmailTemplate;
+  onEdit: (template: EmailTemplate) => void;
+  onDelete: (template: EmailTemplate) => void;
+}) {
+  const handleEdit = useCallback(() => {
+    onEdit(template);
+  }, [onEdit, template]);
+
+  const handleDelete = useCallback(() => {
+    onDelete(template);
+  }, [onDelete, template]);
+
+  return (
+    <div className="row row--end row--gap-1 row--center">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Bewerken"
+        onClick={handleEdit}
+      >
+        <Pencil className="icon icon--sm" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Verwijderen"
+        onClick={handleDelete}
+      >
+        <Trash2 className="icon icon--sm" />
+      </Button>
+    </div>
+  );
+}
+
 export function EmailTemplateManager() {
   const queryClient = useQueryClient();
   const [showEditor, setShowEditor] = useState(false);
@@ -196,24 +235,11 @@ export function EmailTemplateManager() {
                   </span>
                 </TableCell>
                 <TableCell className="table__cell--right">
-                  <div className="row row--end row--gap-1 row--center">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Bewerken"
-                      onClick={() => handleEditClick(template)}
-                    >
-                      <Pencil className="icon icon--sm" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Verwijderen"
-                      onClick={() => handleDeleteOpen(template)}
-                    >
-                      <Trash2 className="icon icon--sm" />
-                    </Button>
-                  </div>
+                  <TemplateRowActions
+                    template={template}
+                    onEdit={handleEditClick}
+                    onDelete={handleDeleteOpen}
+                  />
                 </TableCell>
               </TableRow>
             ))}

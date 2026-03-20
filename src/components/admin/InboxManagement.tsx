@@ -57,6 +57,134 @@ import {
 } from "@/components/ui/alert-dialog";
 import { InboxSetupGuide } from "./InboxSetupGuide";
 
+function InboxItem({
+  inbox,
+  expandedId,
+  syncMutationIsPending,
+  onToggleExpand,
+  onSyncGmail,
+  onUsersOpen,
+  onEditOpen,
+  onDeleteOpen,
+}: {
+  inbox: Inbox;
+  expandedId: string | null;
+  syncMutationIsPending: boolean;
+  onToggleExpand: (id: string) => void;
+  onSyncGmail: (id: string) => void;
+  onUsersOpen: (id: string) => void;
+  onEditOpen: (inbox: Inbox) => void;
+  onDeleteOpen: (inbox: Inbox) => void;
+}) {
+  const handleSyncGmail = useCallback(() => onSyncGmail(inbox.id), [onSyncGmail, inbox.id]);
+  const handleUsersOpen = useCallback(() => onUsersOpen(inbox.id), [onUsersOpen, inbox.id]);
+  const handleEditOpen = useCallback(() => onEditOpen(inbox), [onEditOpen, inbox]);
+  const handleDeleteOpen = useCallback(() => onDeleteOpen(inbox), [onDeleteOpen, inbox]);
+
+  return (
+    <div className="inbox-item">
+      <div className="inbox-item__header">
+        <button
+          type="button"
+          onClick={() => onToggleExpand(inbox.id)}
+          className="inbox-item__expand-btn"
+        >
+          {expandedId === inbox.id ? (
+            <ChevronDown className="icon icon--sm" />
+          ) : (
+            <ChevronRight className="icon icon--sm" />
+          )}
+        </button>
+        <div className="inbox-item__info">
+          <div className="row row--gap-2 row--center">
+            <span className="inbox-item__name">{inbox.name}</span>
+            <Badge variant={inbox.is_active ? "outline" : "destructive"}>
+              {inbox.is_active ? "Actief" : "Inactief"}
+            </Badge>
+            <Badge variant="secondary">{inbox.connection_type}</Badge>
+          </div>
+          <p className="inbox-item__email">
+            {inbox.email_address}
+          </p>
+        </div>
+        <div className="row row--gap-1 row--center">
+          {inbox.connection_type === "gmail" && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              title="Gmail synchroniseren"
+              onClick={handleSyncGmail}
+              disabled={syncMutationIsPending}
+            >
+              <RefreshCw
+                className={`icon icon--sm ${syncMutationIsPending ? "icon--spin" : ""}`}
+              />
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title="Gebruikers beheren"
+            onClick={handleUsersOpen}
+          >
+            <UserPlus className="icon icon--sm" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title="Bewerken"
+            onClick={handleEditOpen}
+          >
+            <Pencil className="icon icon--sm" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title="Verwijderen"
+            onClick={handleDeleteOpen}
+          >
+            <Trash2 className="icon icon--sm" />
+          </Button>
+        </div>
+      </div>
+      {expandedId === inbox.id && (
+        <div className="inbox-item__setup">
+          <InboxSetupGuide inbox={inbox} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InboxUserItem({
+  user,
+  onRemoveUser: onRemoveUserProp,
+  removeUserIsPending,
+}: {
+  user: User;
+  onRemoveUser: (userId: string) => void;
+  removeUserIsPending: boolean;
+}) {
+  const handleRemoveUser = useCallback(() => onRemoveUserProp(user.id), [onRemoveUserProp, user.id]);
+
+  return (
+    <div className="user-list__item">
+      <span>
+        {user.name} ({user.email})
+      </span>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Verwijderen"
+        onClick={handleRemoveUser}
+        disabled={removeUserIsPending}
+      >
+        <UserMinus className="icon icon--sm" />
+      </Button>
+    </div>
+  );
+}
+
 export function InboxManagement() {
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
@@ -341,77 +469,17 @@ export function InboxManagement() {
       ) : (
         <div className="stack stack--gap-2">
           {inboxes.map((inbox) => (
-            <div key={inbox.id} className="inbox-item">
-              <div className="inbox-item__header">
-                <button
-                  type="button"
-                  onClick={() => handleToggleExpand(inbox.id)}
-                  className="inbox-item__expand-btn"
-                >
-                  {expandedId === inbox.id ? (
-                    <ChevronDown className="icon icon--sm" />
-                  ) : (
-                    <ChevronRight className="icon icon--sm" />
-                  )}
-                </button>
-                <div className="inbox-item__info">
-                  <div className="row row--gap-2 row--center">
-                    <span className="inbox-item__name">{inbox.name}</span>
-                    <Badge variant={inbox.is_active ? "outline" : "destructive"}>
-                      {inbox.is_active ? "Actief" : "Inactief"}
-                    </Badge>
-                    <Badge variant="secondary">{inbox.connection_type}</Badge>
-                  </div>
-                  <p className="inbox-item__email">
-                    {inbox.email_address}
-                  </p>
-                </div>
-                <div className="row row--gap-1 row--center">
-                  {inbox.connection_type === "gmail" && (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Gmail synchroniseren"
-                      onClick={() => handleSyncGmail(inbox.id)}
-                      disabled={syncMutation.isPending}
-                    >
-                      <RefreshCw
-                        className={`icon icon--sm ${syncMutation.isPending ? "icon--spin" : ""}`}
-                      />
-                    </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    title="Gebruikers beheren"
-                    onClick={() => handleUsersOpen(inbox.id)}
-                  >
-                    <UserPlus className="icon icon--sm" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    title="Bewerken"
-                    onClick={() => handleEditOpen(inbox)}
-                  >
-                    <Pencil className="icon icon--sm" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    title="Verwijderen"
-                    onClick={() => handleDeleteOpen(inbox)}
-                  >
-                    <Trash2 className="icon icon--sm" />
-                  </Button>
-                </div>
-              </div>
-              {expandedId === inbox.id && (
-                <div className="inbox-item__setup">
-                  <InboxSetupGuide inbox={inbox} />
-                </div>
-              )}
-            </div>
+            <InboxItem
+              key={inbox.id}
+              inbox={inbox}
+              expandedId={expandedId}
+              syncMutationIsPending={syncMutation.isPending}
+              onToggleExpand={handleToggleExpand}
+              onSyncGmail={handleSyncGmail}
+              onUsersOpen={handleUsersOpen}
+              onEditOpen={handleEditOpen}
+              onDeleteOpen={handleDeleteOpen}
+            />
           ))}
         </div>
       )}
@@ -554,23 +622,12 @@ export function InboxManagement() {
             {inboxUsers && inboxUsers.length > 0 ? (
               <div className="user-list user-list--scrollable">
                 {inboxUsers.map((user: User) => (
-                  <div
+                  <InboxUserItem
                     key={user.id}
-                    className="user-list__item"
-                  >
-                    <span>
-                      {user.name} ({user.email})
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Verwijderen"
-                      onClick={() => handleRemoveUser(user.id)}
-                      disabled={removeUserMutation.isPending}
-                    >
-                      <UserMinus className="icon icon--sm" />
-                    </Button>
-                  </div>
+                    user={user}
+                    onRemoveUser={handleRemoveUser}
+                    removeUserIsPending={removeUserMutation.isPending}
+                  />
                 ))}
               </div>
             ) : (

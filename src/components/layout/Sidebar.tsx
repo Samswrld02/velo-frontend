@@ -91,6 +91,25 @@ function getInitials(name: string): string {
   )
 }
 
+function OrgSwitchItem({
+  org,
+  isActive,
+  onSwitch,
+}: {
+  org: Organization;
+  isActive: boolean;
+  onSwitch: (org: Organization) => void;
+}) {
+  const handleClick = useCallback(() => onSwitch(org), [onSwitch, org]);
+
+  return (
+    <DropdownMenuItem onClick={handleClick}>
+      {isActive && "✓ "}
+      {org.name}
+    </DropdownMenuItem>
+  );
+}
+
 export function Sidebar() {
   const pathname = usePathname()
   const { user, isAdmin, logout } = useAuth()
@@ -135,13 +154,12 @@ export function Sidebar() {
           {organizations.length > 1 && (
             <DropdownMenuContent align="start" side="right" sideOffset={8}>
               {organizations.map((org) => (
-                <DropdownMenuItem
+                <OrgSwitchItem
                   key={org.id}
-                  onClick={() => handleSwitchOrg(org)}
-                >
-                  {org.id === currentOrganization?.id && "✓ "}
-                  {org.name}
-                </DropdownMenuItem>
+                  org={org}
+                  isActive={org.id === currentOrganization?.id}
+                  onSwitch={handleSwitchOrg}
+                />
               ))}
             </DropdownMenuContent>
           )}

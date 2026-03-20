@@ -12,6 +12,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+function InboxEditButton({
+  inbox,
+  onEdit,
+}: {
+  inbox: Inbox;
+  onEdit: (inbox: Inbox) => void;
+}) {
+  const handleClick = useCallback(() => {
+    onEdit(inbox);
+  }, [inbox, onEdit]);
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      onClick={handleClick}
+    >
+      <Pencil className="icon icon--sm" />
+    </Button>
+  );
+}
+
 export function DiscordHooksManager() {
   const queryClient = useQueryClient();
   const { currentOrganization } = useOrganization();
@@ -187,13 +209,7 @@ export function DiscordHooksManager() {
                       </Button>
                     </div>
                   ) : (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => handleEditInbox(inbox)}
-                    >
-                      <Pencil className="icon icon--sm" />
-                    </Button>
+                    <InboxEditButton inbox={inbox} onEdit={handleEditInbox} />
                   )}
                 </div>
                 {editingInboxId === inbox.id ? (

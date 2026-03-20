@@ -52,6 +52,43 @@ import {
 } from "@/components/ui/alert-dialog";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 
+function UserActions({
+  user,
+  currentUserId,
+  onEdit,
+  onDeactivate,
+}: {
+  user: User;
+  currentUserId: string | undefined;
+  onEdit: (user: User) => void;
+  onDeactivate: (user: User) => void;
+}) {
+  const handleEdit = useCallback(() => onEdit(user), [onEdit, user]);
+  const handleDeactivate = useCallback(() => onDeactivate(user), [onDeactivate, user]);
+
+  return (
+    <div className="row row--end row--gap-1 row--center">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Bewerken"
+        onClick={handleEdit}
+      >
+        <Pencil className="icon icon--sm" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Deactiveren"
+        onClick={handleDeactivate}
+        disabled={user.id === currentUserId}
+      >
+        <UserX className="icon icon--sm" />
+      </Button>
+    </div>
+  );
+}
+
 export function UserManagement() {
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
@@ -282,25 +319,12 @@ export function UserManagement() {
                     </Badge>
                   </TableCell>
                   <TableCell className="table__cell--right">
-                    <div className="row row--end row--gap-1 row--center">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        title="Bewerken"
-                        onClick={() => handleEditOpen(user)}
-                      >
-                        <Pencil className="icon icon--sm" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        title="Deactiveren"
-                        onClick={() => handleDeactivateOpen(user)}
-                        disabled={user.id === currentUser?.id}
-                      >
-                        <UserX className="icon icon--sm" />
-                      </Button>
-                    </div>
+                    <UserActions
+                      user={user}
+                      currentUserId={currentUser?.id}
+                      onEdit={handleEditOpen}
+                      onDeactivate={handleDeactivateOpen}
+                    />
                   </TableCell>
                 </TableRow>
               ))}

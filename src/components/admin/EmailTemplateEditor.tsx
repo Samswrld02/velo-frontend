@@ -8,6 +8,53 @@ import { Badge } from "@/components/ui/badge";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 import type { EmailTemplate } from "@/api/types";
 
+function VariableBadge({
+  variable,
+  isActive,
+  onToggle,
+}: {
+  variable: string;
+  isActive: boolean;
+  onToggle: (variable: string) => void;
+}) {
+  const handleClick = useCallback(() => {
+    onToggle(variable);
+  }, [onToggle, variable]);
+
+  return (
+    <Badge
+      variant={isActive ? "default" : "outline"}
+      className="badge--clickable"
+      onClick={handleClick}
+    >
+      {`{${variable}}`}
+    </Badge>
+  );
+}
+
+function InsertVariableButton({
+  variable,
+  onInsert,
+}: {
+  variable: string;
+  onInsert: (variable: string) => void;
+}) {
+  const handleClick = useCallback(() => {
+    onInsert(variable);
+  }, [onInsert, variable]);
+
+  return (
+    <Button
+      variant="ghost"
+      size="xs"
+      onClick={handleClick}
+      title={`Voeg {${variable}} toe aan onderwerp`}
+    >
+      + {`{${variable}}`}
+    </Button>
+  );
+}
+
 const COMMON_VARIABLES = [
   "ticket_number",
   "subject",
@@ -110,27 +157,21 @@ export function EmailTemplateEditor({
         <Label>Beschikbare variabelen</Label>
         <div className="row row--wrap row--gap-1">
           {COMMON_VARIABLES.map((v) => (
-            <Badge
+            <VariableBadge
               key={v}
-              variant={variables.includes(v) ? "default" : "outline"}
-              className="badge--clickable"
-              onClick={() => handleToggleVariable(v)}
-            >
-              {`{${v}}`}
-            </Badge>
+              variable={v}
+              isActive={variables.includes(v)}
+              onToggle={handleToggleVariable}
+            />
           ))}
         </div>
         <div className="row row--wrap row--gap-1">
           {variables.map((v) => (
-            <Button
+            <InsertVariableButton
               key={v}
-              variant="ghost"
-              size="xs"
-              onClick={() => handleInsertVariable(v)}
-              title={`Voeg {${v}} toe aan onderwerp`}
-            >
-              + {`{${v}}`}
-            </Button>
+              variable={v}
+              onInsert={handleInsertVariable}
+            />
           ))}
         </div>
       </div>

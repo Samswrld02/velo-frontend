@@ -201,53 +201,13 @@ export default function KoppelingenPage() {
         ) : (
           <div className="koppelingen-grid">
             {gmailInboxes.map((inbox) => (
-              <Card key={inbox.id}>
-                <CardHeader className="integration-card__header">
-                  <div className="integration-card__info">
-                    <CardTitle className="integration-card__title">
-                      <Mail />
-                      {inbox.name}
-                    </CardTitle>
-                    <CardDescription className="integration-card__description">
-                      {inbox.email_address}
-                    </CardDescription>
-                  </div>
-                  <Badge
-                    variant={inbox.gmail_connected ? "default" : "secondary"}
-                  >
-                    {inbox.gmail_connected ? "Verbonden" : "Niet verbonden"}
-                  </Badge>
-                </CardHeader>
-                <CardContent className="integration-card__actions">
-                  {inbox.gmail_connected ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={syncMutation.isPending}
-                      onClick={() => handleSyncGmail(inbox.id)}
-                    >
-                      <RefreshCw
-                        className={syncMutation.isPending ? "koppelingen-page__spin-icon" : ""}
-                      />
-                      Synchroniseren
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      onClick={() => handleConnectGmail(inbox)}
-                    >
-                      <ExternalLink />
-                      Verbinden
-                    </Button>
-                  )}
-                  {inbox.last_synced_at && (
-                    <span className="integration-card__sync-time">
-                      Laatste sync:{" "}
-                      {new Date(inbox.last_synced_at).toLocaleString("nl-NL")}
-                    </span>
-                  )}
-                </CardContent>
-              </Card>
+              <GmailInboxCard
+                key={inbox.id}
+                inbox={inbox}
+                isSyncing={syncMutation.isPending}
+                onSync={handleSyncGmail}
+                onConnect={handleConnectGmail}
+              />
             ))}
           </div>
         )}
@@ -304,5 +264,63 @@ export default function KoppelingenPage() {
         </Card>
       </section>
     </div>
+  );
+}
+
+function GmailInboxCard({
+  inbox,
+  isSyncing,
+  onSync,
+  onConnect,
+}: {
+  inbox: Inbox;
+  isSyncing: boolean;
+  onSync: (inboxId: string) => void;
+  onConnect: (inbox: Inbox) => void;
+}) {
+  const handleSync = useCallback(() => { onSync(inbox.id); }, [onSync, inbox.id]);
+  const handleConnect = useCallback(() => { onConnect(inbox); }, [onConnect, inbox]);
+
+  return (
+    <Card>
+      <CardHeader className="integration-card__header">
+        <div className="integration-card__info">
+          <CardTitle className="integration-card__title">
+            <Mail />
+            {inbox.name}
+          </CardTitle>
+          <CardDescription className="integration-card__description">
+            {inbox.email_address}
+          </CardDescription>
+        </div>
+        <Badge variant={inbox.gmail_connected ? "default" : "secondary"}>
+          {inbox.gmail_connected ? "Verbonden" : "Niet verbonden"}
+        </Badge>
+      </CardHeader>
+      <CardContent className="integration-card__actions">
+        {inbox.gmail_connected ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isSyncing}
+            onClick={handleSync}
+          >
+            <RefreshCw className={isSyncing ? "koppelingen-page__spin-icon" : ""} />
+            Synchroniseren
+          </Button>
+        ) : (
+          <Button size="sm" onClick={handleConnect}>
+            <ExternalLink />
+            Verbinden
+          </Button>
+        )}
+        {inbox.last_synced_at && (
+          <span className="integration-card__sync-time">
+            Laatste sync:{" "}
+            {new Date(inbox.last_synced_at).toLocaleString("nl-NL")}
+          </span>
+        )}
+      </CardContent>
+    </Card>
   );
 }

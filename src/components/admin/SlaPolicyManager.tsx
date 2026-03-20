@@ -104,6 +104,58 @@ function formToInput(form: PolicyFormState): SlaPolicyInput {
   };
 }
 
+function SlaOverrideRow({
+  priority,
+  overrideValues,
+  onOverrideChange,
+}: {
+  priority: string;
+  overrideValues: { response_time_hours: string; resolution_time_hours: string };
+  onOverrideChange: (priority: string, field: "response_time_hours" | "resolution_time_hours", value: string) => void;
+}) {
+  const handleResponseChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      onOverrideChange(priority, "response_time_hours", e.target.value);
+    },
+    [onOverrideChange, priority],
+  );
+
+  const handleResolutionChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      onOverrideChange(priority, "resolution_time_hours", e.target.value);
+    },
+    [onOverrideChange, priority],
+  );
+
+  return (
+    <tr className="sla-overrides-table__row">
+      <td className="sla-overrides-table__cell sla-overrides-table__cell--label">
+        {PRIORITY_LABELS[priority]}
+      </td>
+      <td className="sla-overrides-table__cell">
+        <Input
+          type="number"
+          min="0"
+          step="0.5"
+          value={overrideValues.response_time_hours}
+          onChange={handleResponseChange}
+          placeholder="—"
+        />
+      </td>
+      <td className="sla-overrides-table__cell">
+        <Input
+          type="number"
+          min="0"
+          step="0.5"
+          value={overrideValues.resolution_time_hours}
+          onChange={handleResolutionChange}
+          placeholder="—"
+        />
+      </td>
+    </tr>
+  );
+}
+
 function SlaPolicyRow({
   policy,
   onEdit,
@@ -325,6 +377,31 @@ export function SlaPolicyManager() {
     [],
   );
 
+  const handleNameChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      handleFieldChange("name", e.target.value);
+    },
+    [handleFieldChange],
+  );
+
+  const handleResponseTimeChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      handleFieldChange("response_time_hours", e.target.value);
+    },
+    [handleFieldChange],
+  );
+
+  const handleResolutionTimeChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      handleFieldChange("resolution_time_hours", e.target.value);
+    },
+    [handleFieldChange],
+  );
+
+  const handleCancelDelete = useCallback(() => {
+    setDeleteDialogOpen(false);
+  }, []);
+
   if (!isAdmin) return null;
 
   const isSaving = createMutation.isPending || updateMutation.isPending;
@@ -373,7 +450,7 @@ export function SlaPolicyManager() {
               <Input
                 id="sla-name"
                 value={form.name}
-                onChange={(e) => handleFieldChange("name", e.target.value)}
+                onChange={handleNameChange}
                 placeholder="Bijv. Standaard SLA"
                 required
               />
@@ -388,9 +465,7 @@ export function SlaPolicyManager() {
                   min="0"
                   step="0.5"
                   value={form.response_time_hours}
-                  onChange={(e) =>
-                    handleFieldChange("response_time_hours", e.target.value)
-                  }
+                  onChange={handleResponseTimeChange}
                   placeholder="Bijv. 4"
                 />
               </div>
@@ -402,9 +477,7 @@ export function SlaPolicyManager() {
                   min="0"
                   step="0.5"
                   value={form.resolution_time_hours}
-                  onChange={(e) =>
-                    handleFieldChange("resolution_time_hours", e.target.value)
-                  }
+                  onChange={handleResolutionTimeChange}
                   placeholder="Bijv. 24"
                 />
               </div>
@@ -432,35 +505,12 @@ export function SlaPolicyManager() {
                   </thead>
                   <tbody>
                     {PRIORITIES.map((priority) => (
-                      <tr key={priority} className="sla-overrides-table__row">
-                        <td className="sla-overrides-table__cell sla-overrides-table__cell--label">
-                          {PRIORITY_LABELS[priority]}
-                        </td>
-                        <td className="sla-overrides-table__cell">
-                          <Input
-                            type="number"
-                            min="0"
-                            step="0.5"
-                            value={form.priority_overrides[priority].response_time_hours}
-                            onChange={(e) =>
-                              handleOverrideChange(priority, "response_time_hours", e.target.value)
-                            }
-                            placeholder="—"
-                          />
-                        </td>
-                        <td className="sla-overrides-table__cell">
-                          <Input
-                            type="number"
-                            min="0"
-                            step="0.5"
-                            value={form.priority_overrides[priority].resolution_time_hours}
-                            onChange={(e) =>
-                              handleOverrideChange(priority, "resolution_time_hours", e.target.value)
-                            }
-                            placeholder="—"
-                          />
-                        </td>
-                      </tr>
+                      <SlaOverrideRow
+                        key={priority}
+                        priority={priority}
+                        overrideValues={form.priority_overrides[priority]}
+                        onOverrideChange={handleOverrideChange}
+                      />
                     ))}
                   </tbody>
                 </table>
@@ -489,7 +539,7 @@ export function SlaPolicyManager() {
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}
+              onClick={handleCancelDelete}
             >
               Annuleren
             </Button>

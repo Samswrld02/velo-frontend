@@ -86,6 +86,7 @@ export default function ContactsPage() {
   const handleDeleteClick = useCallback((contact: Contact) => { setDeletingContact(contact); setConfirmDeleteOpen(true); }, []);
   const handleDeleteConfirm = useCallback(() => { if (deletingContact) deleteMutation.mutate(deletingContact.id); }, [deletingContact, deleteMutation]);
   const handleDeleteDialogChange = useCallback((open: boolean) => { setConfirmDeleteOpen(open); if (!open) setDeletingContact(null); }, []);
+  const handleCancelDelete = useCallback(() => { setConfirmDeleteOpen(false); }, []);
 
   if (!currentOrganization) {
     return <div className="contacts-page__loading"><p>Laden...</p></div>;
@@ -205,7 +206,7 @@ export default function ContactsPage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmDeleteOpen(false)}>Annuleren</Button>
+            <Button variant="outline" onClick={handleCancelDelete}>Annuleren</Button>
             <Button variant="destructive" onClick={handleDeleteConfirm} disabled={deleteMutation.isPending}>
               {deleteMutation.isPending ? "Verwijderen..." : "Verwijderen"}
             </Button>
