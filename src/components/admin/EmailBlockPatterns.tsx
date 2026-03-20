@@ -217,14 +217,34 @@ export function EmailBlockPatterns() {
   );
 
   return (
-    <div className="stack stack--gap-4">
-      <div className="row row--between row--center">
-        <h2 className="heading-3">E-mail blokkeerpatronen</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuw patroon
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Blokkeerpatronen</h2>
+          <p className="admin-section__subtitle">Filter ongewenste e-mailadressen</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuw patroon
+          </Button>
+        </div>
       </div>
+
+      {patterns && patterns.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Patronen</span>
+            <span className="admin-kpi-tile__value">{patterns.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {patterns.filter((p) => p.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>

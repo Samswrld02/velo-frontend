@@ -135,10 +135,22 @@ export function EmailTemplateManager() {
 
   if (showEditor) {
     return (
-      <div className="stack stack--gap-4">
-        <h2 className="heading-3">
-          {editTemplate ? "Template bewerken" : "Nieuwe template"}
-        </h2>
+      <div className="stack stack--gap-6">
+        <div className="admin-section__header">
+          <div>
+            <h2 className="admin-section__title">
+              {editTemplate ? "Template bewerken" : "Nieuwe template"}
+            </h2>
+            <p className="admin-section__subtitle">
+              {editTemplate ? "Wijzig de template-inhoud en instellingen" : "Maak een nieuwe e-mailtemplate aan"}
+            </p>
+          </div>
+          <div className="admin-section__actions">
+            <Button variant="outline" size="sm" onClick={handleEditorCancel}>
+              Annuleren
+            </Button>
+          </div>
+        </div>
         <EmailTemplateEditor
           template={editTemplate}
           onSave={handleEditorSave}
@@ -150,14 +162,28 @@ export function EmailTemplateManager() {
   }
 
   return (
-    <div className="stack stack--gap-4">
-      <div className="row row--between row--center">
-        <h2 className="heading-3">E-mailtemplates</h2>
-        <Button size="sm" onClick={handleNewClick}>
-          <Plus className="icon icon--sm" />
-          Nieuwe template
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">E-mailtemplates</h2>
+          <p className="admin-section__subtitle">Beheer herbruikbare e-mailtemplates</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleNewClick}>
+            <Plus className="icon icon--sm" />
+            Nieuwe template
+          </Button>
+        </div>
       </div>
+
+      {templates && templates.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Templates</span>
+            <span className="admin-kpi-tile__value">{templates.length}</span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>

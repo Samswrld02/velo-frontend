@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pencil, Save } from "lucide-react";
@@ -12,6 +12,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+function InboxEditButton({
+  inbox,
+  onEdit,
+}: {
+  inbox: Inbox;
+  onEdit: (inbox: Inbox) => void;
+}) {
+  const handleClick = useCallback(() => {
+    onEdit(inbox);
+  }, [onEdit, inbox]);
+
+  return (
+    <Button variant="ghost" size="icon-sm" onClick={handleClick}>
+      <Pencil className="icon icon--sm" />
+    </Button>
+  );
+}
+
 export function DiscordHooksManager() {
   const queryClient = useQueryClient();
   const { currentOrganization } = useOrganization();
@@ -22,6 +40,10 @@ export function DiscordHooksManager() {
     currentOrganization?.discord_critical_role_id ?? "",
   );
   const [editingCriticalRole, setEditingCriticalRole] = useState(false);
+
+  useEffect(() => {
+    setCriticalRoleId(currentOrganization?.discord_critical_role_id ?? "");
+  }, [currentOrganization?.discord_critical_role_id]);
 
   const { data: inboxes, isLoading } = useQuery({
     queryKey: ["admin", "inboxes"],
@@ -113,7 +135,27 @@ export function DiscordHooksManager() {
 
   return (
     <div className="stack stack--gap-6">
-      <h2 className="heading-3">Discord Webhooks</h2>
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Discord Webhooks</h2>
+          <p className="admin-section__subtitle">Configureer Discord notificaties per inbox</p>
+        </div>
+      </div>
+
+      {inboxes && inboxes.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Inboxen</span>
+            <span className="admin-kpi-tile__value">{inboxes.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Geconfigureerd</span>
+            <span className="admin-kpi-tile__value">
+              {inboxes.filter((i) => i.discord_webhook_url).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Organization-level critical role */}
       <div className="card card--padded stack stack--gap-3">
@@ -185,13 +227,7 @@ export function DiscordHooksManager() {
                       </Button>
                     </div>
                   ) : (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => handleEditInbox(inbox)}
-                    >
-                      <Pencil className="icon icon--sm" />
-                    </Button>
+                    <InboxEditButton inbox={inbox} onEdit={handleEditInbox} />
                   )}
                 </div>
                 {editingInboxId === inbox.id ? (

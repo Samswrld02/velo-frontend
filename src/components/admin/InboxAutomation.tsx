@@ -375,14 +375,34 @@ export function InboxAutomation() {
   );
 
   return (
-    <div className="stack stack--gap-4">
-      <div className="row row--between row--center">
-        <h2 className="heading-3">Automatisering</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuwe regel
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Automatisering</h2>
+          <p className="admin-section__subtitle">E-mailautomatiseringsregels per inbox</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuwe regel
+          </Button>
+        </div>
       </div>
+
+      {rules && rules.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Regels</span>
+            <span className="admin-kpi-tile__value">{rules.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {rules.filter((r) => r.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>

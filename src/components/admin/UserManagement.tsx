@@ -239,14 +239,28 @@ export function UserManagement() {
   const meta = data?.meta;
 
   return (
-    <div className="stack stack--gap-4">
-      <div className="row row--between row--center">
-        <h2 className="heading-3">Gebruikers</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuwe gebruiker
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Gebruikers</h2>
+          <p className="admin-section__subtitle">Beheer gebruikersaccounts en rollen</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuwe gebruiker
+          </Button>
+        </div>
       </div>
+
+      {meta && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Totaal</span>
+            <span className="admin-kpi-tile__value">{meta.total}</span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +24,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
 import type { SlaPolicy } from "@/api/types";
 
 const PRIORITIES = ["critical", "high", "normal", "low"] as const;
@@ -150,15 +161,9 @@ function SlaPolicyRow({
         <div className="sla-policy__info">
           <div className="row row--gap-2 row--center">
             <span className="sla-policy__name">{policy.name}</span>
-            <span
-              className={`badge badge--pill ${
-                policy.is_active
-                  ? "badge--active"
-                  : "badge--inactive"
-              }`}
-            >
+            <Badge className={`badge--pill ${policy.is_active ? "badge--active" : "badge--inactive"}`}>
               {policy.is_active ? "Actief" : "Inactief"}
-            </span>
+            </Badge>
           </div>
           <div className="sla-policy__meta">
             {policy.response_time_hours !== null && (
@@ -330,14 +335,34 @@ export function SlaPolicyManager() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="stack stack--gap-4">
-      <div className="row row--between row--center">
-        <h2 className="heading-3">SLA Beleid</h2>
-        <Button size="sm" onClick={handleCreate}>
-          <Plus className="icon icon--sm icon--mr" />
-          Nieuw beleid
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">SLA Beleid</h2>
+          <p className="admin-section__subtitle">Configureer respons- en oplostijden</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreate}>
+            <Plus className="icon icon--sm icon--mr" />
+            Nieuw beleid
+          </Button>
+        </div>
       </div>
+
+      {policies && policies.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Beleid</span>
+            <span className="admin-kpi-tile__value">{policies.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {policies.filter((p) => p.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {!policies ? (
         <p className="text-muted">Laden...</p>
@@ -477,32 +502,26 @@ export function SlaPolicyManager() {
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>SLA-beleid verwijderen</DialogTitle>
-          </DialogHeader>
-          <p className="text-muted">
-            Weet je zeker dat je &ldquo;{deletingPolicy?.name}&rdquo; wilt verwijderen?
-            Dit kan niet ongedaan worden gemaakt.
-          </p>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}
-            >
-              Annuleren
-            </Button>
-            <Button
-              variant="destructive"
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>SLA-beleid verwijderen</AlertDialogTitle>
+            <AlertDialogDescription>
+              Weet je zeker dat je &ldquo;{deletingPolicy?.name}&rdquo; wilt verwijderen?
+              Dit kan niet ongedaan worden gemaakt.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
               onClick={handleConfirmDelete}
               disabled={deleteMutation.isPending}
             >
               {deleteMutation.isPending ? "Verwijderen..." : "Verwijderen"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
