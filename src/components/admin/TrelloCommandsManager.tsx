@@ -5,7 +5,9 @@ import { AlertCircle } from "lucide-react";
 export function TrelloCommandsManager() {
   return (
     <div className="admin-panel">
-      <h2 className="heading-3">Trello Commando&apos;s</h2>
+      <div className="admin-panel__header">
+        <h2 className="heading-3">Trello Commando&apos;s</h2>
+      </div>
       <div className="notice notice--muted">
         <AlertCircle className="notice__icon" />
         <div>

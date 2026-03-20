@@ -113,7 +113,9 @@ export function DiscordHooksManager() {
 
   return (
     <div className="admin-panel">
-      <h2 className="heading-3">Discord Webhooks</h2>
+      <div className="admin-panel__header">
+        <h2 className="heading-3">Discord Webhooks</h2>
+      </div>
 
       {/* Organization-level critical role */}
       <div className="card card--padded stack stack--gap-3">

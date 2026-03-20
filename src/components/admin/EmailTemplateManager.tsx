@@ -136,9 +136,11 @@ export function EmailTemplateManager() {
   if (showEditor) {
     return (
       <div className="admin-panel">
-        <h2 className="heading-3">
-          {editTemplate ? "Template bewerken" : "Nieuwe template"}
-        </h2>
+        <div className="admin-panel__header">
+          <h2 className="heading-3">
+            {editTemplate ? "Template bewerken" : "Nieuwe template"}
+          </h2>
+        </div>
         <EmailTemplateEditor
           template={editTemplate}
           onSave={handleEditorSave}

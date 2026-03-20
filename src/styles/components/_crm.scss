@@ -45,15 +45,14 @@
     padding: var(--space-10) 0;
     color: var(--color-muted-foreground);
   }
-}
 
-// --- Pipeline columns ---
-.crm__pipeline-columns {
-  display: flex;
-  gap: var(--space-4);
-  overflow-x: auto;
-  padding-bottom: var(--space-4);
-  min-height: 400px;
+  &__pipeline-columns {
+    display: flex;
+    gap: var(--space-4);
+    overflow-x: auto;
+    padding-bottom: var(--space-4);
+    min-height: 400px;
+  }
 }
 
 // --- Pipeline Column ---
@@ -342,30 +341,34 @@
 }
 
 // --- CRM Agenda ---
-.agenda__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-10);
-  gap: var(--space-3);
+.agenda {
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-10);
+    gap: var(--space-3);
+  }
+
+  &__no-results {
+    text-align: center;
+    padding: var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
 }
 
-.agenda__no-results {
-  text-align: center;
-  padding: var(--space-6);
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
-}
+.agenda-group {
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    padding: var(--space-2) 0;
 
-.agenda-group__title {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-foreground);
-  padding: var(--space-2) 0;
-
-  &--overdue {
-    color: var(--color-destructive);
+    &--overdue {
+      color: var(--color-destructive);
+    }
   }
 }
 

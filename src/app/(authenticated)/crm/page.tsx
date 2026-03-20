@@ -177,7 +177,7 @@ export default function CrmPage() {
             </div>
           ) : (
             <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-              <div className="crm__pipeline-columns">
+              <div className="crm-page__pipeline-columns">
                 {stages.map((stage) => (
                   <PipelineColumn
                     key={stage.id}

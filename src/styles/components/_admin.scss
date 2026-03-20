@@ -183,20 +183,22 @@
 }
 
 // --- Discord Hooks ---
-.discord-hook__header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
+.discord-hook {
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
 
-.discord-hook__name {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-foreground);
-}
+  &__name {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+  }
 
-.discord-hook__status {
-  font-size: var(--text-xs);
+  &__status {
+    font-size: var(--text-xs);
+  }
 }
 
 // --- SLA Policy ---
