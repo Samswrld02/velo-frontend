@@ -15,7 +15,7 @@ interface TicketListProps {
   tickets: Ticket[];
   tagColorMap: Record<string, string>;
   loading?: boolean;
-  selectedTicketId?: number;
+  selectedTicketId?: string;
   onSelect: (ticket: Ticket) => void;
 }
 
