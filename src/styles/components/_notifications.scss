@@ -1,6 +1,7 @@
 // =============================================================================
 // Notification Components
 // =============================================================================
+@use "../mixins" as *;
 
 // --- Bell trigger ---
 .notification-bell {
@@ -10,7 +11,7 @@
   justify-content: center;
   padding: var(--space-2);
   border-radius: var(--radius-md);
-  transition: background-color var(--duration-normal) var(--ease-default);
+  @include transition(background-color);
 
   &:hover {
     background: var(--color-accent);
@@ -18,8 +19,8 @@
 
   &__badge {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: var(--space-1);
+    right: var(--space-1);
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
@@ -55,7 +56,7 @@
     font-size: var(--text-xs);
     color: var(--color-primary);
     cursor: pointer;
-    transition: opacity var(--duration-fast) var(--ease-default);
+    @include transition-fast(opacity);
 
     &:hover {
       opacity: 0.8;
@@ -84,7 +85,7 @@
 .notification-item {
   padding: var(--space-3) var(--space-4);
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-default);
+  @include transition-fast(background-color);
   border-bottom: 1px solid var(--color-border-subtle);
 
   &:last-child {
@@ -132,12 +133,11 @@
   }
 
   &__delete-btn {
-    padding: 2px;
+    padding: var(--space-0-5);
     border-radius: var(--radius-sm);
     color: var(--color-muted-foreground);
     opacity: 0;
-    transition: opacity var(--duration-fast) var(--ease-default),
-      color var(--duration-fast) var(--ease-default);
+    @include transition-fast((opacity, color));
 
     .notification-item:hover & {
       opacity: 1;
@@ -152,16 +152,14 @@
     font-size: var(--text-sm);
     font-weight: var(--font-weight-medium);
     color: var(--color-foreground);
-    margin-bottom: 2px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    margin-bottom: var(--space-0-5);
+    @include truncate;
   }
 
   &__customer {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-bottom: 2px;
+    margin-bottom: var(--space-0-5);
   }
 
   &__time {

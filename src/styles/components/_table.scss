@@ -34,7 +34,7 @@
 
   &__row {
     border-bottom: 1px solid var(--color-border);
-    transition: background-color var(--duration-fast) var(--ease-default);
+    transition: background-color var(--duration-fast);
 
     &:hover {
       background: rgba(0, 0, 0, 0.02);
@@ -51,7 +51,7 @@
 
   &__head {
     height: 40px;
-    padding: 0 8px;
+    padding: 0 var(--space-2);
     text-align: left;
     vertical-align: middle;
     font-weight: var(--font-weight-medium);
@@ -59,7 +59,7 @@
   }
 
   &__cell {
-    padding: 8px;
+    padding: var(--space-2);
     vertical-align: middle;
   }
 

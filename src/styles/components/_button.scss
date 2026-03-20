@@ -4,7 +4,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-1-5);
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   background-clip: padding-box;
@@ -107,13 +107,13 @@
   // --- Sizes ---
   &--size-default {
     height: 32px;
-    padding: 0 10px;
+    padding: 0 var(--space-2-5);
   }
 
   &--size-xs {
     height: 24px;
-    gap: 4px;
-    padding: 0 8px;
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
     font-size: var(--text-xs);
     border-radius: var(--radius-sm);
 
@@ -125,8 +125,8 @@
 
   &--size-sm {
     height: 28px;
-    gap: 4px;
-    padding: 0 10px;
+    gap: var(--space-1);
+    padding: 0 var(--space-2-5);
     font-size: 12.8px;
     border-radius: var(--radius-sm);
 
@@ -138,7 +138,7 @@
 
   &--size-lg {
     height: 36px;
-    padding: 0 10px;
+    padding: 0 var(--space-2-5);
   }
 
   &--size-icon {

@@ -1,6 +1,7 @@
 // =============================================================================
 // Header Component
 // =============================================================================
+@use "../mixins" as *;
 
 .header {
   border-bottom: 1px solid var(--glass-border);
@@ -71,11 +72,11 @@
   &__org-switcher {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-1-5);
     border-radius: var(--radius-md);
-    padding: 6px var(--space-2);
+    padding: var(--space-1-5) var(--space-2);
     font-size: var(--text-sm);
-    transition: background-color var(--duration-normal) var(--ease-default);
+    @include transition(background-color);
 
     &:hover {
       background: var(--color-accent);
@@ -128,11 +129,11 @@
   &__nav-icon {
     width: 16px;
     height: 16px;
-    margin-right: 6px;
+    margin-right: var(--space-1-5);
   }
 
   &__check {
-    margin-right: 6px;
+    margin-right: var(--space-1-5);
     color: var(--color-primary);
   }
 

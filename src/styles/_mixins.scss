@@ -108,11 +108,11 @@
 }
 
 // --- Overlay backdrop ---
-@mixin overlay-backdrop {
+@mixin overlay-backdrop($bg: var(--overlay-bg)) {
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
-  background: rgba(0, 0, 0, 0.4);
+  background: $bg;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }

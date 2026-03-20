@@ -1,12 +1,7 @@
 @use "../mixins" as *;
 
 .dialog-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-overlay);
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  @include overlay-backdrop;
   animation: fade-in var(--duration-fast) var(--ease-out);
 
   &[data-ending-style],
@@ -47,13 +42,13 @@
 .dialog-header {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1-5);
 }
 
 .dialog-footer {
   display: flex;
   flex-direction: column-reverse;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   border-top: 1px solid var(--color-border);
@@ -88,8 +83,8 @@
 
 .dialog-close {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: var(--space-2);
+  right: var(--space-2);
 }
 
 // Size modifiers

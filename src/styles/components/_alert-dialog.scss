@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay-bg-heavy);
   animation: fade-in var(--duration-fast) var(--ease-out);
 
   &[data-ending-style],
@@ -40,7 +40,7 @@
 .alert-dialog-header {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 
   @media (min-width: 640px) {
     text-align: left;
@@ -54,7 +54,7 @@
   @media (min-width: 640px) {
     flex-direction: row;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--space-2);
   }
 }
 
@@ -75,7 +75,7 @@
   justify-content: center;
   border-radius: var(--radius-md);
   background: var(--color-destructive);
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-destructive-foreground);
@@ -100,7 +100,7 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-background);
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);
   box-shadow: var(--shadow-sm);
