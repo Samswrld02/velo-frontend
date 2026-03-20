@@ -330,7 +330,7 @@ export function SlaPolicyManager() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="admin-panel">
       <div className="row row--between row--center">
         <h2 className="heading-3">SLA Beleid</h2>
         <Button size="sm" onClick={handleCreate}>

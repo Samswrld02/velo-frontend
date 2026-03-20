@@ -239,7 +239,7 @@ export function UserManagement() {
   const meta = data?.meta;
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="admin-panel">
       <div className="row row--between row--center">
         <h2 className="heading-3">Gebruikers</h2>
         <Button size="sm" onClick={handleCreateOpen}>

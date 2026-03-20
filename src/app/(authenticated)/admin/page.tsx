@@ -64,9 +64,9 @@ export default function AdminPage() {
 
   return (
     <div className="page">
-      <h1 className="page__title" style={{ marginBottom: "1.5rem" }}>Beheer</h1>
+      <h1 className="page__title admin-page__title">Beheer</h1>
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList variant="line" style={{ width: "100%", overflowX: "auto" }}>
+        <TabsList variant="line" className="admin-page__tabs-list">
           {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}

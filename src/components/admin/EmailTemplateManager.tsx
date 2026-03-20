@@ -135,7 +135,7 @@ export function EmailTemplateManager() {
 
   if (showEditor) {
     return (
-      <div className="stack stack--gap-4">
+      <div className="admin-panel">
         <h2 className="heading-3">
           {editTemplate ? "Template bewerken" : "Nieuwe template"}
         </h2>
@@ -150,7 +150,7 @@ export function EmailTemplateManager() {
   }
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="admin-panel">
       <div className="row row--between row--center">
         <h2 className="heading-3">E-mailtemplates</h2>
         <Button size="sm" onClick={handleNewClick}>

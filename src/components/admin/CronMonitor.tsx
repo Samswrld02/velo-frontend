@@ -264,7 +264,7 @@ export function CronMonitor() {
   if (!isAdmin) return null;
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="admin-panel">
       <div className="row row--between row--center">
         <h2 className="heading-3">Cronjob Monitor</h2>
       </div>

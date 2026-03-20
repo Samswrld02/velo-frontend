@@ -112,7 +112,7 @@ export function DiscordHooksManager() {
   );
 
   return (
-    <div className="stack stack--gap-6">
+    <div className="admin-panel">
       <h2 className="heading-3">Discord Webhooks</h2>
 
       {/* Organization-level critical role */}

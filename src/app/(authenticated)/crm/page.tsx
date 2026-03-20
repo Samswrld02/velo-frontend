@@ -111,19 +111,19 @@ export default function CrmPage() {
   }, []);
 
   return (
-    <div className="stack" style={{ gap: "1rem", padding: "1rem" }}>
-      <div className="row row--between">
+    <div className="crm-page">
+      <div className="crm-page__header">
         <h1 className="page__title">CRM</h1>
-        <div className="row" style={{ gap: "0.5rem" }}>
+        <div className="crm-page__actions">
           {activeTab === "pipeline" && (
             <Button size="sm" onClick={handleNewDeal}>
-              <Plus style={{ marginRight: "0.375rem", height: "1rem", width: "1rem" }} />
+              <Plus />
               Deal
             </Button>
           )}
           {activeTab === "agenda" && (
             <Button size="sm" onClick={handleNewActivity}>
-              <Plus style={{ marginRight: "0.375rem", height: "1rem", width: "1rem" }} />
+              <Plus />
               Activiteit
             </Button>
           )}
@@ -131,18 +131,18 @@ export default function CrmPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <div className="row row--between" style={{ gap: "1rem" }}>
+        <div className="crm-page__tab-bar">
           <TabsList variant="line">
             <TabsTrigger value="pipeline">
-              <Kanban style={{ height: "1rem", width: "1rem" }} />
+              <Kanban />
               Pipeline
             </TabsTrigger>
             <TabsTrigger value="dashboard">
-              <LayoutDashboard style={{ height: "1rem", width: "1rem" }} />
+              <LayoutDashboard />
               Dashboard
             </TabsTrigger>
             <TabsTrigger value="agenda">
-              <CalendarDays style={{ height: "1rem", width: "1rem" }} />
+              <CalendarDays />
               Agenda
             </TabsTrigger>
           </TabsList>
@@ -152,7 +152,7 @@ export default function CrmPage() {
               value={currentPipeline?.id ?? ""}
               onValueChange={handlePipelineChange}
             >
-              <SelectTrigger style={{ width: "200px" }}>
+              <SelectTrigger className="crm-page__pipeline-select">
                 <SelectValue placeholder="Pipeline" />
               </SelectTrigger>
               <SelectContent>
@@ -166,18 +166,18 @@ export default function CrmPage() {
           )}
         </div>
 
-        <TabsContent value="pipeline" style={{ marginTop: "1rem" }}>
+        <TabsContent value="pipeline" className="crm-page__tab-content">
           {pipelineLoading ? (
-            <div className="center text-muted" style={{ padding: "3rem 0" }}>
+            <div className="crm-page__loading">
               Pipeline laden...
             </div>
           ) : stages.length === 0 ? (
-            <div className="center text-muted" style={{ padding: "3rem 0" }}>
+            <div className="crm-page__empty">
               Geen pipeline gevonden. Maak eerst een pipeline aan.
             </div>
           ) : (
             <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-              <div className="crm__pipeline-columns" style={{ display: "flex", gap: "1rem", overflowX: "auto", paddingBottom: "1rem", minHeight: 400 }}>
+              <div className="crm__pipeline-columns">
                 {stages.map((stage) => (
                   <PipelineColumn
                     key={stage.id}
@@ -191,7 +191,7 @@ export default function CrmPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="dashboard" style={{ marginTop: "1rem" }}>
+        <TabsContent value="dashboard" className="crm-page__tab-content">
           <CrmDashboard
             deals={deals}
             stages={stages}
@@ -201,7 +201,7 @@ export default function CrmPage() {
           />
         </TabsContent>
 
-        <TabsContent value="agenda" style={{ marginTop: "1rem" }}>
+        <TabsContent value="agenda" className="crm-page__tab-content">
           <CrmAgenda
             activities={activities}
             loading={activitiesLoading}

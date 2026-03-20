@@ -2,6 +2,49 @@
 // Admin Components
 // =============================================================================
 
+// --- Admin page layout ---
+.admin-page {
+  &__title {
+    margin-bottom: var(--space-6);
+  }
+
+  &__tabs-list {
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+
+// --- Shared admin panel block ---
+.admin-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  &__title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+
+  &__description {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
 // --- Notice component ---
 .notice {
   padding: var(--space-4);

@@ -85,7 +85,7 @@ export function EmailTemplateEditor({
   }, [onSave, name, subject, bodyHtml, variables]);
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="admin-panel">
       <div className="form-field">
         <Label htmlFor="template-name">Naam</Label>
         <Input

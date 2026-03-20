@@ -323,7 +323,7 @@ export function InboxManagement() {
   );
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="admin-panel">
       <div className="row row--between row--center">
         <h2 className="heading-3">Inboxen</h2>
         <Button size="sm" onClick={handleCreateOpen}>

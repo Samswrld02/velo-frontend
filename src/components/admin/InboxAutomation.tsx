@@ -375,7 +375,7 @@ export function InboxAutomation() {
   );
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="admin-panel">
       <div className="row row--between row--center">
         <h2 className="heading-3">Automatisering</h2>
         <Button size="sm" onClick={handleCreateOpen}>

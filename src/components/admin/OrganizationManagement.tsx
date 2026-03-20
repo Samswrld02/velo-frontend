@@ -347,7 +347,7 @@ export function OrganizationManagement() {
   const meta = data?.meta;
 
   return (
-    <div className="stack stack--gap-4">
+    <div className="admin-panel">
       <input
         ref={fileInputRef}
         type="file"
