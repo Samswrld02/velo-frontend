@@ -87,6 +87,10 @@ export default function ContactsPage() {
   const handleDeleteConfirm = useCallback(() => { if (deletingContact) deleteMutation.mutate(deletingContact.id); }, [deletingContact, deleteMutation]);
   const handleDeleteDialogChange = useCallback((open: boolean) => { setConfirmDeleteOpen(open); if (!open) setDeletingContact(null); }, []);
   const handleCancelDelete = useCallback(() => { setConfirmDeleteOpen(false); }, []);
+  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); }, []);
+  const handleToggleFlagged = useCallback(() => { setShowFlagged((prev) => !prev); }, []);
+  const handlePrevPage = useCallback(() => { setPage((p) => Math.max(1, p - 1)); }, []);
+  const handleNextPage = useCallback(() => { setPage((p) => p + 1); }, []);
 
   if (!currentOrganization) {
     return <div className="contacts-page__loading"><p>Laden...</p></div>;
@@ -107,13 +111,13 @@ export default function ContactsPage() {
               type="text"
               className="contacts-page__search-input"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={handleSearchChange}
               placeholder="Zoeken op naam, e-mail of bedrijf..."
             />
           </div>
           <button
             className={cn("contacts-page__filter-btn", showFlagged && "contacts-page__filter-btn--active")}
-            onClick={() => setShowFlagged((prev) => !prev)}
+            onClick={handleToggleFlagged}
           >
             <Flag />
             <span>{showFlagged ? "Alle" : "Geblokkeerd"}</span>
@@ -168,24 +172,22 @@ export default function ContactsPage() {
               Toont <strong>{(meta.current_page - 1) * 25 + 1}-{Math.min(meta.current_page * 25, meta.total)}</strong> van <strong>{meta.total}</strong> contacten
             </span>
             <div className="contacts-page__pagination-controls">
-              <button className="contacts-page__page-btn" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+              <button className="contacts-page__page-btn" disabled={page <= 1} onClick={handlePrevPage}>
                 <ChevronLeft />
               </button>
               {Array.from({ length: Math.min(meta.last_page, 5) }, (_, i) => {
                 const pageNum = i + 1;
                 return (
-                  <button key={pageNum} className={cn("contacts-page__page-num", meta.current_page === pageNum && "contacts-page__page-num--active")} onClick={() => setPage(pageNum)}>
-                    {pageNum}
-                  </button>
+                  <PageButton key={pageNum} pageNum={pageNum} isActive={meta.current_page === pageNum} onSetPage={setPage} />
                 );
               })}
               {meta.last_page > 5 && (
                 <>
                   <span className="contacts-page__page-ellipsis">...</span>
-                  <button className="contacts-page__page-num" onClick={() => setPage(meta.last_page)}>{meta.last_page}</button>
+                  <PageButton pageNum={meta.last_page} isActive={false} onSetPage={setPage} />
                 </>
               )}
-              <button className="contacts-page__page-btn" disabled={page >= meta.last_page} onClick={() => setPage((p) => p + 1)}>
+              <button className="contacts-page__page-btn" disabled={page >= meta.last_page} onClick={handleNextPage}>
                 <ChevronRight />
               </button>
             </div>
@@ -217,9 +219,22 @@ export default function ContactsPage() {
   );
 }
 
-function ContactRow({ contact, onEdit, onDelete }: { contact: Contact; onEdit: (c: Contact) => void; onDelete: (c: Contact) => void }) {
+function PageButton({ pageNum, isActive, onSetPage }: { pageNum: number; isActive: boolean; onSetPage: (p: number) => void }) {
+  const handleClick = useCallback(() => { onSetPage(pageNum); }, [onSetPage, pageNum]);
   return (
-    <tr className="contacts-row" onClick={() => onEdit(contact)}>
+    <button className={cn("contacts-page__page-num", isActive && "contacts-page__page-num--active")} onClick={handleClick}>
+      {pageNum}
+    </button>
+  );
+}
+
+function ContactRow({ contact, onEdit, onDelete }: { contact: Contact; onEdit: (c: Contact) => void; onDelete: (c: Contact) => void }) {
+  const handleRowClick = useCallback(() => { onEdit(contact); }, [onEdit, contact]);
+  const handleEditClick = useCallback((e: React.MouseEvent) => { e.stopPropagation(); onEdit(contact); }, [onEdit, contact]);
+  const handleDeleteClick = useCallback((e: React.MouseEvent) => { e.stopPropagation(); onDelete(contact); }, [onDelete, contact]);
+
+  return (
+    <tr className="contacts-row" onClick={handleRowClick}>
       <td className="contacts-row__cell contacts-row__cell--name">
         <span className="contacts-row__name">{contact.name ?? "—"}</span>
         {contact.is_flagged && (
@@ -245,10 +260,10 @@ function ContactRow({ contact, onEdit, onDelete }: { contact: Contact; onEdit: (
         )}
       </td>
       <td className="contacts-row__cell contacts-row__cell--actions">
-        <button className="contacts-row__action" onClick={(e) => { e.stopPropagation(); onEdit(contact); }} aria-label="Bewerken">
+        <button className="contacts-row__action" onClick={handleEditClick} aria-label="Bewerken">
           <Pencil />
         </button>
-        <button className="contacts-row__action contacts-row__action--danger" onClick={(e) => { e.stopPropagation(); onDelete(contact); }} aria-label="Verwijderen">
+        <button className="contacts-row__action contacts-row__action--danger" onClick={handleDeleteClick} aria-label="Verwijderen">
           <Trash2 />
         </button>
       </td>

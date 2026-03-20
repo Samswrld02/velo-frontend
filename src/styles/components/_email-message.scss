@@ -91,10 +91,12 @@
 
   &__via {
     font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
   }
 
   &__snippet {
     font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
     @include truncate;
     margin-top: var(--space-0-5);
   }
@@ -102,7 +104,12 @@
   &__timestamp {
     flex-shrink: 0;
     font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
     white-space: nowrap;
+  }
+
+  &__actions-icon {
+    color: var(--color-muted-foreground);
   }
 
   &__actions-trigger {
@@ -128,6 +135,7 @@
 
   &__author-email {
     font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
     margin-bottom: var(--space-2);
   }
 

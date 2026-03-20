@@ -178,7 +178,7 @@ export default function DashboardPage() {
 
   const tooltipContentStyle = useMemo<CSSProperties>(() => ({
     backgroundColor: "var(--color-surface-container)",
-    border: "1px solid rgba(255,255,255,0.05)",
+    border: "1px solid var(--glass-border-white)",
     borderRadius: "var(--radius-lg)",
     color: "var(--color-foreground)",
   }), []);
@@ -265,7 +265,7 @@ export default function DashboardPage() {
                         <stop offset="95%" stopColor="var(--color-secondary)" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(69,66,116,0.15)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                     <XAxis dataKey="label" tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip

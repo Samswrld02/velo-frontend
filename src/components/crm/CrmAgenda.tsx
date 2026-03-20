@@ -130,6 +130,10 @@ export function CrmAgenda({
     [onToggleComplete],
   );
 
+  const handleToggleShowCompleted = useCallback(() => {
+    setShowCompleted((v) => !v);
+  }, []);
+
   if (loading) {
     return (
       <div className="agenda__empty">
@@ -144,7 +148,7 @@ export function CrmAgenda({
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setShowCompleted((v) => !v)}
+          onClick={handleToggleShowCompleted}
         >
           {showCompleted ? (
             <>
@@ -180,63 +184,87 @@ export function CrmAgenda({
             {group.label} ({group.activities.length})
           </h3>
           <div className="stack stack--gap-2">
-            {group.activities.map((activity) => {
-              const Icon = TYPE_ICONS[activity.activity_type] ?? CheckSquare;
-              return (
-                <Card
-                  key={activity.id}
-                  className={`agenda-card ${
-                    activity.is_completed ? "agenda-card--completed" : ""
-                  }`}
-                  onClick={() => onActivityClick(activity)}
-                >
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleToggle(activity);
-                    }}
-                  >
-                    <Checkbox checked={activity.is_completed} />
-                  </div>
-                  <Icon className="icon icon--sm icon--muted agenda-card__type-icon" />
-                  <div className="agenda-card__content">
-                    <p
-                      className={`agenda-card__title ${
-                        activity.is_completed ? "agenda-card__title--done" : ""
-                      }`}
-                    >
-                      {activity.title}
-                    </p>
-                    <div className="agenda-card__meta">
-                      <span>{TYPE_LABELS[activity.activity_type]}</span>
-                      {activity.contact?.name && (
-                        <span>· {activity.contact.name}</span>
-                      )}
-                      {activity.deal?.title && (
-                        <span>· {activity.deal.title}</span>
-                      )}
-                    </div>
-                  </div>
-                  <Badge
-                    variant="secondary"
-                    className={PRIORITY_COLORS[activity.priority] ?? ""}
-                  >
-                    {activity.priority}
-                  </Badge>
-                  {activity.due_date && (
-                    <span className="agenda-card__date">
-                      {new Date(activity.due_date).toLocaleDateString("nl-NL", {
-                        day: "numeric",
-                        month: "short",
-                      })}
-                    </span>
-                  )}
-                </Card>
-              );
-            })}
+            {group.activities.map((activity) => (
+              <AgendaActivityCard
+                key={activity.id}
+                activity={activity}
+                onToggle={handleToggle}
+                onActivityClick={onActivityClick}
+              />
+            ))}
           </div>
         </div>
       ))}
     </div>
+  );
+}
+
+function AgendaActivityCard({
+  activity,
+  onToggle,
+  onActivityClick,
+}: {
+  activity: CrmActivity;
+  onToggle: (activity: CrmActivity) => void;
+  onActivityClick: (activity: CrmActivity) => void;
+}) {
+  const Icon = TYPE_ICONS[activity.activity_type] ?? CheckSquare;
+
+  const handleCardClick = useCallback(() => {
+    onActivityClick(activity);
+  }, [onActivityClick, activity]);
+
+  const handleCheckboxClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onToggle(activity);
+    },
+    [onToggle, activity],
+  );
+
+  return (
+    <Card
+      className={`agenda-card ${
+        activity.is_completed ? "agenda-card--completed" : ""
+      }`}
+      onClick={handleCardClick}
+    >
+      <div onClick={handleCheckboxClick}>
+        <Checkbox checked={activity.is_completed} />
+      </div>
+      <Icon className="icon icon--sm icon--muted agenda-card__type-icon" />
+      <div className="agenda-card__content">
+        <p
+          className={`agenda-card__title ${
+            activity.is_completed ? "agenda-card__title--done" : ""
+          }`}
+        >
+          {activity.title}
+        </p>
+        <div className="agenda-card__meta">
+          <span>{TYPE_LABELS[activity.activity_type]}</span>
+          {activity.contact?.name && (
+            <span>· {activity.contact.name}</span>
+          )}
+          {activity.deal?.title && (
+            <span>· {activity.deal.title}</span>
+          )}
+        </div>
+      </div>
+      <Badge
+        variant="secondary"
+        className={PRIORITY_COLORS[activity.priority] ?? ""}
+      >
+        {activity.priority}
+      </Badge>
+      {activity.due_date && (
+        <span className="agenda-card__date">
+          {new Date(activity.due_date).toLocaleDateString("nl-NL", {
+            day: "numeric",
+            month: "short",
+          })}
+        </span>
+      )}
+    </Card>
   );
 }

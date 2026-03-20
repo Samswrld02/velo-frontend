@@ -80,13 +80,14 @@ function InboxItem({
   const handleUsersOpen = useCallback(() => onUsersOpen(inbox.id), [onUsersOpen, inbox.id]);
   const handleEditOpen = useCallback(() => onEditOpen(inbox), [onEditOpen, inbox]);
   const handleDeleteOpen = useCallback(() => onDeleteOpen(inbox), [onDeleteOpen, inbox]);
+  const handleToggleExpand = useCallback(() => onToggleExpand(inbox.id), [onToggleExpand, inbox.id]);
 
   return (
     <div className="inbox-item">
       <div className="inbox-item__header">
         <button
           type="button"
-          onClick={() => onToggleExpand(inbox.id)}
+          onClick={handleToggleExpand}
           className="inbox-item__expand-btn"
         >
           {expandedId === inbox.id ? (

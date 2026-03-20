@@ -99,6 +99,10 @@ export function EmailThreadMessage({
     onDelete?.(message.id);
   }, [onDelete, message.id]);
 
+  const handleStopPropagation = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+  }, []);
+
   return (
     <div
       className={cn(
@@ -145,20 +149,20 @@ export function EmailThreadMessage({
               </Badge>
             )}
             {message.via && (
-              <span className="email-message__via text-muted text-caption">
+              <span className="email-message__via">
                 via {message.via}
               </span>
             )}
           </div>
           {!expanded && (
-            <p className="email-message__snippet text-muted">{snippet}</p>
+            <p className="email-message__snippet">{snippet}</p>
           )}
         </div>
 
         <Tooltip>
           <TooltipTrigger
             render={
-              <span className="email-message__timestamp text-muted" />
+              <span className="email-message__timestamp" />
             }
           >
             {formatDistanceToNow(date, { addSuffix: true, locale: nl })}
@@ -174,12 +178,12 @@ export function EmailThreadMessage({
               <span
                 role="button"
                 tabIndex={0}
-                onClick={(e) => e.stopPropagation()}
+                onClick={handleStopPropagation}
                 className="email-message__actions-trigger"
               />
             }
           >
-            <MoreVertical className="icon icon--sm text-muted" />
+            <MoreVertical className="icon icon--sm email-message__actions-icon" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {onTrelloClick && (
@@ -202,7 +206,7 @@ export function EmailThreadMessage({
       {expanded && (
         <div className="email-message__body">
           {authorEmail && (
-            <p className="email-message__author-email text-muted">{authorEmail}</p>
+            <p className="email-message__author-email">{authorEmail}</p>
           )}
           <div
             className="email-message__content prose"
