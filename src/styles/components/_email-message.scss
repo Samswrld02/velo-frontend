@@ -15,8 +15,8 @@
   }
 
   &--internal {
-    border-color: rgba(172, 138, 255, 0.15);
-    background: rgba(172, 138, 255, 0.06);
+    border-color: var(--color-priority-high-bg);
+    background: var(--color-tertiary-bg-subtle);
   }
 
   &__header {
@@ -35,7 +35,7 @@
     @include transition(background-color);
 
     &:hover {
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--glass-bg-white-subtle);
     }
   }
 
@@ -63,7 +63,7 @@
     }
 
     &--system {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--glass-bg-white);
       color: var(--color-muted-foreground);
     }
   }
@@ -117,7 +117,7 @@
     @include transition(background-color);
 
     &:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--glass-bg-white);
     }
   }
 

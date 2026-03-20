@@ -74,7 +74,7 @@
 
   &__header {
     padding: var(--space-3) var(--space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--glass-bg-white-subtle);
   }
 
   &__title-row {
@@ -85,8 +85,8 @@
   }
 
   &__color-dot {
-    width: 10px;
-    height: 10px;
+    width: var(--space-2-5);
+    height: var(--space-2-5);
     border-radius: var(--radius-full);
     flex-shrink: 0;
   }
@@ -236,8 +236,8 @@
   gap: var(--space-3);
 
   &__icon-wrapper {
-    width: 40px;
-    height: 40px;
+    width: var(--space-10);
+    height: var(--space-10);
     border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
@@ -284,7 +284,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--glass-bg-white-subtle);
 
   &:last-child {
     border-bottom: none;
@@ -376,7 +376,7 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-bg-white-subtle);
   border-radius: var(--radius-lg);
   cursor: pointer;
   @include transition((border-color, background-color));
@@ -391,8 +391,8 @@
   }
 
   &__type-icon {
-    width: 16px;
-    height: 16px;
+    width: var(--space-4);
+    height: var(--space-4);
     color: var(--color-muted-foreground);
     flex-shrink: 0;
     margin-top: var(--space-0-5);

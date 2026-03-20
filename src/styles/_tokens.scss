@@ -59,6 +59,7 @@
   --color-destructive-hover: #d73357;
   --color-destructive-foreground: #490013;
   --color-destructive-muted: rgba(255, 110, 132, 0.15);
+  --color-destructive-border: rgba(255, 110, 132, 0.4);
   --color-error-container: #a70138;
   --color-on-error-container: #ffb2b9;
 
@@ -92,8 +93,10 @@
   --color-status-closed-text: #a9a5de;
 
   --color-status-new-bg: rgba(167, 1, 56, 0.2);
+  --color-status-new-bg-dim: rgba(167, 1, 56, 0.1);
   --color-status-in-progress-bg: rgba(32, 26, 97, 0.6);
   --color-status-resolved-bg: rgba(47, 46, 190, 0.2);
+  --color-status-resolved-bg-dim: rgba(47, 46, 190, 0.1);
   --color-status-closed-bg: rgba(26, 20, 86, 0.4);
 
   // Priority colors
@@ -209,6 +212,12 @@
   // Glass border — white overlay (subtle structural border)
   --glass-border-white: rgba(255, 255, 255, 0.05);
 
+  // White overlay variants (ascending opacity)
+  --glass-bg-white-subtle: rgba(255, 255, 255, 0.03);
+  --glass-bg-white-dim: rgba(255, 255, 255, 0.04);
+  --glass-bg-white: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.15);
+
   // Glass surfaces — tonal cell/row backgrounds
   --glass-bg-light: rgba(20, 15, 76, 0.4);
   --glass-bg-dim: rgba(20, 15, 76, 0.2);
@@ -218,9 +227,26 @@
   --color-input-surface-focus: rgba(32, 26, 97, 0.6);
   --color-input-placeholder: rgba(169, 165, 222, 0.5);
 
+  // Primary opacity variants
+  --color-primary-bg-subtle: rgba(167, 165, 255, 0.05);
+  --color-primary-bg: rgba(167, 165, 255, 0.1);
+
   // Primary border states
   --color-primary-border: rgba(167, 165, 255, 0.2);
   --color-primary-border-active: rgba(167, 165, 255, 0.3);
+
+  // Secondary muted
+  --color-secondary-muted: rgba(144, 147, 255, 0.2);
+
+  // Tertiary opacity variants
+  --color-tertiary-bg-subtle: rgba(172, 138, 255, 0.06);
+  --color-tertiary-bg: rgba(172, 138, 255, 0.1);
+  --color-tertiary-border: rgba(172, 138, 255, 0.2);
+  --color-tertiary-hover-muted: rgba(132, 85, 239, 0.2);
+
+  // Tertiary container
+  --color-tertiary-container-bg: rgba(143, 96, 250, 0.1);
+  --color-tertiary-container-border: rgba(143, 96, 250, 0.2);
 
   // Table header text
   --color-th: rgba(169, 165, 222, 0.7);
@@ -231,6 +257,10 @@
 
   // Surface scrim (subtle darkening)
   --color-surface-scrim: rgba(0, 0, 0, 0.1);
+
+  // Accent / outline muted
+  --color-accent-bg: rgba(32, 26, 97, 0.3);
+  --color-outline-variant-muted: rgba(69, 66, 116, 0.2);
 
   // Overlays
   --overlay-bg: rgba(0, 0, 0, 0.4);
