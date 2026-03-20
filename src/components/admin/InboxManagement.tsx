@@ -324,7 +324,7 @@ export function InboxManagement() {
 
   return (
     <div className="admin-panel">
-      <div className="row row--between row--center">
+      <div className="admin-panel__header">
         <h2 className="heading-3">Inboxen</h2>
         <Button size="sm" onClick={handleCreateOpen}>
           <Plus className="icon icon--sm" />

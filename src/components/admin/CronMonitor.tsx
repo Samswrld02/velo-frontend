@@ -265,7 +265,7 @@ export function CronMonitor() {
 
   return (
     <div className="admin-panel">
-      <div className="row row--between row--center">
+      <div className="admin-panel__header">
         <h2 className="heading-3">Cronjob Monitor</h2>
       </div>
 

@@ -1,6 +1,7 @@
 // =============================================================================
 // CRM Components
 // =============================================================================
+@use "../mixins" as *;
 
 // --- CRM page layout ---
 .crm-page {
@@ -8,42 +9,42 @@
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-4);
-}
 
-.crm-page__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 
-.crm-page__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
 
-.crm-page__tab-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
+  &__tab-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
 
-.crm-page__tab-content {
-  margin-top: var(--space-4);
-}
+  &__tab-content {
+    margin-top: var(--space-4);
+  }
 
-.crm-page__pipeline-select {
-  width: 200px;
-}
+  &__pipeline-select {
+    width: 200px;
+  }
 
-.crm-page__loading,
-.crm-page__empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-10) 0;
-  color: var(--color-muted-foreground);
+  &__loading,
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-10) 0;
+    color: var(--color-muted-foreground);
+  }
 }
 
 // --- Pipeline columns ---

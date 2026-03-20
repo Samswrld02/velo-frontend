@@ -151,7 +151,7 @@ export function EmailTemplateManager() {
 
   return (
     <div className="admin-panel">
-      <div className="row row--between row--center">
+      <div className="admin-panel__header">
         <h2 className="heading-3">E-mailtemplates</h2>
         <Button size="sm" onClick={handleNewClick}>
           <Plus className="icon icon--sm" />

@@ -187,13 +187,13 @@ export default function KoppelingenPage() {
 
         {inboxesLoading ? (
           <Card>
-            <CardContent className="koppelingen__empty-content text-muted">
+            <CardContent className="koppelingen-page__empty text-muted">
               Inboxen laden…
             </CardContent>
           </Card>
         ) : gmailInboxes.length === 0 ? (
           <Card>
-            <CardContent className="koppelingen__empty-content text-muted">
+            <CardContent className="koppelingen-page__empty text-muted">
               Geen Gmail-inboxen gevonden. Maak eerst een inbox aan via
               Instellingen.
             </CardContent>
@@ -227,7 +227,7 @@ export default function KoppelingenPage() {
                       onClick={() => handleSyncGmail(inbox.id)}
                     >
                       <RefreshCw
-                        className={syncMutation.isPending ? "koppelingen__spin-icon" : ""}
+                        className={syncMutation.isPending ? "koppelingen-page__spin-icon" : ""}
                       />
                       Synchroniseren
                     </Button>

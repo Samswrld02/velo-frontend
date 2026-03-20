@@ -1,18 +1,33 @@
 // =============================================================================
 // Koppelingen (Integrations) Page
 // =============================================================================
+@use "../mixins" as *;
 
 // --- Page layout ---
 .koppelingen-page {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-}
 
-.koppelingen-page__header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+    gap: var(--space-2);
+    text-align: center;
+  }
+
+  &__spin-icon {
+    animation: spin 1s linear infinite;
+  }
 }
 
 // --- Section ---
@@ -83,18 +98,3 @@
   }
 }
 
-// --- Empty state ---
-.koppelingen__empty-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-6);
-  gap: var(--space-2);
-  text-align: center;
-}
-
-// --- Spin animation ---
-.koppelingen__spin-icon {
-  animation: spin 1s linear infinite;
-}

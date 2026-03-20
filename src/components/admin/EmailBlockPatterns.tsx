@@ -218,7 +218,7 @@ export function EmailBlockPatterns() {
 
   return (
     <div className="admin-panel">
-      <div className="row row--between row--center">
+      <div className="admin-panel__header">
         <h2 className="heading-3">E-mail blokkeerpatronen</h2>
         <Button size="sm" onClick={handleCreateOpen}>
           <Plus className="icon icon--sm" />
