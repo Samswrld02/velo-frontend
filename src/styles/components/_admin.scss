@@ -1,66 +1,214 @@
+@use "../mixins" as *;
+
+// =============================================================================
+// Admin Page Shell
+// =============================================================================
+.admin-page {
+  width: 100%;
+}
+
+.admin-page__header {
+  margin-bottom: var(--space-8);
+}
+
+.admin-page__title {
+  font-family: var(--font-headline);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-foreground);
+}
+
+.admin-page__subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  margin-top: var(--space-1);
+}
+
+.admin-page__layout {
+  display: flex;
+  gap: var(--space-6);
+  align-items: flex-start;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+}
+
+.admin-page__content {
+  flex: 1;
+  min-width: 0;
+}
+
+// =============================================================================
+// Admin Nav Rail
+// =============================================================================
+.admin-nav {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-6));
+  @include glass;
+  border-radius: var(--radius-2xl);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+
+  @media (max-width: 768px) {
+    width: 100%;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.admin-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  @include transition((background-color, color));
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+
+  &:hover {
+    background: rgba(167, 165, 255, 0.08);
+    color: var(--color-foreground);
+  }
+
+  &--active {
+    background: rgba(167, 165, 255, 0.12);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.admin-nav__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.admin-nav__label {
+  @include truncate;
+}
+
+// =============================================================================
+// Admin Section (wraps each component's content area)
+// =============================================================================
+.admin-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.admin-section__title {
+  font-family: var(--font-headline);
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+}
+
+.admin-section__subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  margin-top: var(--space-1);
+}
+
+.admin-section__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+// =============================================================================
+// Admin KPI Strip
+// =============================================================================
+.admin-kpi-strip {
+  display: flex;
+  gap: var(--space-4);
+
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+  }
+}
+
+.admin-kpi-tile {
+  flex: 1;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  background: var(--color-surface-container);
+
+  &--primary {
+    background: rgba(167, 165, 255, 0.08);
+    border-color: rgba(167, 165, 255, 0.12);
+  }
+
+  &--success {
+    background: rgba(47, 46, 190, 0.1);
+    border-color: rgba(47, 46, 190, 0.15);
+  }
+
+  &--warning {
+    background: rgba(172, 138, 255, 0.1);
+    border-color: rgba(172, 138, 255, 0.15);
+  }
+
+  &--muted {
+    background: rgba(32, 26, 97, 0.3);
+    border-color: rgba(69, 66, 116, 0.1);
+  }
+
+  &--destructive {
+    background: rgba(167, 1, 56, 0.1);
+    border-color: rgba(167, 1, 56, 0.15);
+  }
+}
+
+.admin-kpi-tile__label {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  margin-bottom: var(--space-1);
+  color: var(--color-muted-foreground);
+
+  .admin-kpi-tile--primary & { color: var(--color-primary); }
+  .admin-kpi-tile--success & { color: var(--color-secondary); }
+  .admin-kpi-tile--warning & { color: var(--color-tertiary-hover); }
+  .admin-kpi-tile--destructive & { color: var(--color-destructive); }
+}
+
+.admin-kpi-tile__value {
+  font-family: var(--font-headline);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-foreground);
+}
+
 // =============================================================================
 // Admin Components
 // =============================================================================
-@use "../mixins" as *;
-
-// --- Admin page layout ---
-.admin-page {
-  &__title {
-    font-family: var(--font-headline);
-    font-size: var(--text-3xl);
-    font-weight: var(--font-weight-extrabold);
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-foreground);
-    margin-bottom: var(--space-6);
-  }
-
-  &__tabs-list {
-    width: 100%;
-    overflow-x: auto;
-  }
-}
-
-// --- Shared admin panel block ---
-.admin-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  &__title {
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-foreground);
-  }
-
-  &__description {
-    font-size: var(--text-sm);
-    color: var(--color-muted-foreground);
-  }
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-}
 
 // --- Notice component ---
 .notice {
+  @include card-surface;
   padding: var(--space-4);
-  border: 1px solid var(--glass-border-white);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-raised);
 
   &--muted {
     background: var(--color-muted);
-    border-color: var(--glass-bg-white-subtle);
+    border-color: rgba(255, 255, 255, 0.03);
   }
 
   &__icon {
@@ -92,9 +240,18 @@
 
 // --- Cron Job monitor ---
 .cron-job {
-  border: 1px solid var(--glass-border-white);
-  border-radius: var(--radius-lg);
+  @include card-surface;
   overflow: hidden;
+  @include transition((border-color, box-shadow));
+
+  &:hover {
+    border-color: rgba(167, 165, 255, 0.12);
+  }
+
+  &--running {
+    border-color: rgba(167, 165, 255, 0.2);
+    box-shadow: 0 0 12px rgba(167, 165, 255, 0.06);
+  }
 
   &__header {
     display: flex;
@@ -102,7 +259,7 @@
     justify-content: space-between;
     padding: var(--space-3) var(--space-4);
     cursor: pointer;
-    @include transition-fast(background-color);
+    transition: background-color var(--duration-fast) var(--ease-default);
 
     &:hover {
       background: var(--color-surface-raised);
@@ -113,7 +270,12 @@
     width: 20px;
     height: 20px;
     color: var(--color-muted-foreground);
-    @include transition(transform);
+    transition: transform var(--duration-normal) var(--ease-default);
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    flex-shrink: 0;
   }
 
   &__info {
@@ -130,11 +292,11 @@
   &__meta {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: var(--space-0-5);
+    margin-top: 2px;
   }
 
   &__logs {
-    border-top: 1px solid var(--glass-bg-white-subtle);
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
     padding: var(--space-3) var(--space-4);
     background: var(--color-surface-raised);
   }
@@ -155,7 +317,7 @@
   gap: var(--space-3);
   padding: var(--space-2) 0;
   font-size: var(--text-xs);
-  border-bottom: 1px solid var(--glass-bg-white-subtle);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 
   &:last-child {
     border-bottom: none;
@@ -188,29 +350,31 @@
 }
 
 // --- Discord Hooks ---
-.discord-hook {
-  &__header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
+.discord-hook__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
 
-  &__name {
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-foreground);
-  }
+.discord-hook__name {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
 
-  &__status {
-    font-size: var(--text-xs);
-  }
+.discord-hook__status {
+  font-size: var(--text-xs);
 }
 
 // --- SLA Policy ---
 .sla-policy {
-  border: 1px solid var(--glass-border-white);
-  border-radius: var(--radius-lg);
+  @include card-surface;
   padding: var(--space-4);
+  @include transition(border-color);
+
+  &:hover {
+    border-color: rgba(167, 165, 255, 0.12);
+  }
 
   &__header {
     display: flex;
@@ -234,7 +398,7 @@
   &__meta {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: var(--space-0-5);
+    margin-top: 2px;
   }
 }
 
@@ -248,7 +412,7 @@
   }
 
   &__head-row {
-    border-bottom: 1px solid var(--glass-border-white);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   }
 
   &__head-cell {
@@ -260,7 +424,7 @@
   }
 
   &__row {
-    border-bottom: 1px solid var(--glass-bg-white-subtle);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 
     &:last-child {
       border-bottom: none;
@@ -278,34 +442,105 @@
   }
 }
 
-// --- Inbox item ---
-.inbox-item {
-  border: 1px solid var(--glass-border-white);
+// --- Organization logo ---
+.org-logo {
+  width: 64px;
+  height: 64px;
   border-radius: var(--radius-lg);
+  object-fit: contain;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+
+  &--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+  }
+}
+
+// --- Card modifier ---
+.card--padded {
+  padding: var(--space-4);
+}
+
+// --- Setup guide (InboxSetupGuide) ---
+.setup-guide {
+  @include card-surface;
+  padding: var(--space-4);
+
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    margin-bottom: var(--space-3);
+  }
+
+  &__steps {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+    line-height: var(--leading-relaxed);
+    padding-left: var(--space-5);
+    margin-bottom: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  &__status {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+    padding-top: var(--space-3);
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+  }
+
+  &__sync-time {
+    color: var(--color-muted-foreground);
+    margin-left: var(--space-2);
+  }
+
+  &__code {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    background: rgba(167, 165, 255, 0.08);
+    padding: 2px var(--space-1);
+    border-radius: var(--radius-sm);
+  }
+
+  &__reply-from {
+    margin-left: var(--space-2);
+  }
+}
+
+// =============================================================================
+// Inbox Item (InboxManagement)
+// =============================================================================
+.inbox-item {
+  @include card-surface;
   overflow: hidden;
+  @include transition(border-color);
+
+  &:hover {
+    border-color: rgba(167, 165, 255, 0.12);
+  }
 
   &__header {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    justify-content: space-between;
     padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
   }
 
   &__expand-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    padding: 0;
-    background: none;
-    border: none;
+    width: 20px;
+    height: 20px;
     color: var(--color-muted-foreground);
     cursor: pointer;
-    @include transition(color);
-
-    &:hover {
-      color: var(--color-foreground);
-    }
+    border: none;
+    background: none;
+    padding: 0;
+    flex-shrink: 0;
   }
 
   &__info {
@@ -315,31 +550,33 @@
 
   &__name {
     font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-semibold);
     color: var(--color-foreground);
   }
 
   &__email {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: var(--space-0-5);
+    margin-top: 2px;
   }
 
   &__setup {
-    border-top: 1px solid var(--glass-bg-white-subtle);
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
     padding: var(--space-4);
     background: var(--color-surface-raised);
   }
 }
 
-// --- Automation Rule (InboxAutomation) ---
+// =============================================================================
+// Automation Rule (InboxAutomation)
+// =============================================================================
 .automation-rule {
   @include card-surface;
   overflow: hidden;
   @include transition(border-color);
 
   &:hover {
-    border-color: var(--glass-border-white-hover);
+    border-color: rgba(167, 165, 255, 0.12);
   }
 
   &__header {
@@ -378,7 +615,7 @@
   }
 
   &__actions {
-    border-top: 1px solid var(--glass-bg-white-subtle);
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
     padding: var(--space-3) var(--space-4);
     background: var(--color-surface-raised);
   }
@@ -392,7 +629,6 @@
   }
 }
 
-// --- Automation Action ---
 .automation-action {
   display: flex;
   align-items: center;
@@ -400,7 +636,7 @@
   gap: var(--space-3);
   padding: var(--space-2) 0;
   font-size: var(--text-xs);
-  border-bottom: 1px solid var(--glass-bg-white-subtle);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 
   &:last-child {
     border-bottom: none;
@@ -417,47 +653,28 @@
   }
 }
 
-// --- User list ---
+// =============================================================================
+// User List (shared by Org & Inbox dialogs)
+// =============================================================================
 .user-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-
   &--scrollable {
-    max-height: 240px;
+    max-height: 300px;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   &__item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-md);
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-1);
     font-size: var(--text-sm);
-    @include transition(background-color);
+    color: var(--color-foreground);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 
-    &:hover {
-      background: var(--glass-bg-white-faint);
+    &:last-child {
+      border-bottom: none;
     }
   }
 }
-
-// --- Organization logo ---
-.org-logo {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-lg);
-  object-fit: contain;
-  border: 1px solid var(--glass-border-white);
-
-  &--placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-muted);
-    color: var(--color-muted-foreground);
-  }
-}
-

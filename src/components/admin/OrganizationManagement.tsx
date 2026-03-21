@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef, type ChangeEvent } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Upload, UserPlus, UserMinus } from "lucide-react";
@@ -45,111 +45,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
-
-function OrgRow({
-  org,
-  onLogoClick,
-  onUsersOpen,
-  onEditOpen,
-  onDeleteOpen,
-}: {
-  org: Organization;
-  onLogoClick: (orgId: string) => void;
-  onUsersOpen: (org: Organization) => void;
-  onEditOpen: (org: Organization) => void;
-  onDeleteOpen: (org: Organization) => void;
-}) {
-  const handleLogoClick = useCallback(() => onLogoClick(org.id), [onLogoClick, org.id]);
-  const handleUsersOpen = useCallback(() => onUsersOpen(org), [onUsersOpen, org]);
-  const handleEditOpen = useCallback(() => onEditOpen(org), [onEditOpen, org]);
-  const handleDeleteOpen = useCallback(() => onDeleteOpen(org), [onDeleteOpen, org]);
-
-  return (
-    <TableRow>
-      <TableCell>
-        {org.logo_url ? (
-          <img
-            src={org.logo_url}
-            alt={org.name}
-            className="org-logo"
-          />
-        ) : (
-          <div className="org-logo org-logo--placeholder">
-            {org.name.charAt(0).toUpperCase()}
-          </div>
-        )}
-      </TableCell>
-      <TableCell className="table__cell--bold">{org.name}</TableCell>
-      <TableCell>{org.email ?? "—"}</TableCell>
-      <TableCell>{org.external_ref ?? "—"}</TableCell>
-      <TableCell className="table__cell--right">
-        <div className="row row--end row--gap-1 row--center">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Logo uploaden"
-            onClick={handleLogoClick}
-          >
-            <Upload className="icon icon--sm" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Gebruikers beheren"
-            onClick={handleUsersOpen}
-          >
-            <UserPlus className="icon icon--sm" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Bewerken"
-            onClick={handleEditOpen}
-          >
-            <Pencil className="icon icon--sm" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Verwijderen"
-            onClick={handleDeleteOpen}
-          >
-            <Trash2 className="icon icon--sm" />
-          </Button>
-        </div>
-      </TableCell>
-    </TableRow>
-  );
-}
-
-function OrgMemberItem({
-  user,
-  onRemoveUser,
-  disabled,
-}: {
-  user: User;
-  onRemoveUser: (userId: string) => void;
-  disabled: boolean;
-}) {
-  const handleRemove = useCallback(() => onRemoveUser(user.id), [onRemoveUser, user.id]);
-
-  return (
-    <div className="user-list__item">
-      <span>
-        {user.name} ({user.email})
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        title="Verwijderen uit organisatie"
-        onClick={handleRemove}
-        disabled={disabled}
-      >
-        <UserMinus className="icon icon--sm" />
-      </Button>
-    </div>
-  );
-}
 
 export function OrganizationManagement() {
   const queryClient = useQueryClient();
@@ -352,7 +247,7 @@ export function OrganizationManagement() {
   }, []);
 
   const handleFileChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
+    (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file && logoOrgId) {
         logoMutation.mutate({ id: logoOrgId, file });
@@ -404,47 +299,47 @@ export function OrganizationManagement() {
   }, [data, page]);
 
   const handleCreateNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
     [],
   );
   const handleCreateEmailChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateEmail(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateEmail(e.target.value),
     [],
   );
   const handleCreatePhoneChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreatePhone(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreatePhone(e.target.value),
     [],
   );
   const handleCreateAddressChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateAddress(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateAddress(e.target.value),
     [],
   );
   const handleCreateExternalRefChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateExternalRef(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateExternalRef(e.target.value),
     [],
   );
   const handleEditNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
   );
   const handleEditEmailChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditEmail(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditEmail(e.target.value),
     [],
   );
   const handleEditPhoneChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditPhone(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditPhone(e.target.value),
     [],
   );
   const handleEditAddressChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditAddress(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditAddress(e.target.value),
     [],
   );
   const handleEditExternalRefChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditExternalRef(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditExternalRef(e.target.value),
     [],
   );
   const handleAddUserEmailChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
     [],
   );
 
@@ -452,7 +347,7 @@ export function OrganizationManagement() {
   const meta = data?.meta;
 
   return (
-    <div className="admin-panel">
+    <div className="stack stack--gap-6">
       <input
         ref={fileInputRef}
         type="file"
@@ -461,13 +356,27 @@ export function OrganizationManagement() {
         onChange={handleFileChange}
       />
 
-      <div className="admin-panel__header">
-        <h2 className="heading-3">Organisaties</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuwe organisatie
-        </Button>
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Organisaties</h2>
+          <p className="admin-section__subtitle">Beheer organisaties en leden</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuwe organisatie
+          </Button>
+        </div>
       </div>
+
+      {meta && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Totaal</span>
+            <span className="admin-kpi-tile__value">{meta.total}</span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>
@@ -489,14 +398,60 @@ export function OrganizationManagement() {
             </TableHeader>
             <TableBody>
               {orgs.map((org) => (
-                <OrgRow
-                  key={org.id}
-                  org={org}
-                  onLogoClick={handleLogoClick}
-                  onUsersOpen={handleUsersOpen}
-                  onEditOpen={handleEditOpen}
-                  onDeleteOpen={handleDeleteOpen}
-                />
+                <TableRow key={org.id}>
+                  <TableCell>
+                    {org.logo_url ? (
+                      <img
+                        src={org.logo_url}
+                        alt={org.name}
+                        className="org-logo"
+                      />
+                    ) : (
+                      <div className="org-logo org-logo--placeholder">
+                        {org.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell className="table__cell--bold">{org.name}</TableCell>
+                  <TableCell>{org.email ?? "—"}</TableCell>
+                  <TableCell>{org.external_ref ?? "—"}</TableCell>
+                  <TableCell className="table__cell--right">
+                    <div className="row row--end row--gap-1 row--center">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Logo uploaden"
+                        onClick={() => handleLogoClick(org.id)}
+                      >
+                        <Upload className="icon icon--sm" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Gebruikers beheren"
+                        onClick={() => handleUsersOpen(org)}
+                      >
+                        <UserPlus className="icon icon--sm" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Bewerken"
+                        onClick={() => handleEditOpen(org)}
+                      >
+                        <Pencil className="icon icon--sm" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Verwijderen"
+                        onClick={() => handleDeleteOpen(org)}
+                      >
+                        <Trash2 className="icon icon--sm" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
               ))}
             </TableBody>
           </Table>
@@ -681,12 +636,23 @@ export function OrganizationManagement() {
             {orgMembers && orgMembers.length > 0 && (
               <div className="user-list user-list--scrollable">
                 {orgMembers.map((user: User) => (
-                  <OrgMemberItem
+                  <div
                     key={user.id}
-                    user={user}
-                    onRemoveUser={handleRemoveUser}
-                    disabled={removeUserMutation.isPending}
-                  />
+                    className="user-list__item"
+                  >
+                    <span>
+                      {user.name} ({user.email})
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Verwijderen uit organisatie"
+                      onClick={() => handleRemoveUser(user.id)}
+                      disabled={removeUserMutation.isPending}
+                    >
+                      <UserMinus className="icon icon--sm" />
+                    </Button>
+                  </div>
                 ))}
               </div>
             )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, memo, type ChangeEvent } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -68,178 +68,6 @@ const EVENT_TYPES: {
   { value: "priority_changed", label: "Prioriteit gewijzigd" },
   { value: "ticket_on_hold", label: "Ticket on hold" },
 ];
-
-interface ActionItemProps {
-  ruleId: string;
-  action: InboxAutomationAction;
-  onDeleteAction: (ruleId: string, actionId: string) => void;
-  isDeletePending: boolean;
-}
-
-const ActionItem = memo(function ActionItem({
-  ruleId,
-  action,
-  onDeleteAction,
-  isDeletePending,
-}: ActionItemProps) {
-  const handleDelete = useCallback(() => {
-    onDeleteAction(ruleId, action.id);
-  }, [onDeleteAction, ruleId, action.id]);
-
-  return (
-    <div className="automation-action">
-      <div>
-        <span className="automation-action__type">
-          {action.action_type}
-        </span>
-        {action.action_config.to_email && (
-          <span className="automation-action__detail">
-            → {action.action_config.to_email}
-          </span>
-        )}
-        {action.template?.name && (
-          <span className="automation-action__detail">
-            (Template: {action.template.name})
-          </span>
-        )}
-      </div>
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        title="Verwijderen"
-        onClick={handleDelete}
-        disabled={isDeletePending}
-      >
-        <Trash2 className="icon icon--xs" />
-      </Button>
-    </div>
-  );
-});
-
-interface RuleItemProps {
-  rule: InboxAutomationRule;
-  expandedRuleId: string | null;
-  expandedActions: InboxAutomationAction[] | undefined;
-  deleteActionMutationIsPending: boolean;
-  eventTypeLabel: (eventType: string) => string;
-  onToggleExpand: (ruleId: string) => void;
-  onEditOpen: (rule: InboxAutomationRule) => void;
-  onDeleteOpen: (rule: InboxAutomationRule) => void;
-  onAddActionOpen: (ruleId: string) => void;
-  onDeleteAction: (ruleId: string, actionId: string) => void;
-}
-
-const RuleItem = memo(function RuleItem({
-  rule,
-  expandedRuleId,
-  expandedActions,
-  deleteActionMutationIsPending,
-  eventTypeLabel,
-  onToggleExpand,
-  onEditOpen,
-  onDeleteOpen,
-  onAddActionOpen,
-  onDeleteAction,
-}: RuleItemProps) {
-  const handleToggle = useCallback(() => {
-    onToggleExpand(rule.id);
-  }, [onToggleExpand, rule.id]);
-
-  const handleEdit = useCallback(() => {
-    onEditOpen(rule);
-  }, [onEditOpen, rule]);
-
-  const handleDelete = useCallback(() => {
-    onDeleteOpen(rule);
-  }, [onDeleteOpen, rule]);
-
-  const handleAddAction = useCallback(() => {
-    onAddActionOpen(rule.id);
-  }, [onAddActionOpen, rule.id]);
-
-  return (
-    <div className="automation-rule">
-      <div className="automation-rule__header">
-        <button
-          type="button"
-          onClick={handleToggle}
-          className="automation-rule__expand-btn"
-        >
-          {expandedRuleId === rule.id ? (
-            <ChevronDown className="icon icon--sm" />
-          ) : (
-            <ChevronRight className="icon icon--sm" />
-          )}
-        </button>
-        <Zap className="icon icon--sm icon--warning" />
-        <div className="automation-rule__info">
-          <div className="row row--gap-2 row--center">
-            <span className="automation-rule__name">{rule.name}</span>
-            <Badge variant={rule.is_active ? "outline" : "destructive"}>
-              {rule.is_active ? "Actief" : "Inactief"}
-            </Badge>
-          </div>
-          <p className="automation-rule__event">
-            Event: {eventTypeLabel(rule.event_type)}
-          </p>
-        </div>
-        <div className="row row--gap-1 row--center">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Bewerken"
-            onClick={handleEdit}
-          >
-            <Pencil className="icon icon--sm" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Verwijderen"
-            onClick={handleDelete}
-          >
-            <Trash2 className="icon icon--sm" />
-          </Button>
-        </div>
-      </div>
-
-      {expandedRuleId === rule.id && (
-        <div className="automation-rule__actions">
-          <div className="row row--between row--center">
-            <h4 className="automation-rule__actions-title">
-              Acties
-            </h4>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={handleAddAction}
-            >
-              <Plus className="icon icon--xs" />
-              Actie toevoegen
-            </Button>
-          </div>
-          {expandedActions && expandedActions.length > 0 ? (
-            <div className="stack stack--gap-1">
-              {expandedActions.map((action: InboxAutomationAction) => (
-                <ActionItem
-                  key={action.id}
-                  ruleId={rule.id}
-                  action={action}
-                  onDeleteAction={onDeleteAction}
-                  isDeletePending={deleteActionMutationIsPending}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="text-caption">
-              Geen acties geconfigureerd.
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-});
 
 export function InboxAutomation() {
   const queryClient = useQueryClient();
@@ -494,7 +322,7 @@ export function InboxAutomation() {
   );
 
   const handleCreateNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
     [],
   );
   const handleCreateInboxIdChange = useCallback(
@@ -510,7 +338,7 @@ export function InboxAutomation() {
     [],
   );
   const handleEditNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
   );
   const handleEditEventTypeChange = useCallback(
@@ -524,7 +352,7 @@ export function InboxAutomation() {
     [],
   );
   const handleActionToEmailChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setActionToEmail(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setActionToEmail(e.target.value),
     [],
   );
   const handleActionTemplateIdChange = useCallback(
@@ -532,11 +360,11 @@ export function InboxAutomation() {
     [],
   );
   const handleActionSubjectChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setActionSubject(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setActionSubject(e.target.value),
     [],
   );
   const handleActionBodyChange = useCallback(
-    (e: ChangeEvent<HTMLTextAreaElement>) => setActionBody(e.target.value),
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => setActionBody(e.target.value),
     [],
   );
 
@@ -547,14 +375,34 @@ export function InboxAutomation() {
   );
 
   return (
-    <div className="admin-panel">
-      <div className="admin-panel__header">
-        <h2 className="heading-3">Automatisering</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuwe regel
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Automatisering</h2>
+          <p className="admin-section__subtitle">E-mailautomatiseringsregels per inbox</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuwe regel
+          </Button>
+        </div>
       </div>
+
+      {rules && rules.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Regels</span>
+            <span className="admin-kpi-tile__value">{rules.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {rules.filter((r) => r.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>
@@ -565,19 +413,110 @@ export function InboxAutomation() {
       ) : (
         <div className="stack stack--gap-2">
           {rules.map((rule) => (
-            <RuleItem
-              key={rule.id}
-              rule={rule}
-              expandedRuleId={expandedRuleId}
-              expandedActions={expandedActions}
-              deleteActionMutationIsPending={deleteActionMutation.isPending}
-              eventTypeLabel={eventTypeLabel}
-              onToggleExpand={handleToggleExpand}
-              onEditOpen={handleEditOpen}
-              onDeleteOpen={handleDeleteOpen}
-              onAddActionOpen={handleAddActionOpen}
-              onDeleteAction={handleDeleteAction}
-            />
+            <div key={rule.id} className="automation-rule">
+              <div className="automation-rule__header">
+                <button
+                  type="button"
+                  onClick={() => handleToggleExpand(rule.id)}
+                  className="automation-rule__expand-btn"
+                >
+                  {expandedRuleId === rule.id ? (
+                    <ChevronDown className="icon icon--sm" />
+                  ) : (
+                    <ChevronRight className="icon icon--sm" />
+                  )}
+                </button>
+                <Zap className="icon icon--sm icon--warning" />
+                <div className="automation-rule__info">
+                  <div className="row row--gap-2 row--center">
+                    <span className="automation-rule__name">{rule.name}</span>
+                    <Badge variant={rule.is_active ? "outline" : "destructive"}>
+                      {rule.is_active ? "Actief" : "Inactief"}
+                    </Badge>
+                  </div>
+                  <p className="automation-rule__event">
+                    Event: {eventTypeLabel(rule.event_type)}
+                  </p>
+                </div>
+                <div className="row row--gap-1 row--center">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    title="Bewerken"
+                    onClick={() => handleEditOpen(rule)}
+                  >
+                    <Pencil className="icon icon--sm" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    title="Verwijderen"
+                    onClick={() => handleDeleteOpen(rule)}
+                  >
+                    <Trash2 className="icon icon--sm" />
+                  </Button>
+                </div>
+              </div>
+
+              {expandedRuleId === rule.id && (
+                <div className="automation-rule__actions">
+                  <div className="row row--between row--center">
+                    <h4 className="automation-rule__actions-title">
+                      Acties
+                    </h4>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => handleAddActionOpen(rule.id)}
+                    >
+                      <Plus className="icon icon--xs" />
+                      Actie toevoegen
+                    </Button>
+                  </div>
+                  {expandedActions && expandedActions.length > 0 ? (
+                    <div className="stack stack--gap-1">
+                      {expandedActions.map((action: InboxAutomationAction) => (
+                        <div
+                          key={action.id}
+                          className="automation-action"
+                        >
+                          <div>
+                            <span className="automation-action__type">
+                              {action.action_type}
+                            </span>
+                            {action.action_config.to_email && (
+                              <span className="automation-action__detail">
+                                → {action.action_config.to_email}
+                              </span>
+                            )}
+                            {action.template?.name && (
+                              <span className="automation-action__detail">
+                                (Template: {action.template.name})
+                              </span>
+                            )}
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            title="Verwijderen"
+                            onClick={() =>
+                              handleDeleteAction(rule.id, action.id)
+                            }
+                            disabled={deleteActionMutation.isPending}
+                          >
+                            <Trash2 className="icon icon--xs" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-caption">
+                      Geen acties geconfigureerd.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
           ))}
         </div>
       )}

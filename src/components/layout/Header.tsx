@@ -3,17 +3,7 @@
 import { Search, Bell, LayoutGrid, Plus } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-
-function getInitials(name: string): string {
-  return (
-    name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2) || "?"
-  )
-}
+import { getInitials } from "@/lib/utils"
 
 interface HeaderProps {
   onCreateTicket?: () => void

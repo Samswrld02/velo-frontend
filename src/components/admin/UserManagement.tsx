@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, type ChangeEvent } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, UserX } from "lucide-react";
@@ -51,43 +51,6 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
-
-function UserActions({
-  user,
-  currentUserId,
-  onEdit,
-  onDeactivate,
-}: {
-  user: User;
-  currentUserId: string | undefined;
-  onEdit: (user: User) => void;
-  onDeactivate: (user: User) => void;
-}) {
-  const handleEdit = useCallback(() => onEdit(user), [onEdit, user]);
-  const handleDeactivate = useCallback(() => onDeactivate(user), [onDeactivate, user]);
-
-  return (
-    <div className="row row--end row--gap-1 row--center">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        title="Bewerken"
-        onClick={handleEdit}
-      >
-        <Pencil className="icon icon--sm" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        title="Deactiveren"
-        onClick={handleDeactivate}
-        disabled={user.id === currentUserId}
-      >
-        <UserX className="icon icon--sm" />
-      </Button>
-    </div>
-  );
-}
 
 export function UserManagement() {
   const { user: currentUser } = useAuth();
@@ -234,15 +197,15 @@ export function UserManagement() {
   }, [data, page]);
 
   const handleCreateNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
     [],
   );
   const handleCreateEmailChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateEmail(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateEmail(e.target.value),
     [],
   );
   const handleCreatePasswordChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) =>
+    (e: React.ChangeEvent<HTMLInputElement>) =>
       setCreatePassword(e.target.value),
     [],
   );
@@ -254,7 +217,7 @@ export function UserManagement() {
   );
 
   const handleEditNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
   );
   const handleEditSignatureChange = useCallback(
@@ -276,14 +239,28 @@ export function UserManagement() {
   const meta = data?.meta;
 
   return (
-    <div className="admin-panel">
-      <div className="admin-panel__header">
-        <h2 className="heading-3">Gebruikers</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuwe gebruiker
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Gebruikers</h2>
+          <p className="admin-section__subtitle">Beheer gebruikersaccounts en rollen</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuwe gebruiker
+          </Button>
+        </div>
       </div>
+
+      {meta && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Totaal</span>
+            <span className="admin-kpi-tile__value">{meta.total}</span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>
@@ -319,12 +296,25 @@ export function UserManagement() {
                     </Badge>
                   </TableCell>
                   <TableCell className="table__cell--right">
-                    <UserActions
-                      user={user}
-                      currentUserId={currentUser?.id}
-                      onEdit={handleEditOpen}
-                      onDeactivate={handleDeactivateOpen}
-                    />
+                    <div className="row row--end row--gap-1 row--center">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Bewerken"
+                        onClick={() => handleEditOpen(user)}
+                      >
+                        <Pencil className="icon icon--sm" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Deactiveren"
+                        onClick={() => handleDeactivateOpen(user)}
+                        disabled={user.id === currentUser?.id}
+                      >
+                        <UserX className="icon icon--sm" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

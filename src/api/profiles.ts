@@ -11,7 +11,7 @@ export async function updateProfile(
   userId: string,
   data: {
     name?: string;
-    email_signature?: string;
+    email_signature?: string | null;
     preferences?: Record<string, unknown>;
   },
 ): Promise<User> {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
@@ -25,6 +24,7 @@ import {
   updateCronJob,
 } from "@/api/admin";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { CronJob, CronExecutionLog } from "@/api/types";
 
 function StatusIcon({ status }: { status: CronExecutionLog["status"] }) {
@@ -96,7 +96,7 @@ function CronJobRow({ job }: { job: CronJob }) {
   const logs = logsData?.data ?? [];
 
   return (
-    <div className="cron-job">
+    <div className={`cron-job${triggerMutation.isPending ? " cron-job--running" : ""}`}>
       <div className="cron-job__header">
         <button
           type="button"
@@ -114,11 +114,9 @@ function CronJobRow({ job }: { job: CronJob }) {
         <div className="cron-job__info">
           <div className="row row--gap-2 row--center">
             <span className="cron-job__name">{job.name}</span>
-            <span
-              className={cn("badge badge--pill", job.is_active ? "badge--active" : "badge--inactive")}
-            >
+            <Badge className={`badge--pill ${job.is_active ? "badge--active" : "badge--inactive"}`}>
               {job.is_active ? "Actief" : "Inactief"}
-            </span>
+            </Badge>
           </div>
           <div className="cron-job__meta">
             <span>Elke {job.interval_minutes} min</span>
@@ -162,7 +160,7 @@ function CronJobRow({ job }: { job: CronJob }) {
             title="Nu uitvoeren"
           >
             <RefreshCw
-              className={cn("icon icon--sm", triggerMutation.isPending && "icon--spin")}
+              className={`icon icon--sm ${triggerMutation.isPending ? "icon--spin" : ""}`}
             />
           </Button>
         </div>
@@ -261,10 +259,28 @@ export function CronMonitor() {
   if (!isAdmin) return null;
 
   return (
-    <div className="admin-panel">
-      <div className="admin-panel__header">
-        <h2 className="heading-3">Cronjob Monitor</h2>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Cronjob Monitor</h2>
+          <p className="admin-section__subtitle">Geplande taken en uitvoeringslogboek</p>
+        </div>
       </div>
+
+      {cronJobs && cronJobs.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Jobs</span>
+            <span className="admin-kpi-tile__value">{cronJobs.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {cronJobs.filter((j) => j.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {!cronJobs ? (
         <p className="text-muted">Laden...</p>

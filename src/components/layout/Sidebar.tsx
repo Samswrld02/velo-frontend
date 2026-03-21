@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useCallback } from "react"
 import { toast } from "sonner"
 import {
@@ -31,7 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { cn } from "@/lib/utils"
+import { cn, getInitials } from "@/lib/utils"
 import type { Organization } from "@/api/types"
 
 const NAV_LINKS = [
@@ -80,17 +80,6 @@ const FOOTER_LINKS = [
   },
 ] as const
 
-function getInitials(name: string): string {
-  return (
-    name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2) || "?"
-  )
-}
-
 function OrgSwitchItem({
   org,
   isActive,
@@ -110,11 +99,17 @@ function OrgSwitchItem({
   );
 }
 
+
 export function Sidebar() {
   const pathname = usePathname()
+  const router = useRouter()
   const { user, isAdmin, logout } = useAuth()
   const { currentOrganization, organizations, setCurrentOrganization } =
     useOrganization()
+
+  const handleOpenSettings = useCallback(() => {
+    router.push("/settings")
+  }, [router])
 
   const handleLogout = useCallback(async () => {
     await logout()
@@ -224,6 +219,11 @@ export function Sidebar() {
             </div>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" side="right" sideOffset={8}>
+            <DropdownMenuItem onClick={handleOpenSettings}>
+              <Settings />
+              Instellingen
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} variant="destructive">
               <LogOut />
               Uitloggen

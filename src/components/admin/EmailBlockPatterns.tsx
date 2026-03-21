@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, memo, type ChangeEvent } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -56,47 +56,6 @@ const MATCH_TYPE_LABELS: Record<EmailBlockPattern["match_type"], string> = {
   exact: "Exact",
   regex: "Regex",
 };
-
-interface PatternActionsProps {
-  pattern: EmailBlockPattern;
-  onEdit: (pattern: EmailBlockPattern) => void;
-  onDelete: (pattern: EmailBlockPattern) => void;
-}
-
-const PatternActions = memo(function PatternActions({
-  pattern,
-  onEdit,
-  onDelete,
-}: PatternActionsProps) {
-  const handleEdit = useCallback(() => {
-    onEdit(pattern);
-  }, [onEdit, pattern]);
-
-  const handleDelete = useCallback(() => {
-    onDelete(pattern);
-  }, [onDelete, pattern]);
-
-  return (
-    <div className="row row--end row--gap-1 row--center">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        title="Bewerken"
-        onClick={handleEdit}
-      >
-        <Pencil className="icon icon--sm" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        title="Verwijderen"
-        onClick={handleDelete}
-      >
-        <Trash2 className="icon icon--sm" />
-      </Button>
-    </div>
-  );
-});
 
 export function EmailBlockPatterns() {
   const queryClient = useQueryClient();
@@ -231,7 +190,7 @@ export function EmailBlockPatterns() {
   }, [deleteMutation, deleteTarget]);
 
   const handleCreatePatternChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) =>
+    (e: React.ChangeEvent<HTMLInputElement>) =>
       setCreatePatternValue(e.target.value),
     [],
   );
@@ -242,7 +201,7 @@ export function EmailBlockPatterns() {
     [],
   );
   const handleEditPatternChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) =>
+    (e: React.ChangeEvent<HTMLInputElement>) =>
       setEditPatternValue(e.target.value),
     [],
   );
@@ -258,14 +217,34 @@ export function EmailBlockPatterns() {
   );
 
   return (
-    <div className="admin-panel">
-      <div className="admin-panel__header">
-        <h2 className="heading-3">E-mail blokkeerpatronen</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuw patroon
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Blokkeerpatronen</h2>
+          <p className="admin-section__subtitle">Filter ongewenste e-mailadressen</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuw patroon
+          </Button>
+        </div>
       </div>
+
+      {patterns && patterns.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Patronen</span>
+            <span className="admin-kpi-tile__value">{patterns.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {patterns.filter((p) => p.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>
@@ -302,11 +281,24 @@ export function EmailBlockPatterns() {
                   </Badge>
                 </TableCell>
                 <TableCell className="table__cell--right">
-                  <PatternActions
-                    pattern={pattern}
-                    onEdit={handleEditOpen}
-                    onDelete={handleDeleteOpen}
-                  />
+                  <div className="row row--end row--gap-1 row--center">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Bewerken"
+                      onClick={() => handleEditOpen(pattern)}
+                    >
+                      <Pencil className="icon icon--sm" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Verwijderen"
+                      onClick={() => handleDeleteOpen(pattern)}
+                    >
+                      <Trash2 className="icon icon--sm" />
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

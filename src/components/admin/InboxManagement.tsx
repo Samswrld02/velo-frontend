@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useCallback, type ChangeEvent } from "react";
-import { cn } from "@/lib/utils";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -57,135 +56,6 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import { InboxSetupGuide } from "./InboxSetupGuide";
-
-function InboxItem({
-  inbox,
-  expandedId,
-  syncMutationIsPending,
-  onToggleExpand,
-  onSyncGmail,
-  onUsersOpen,
-  onEditOpen,
-  onDeleteOpen,
-}: {
-  inbox: Inbox;
-  expandedId: string | null;
-  syncMutationIsPending: boolean;
-  onToggleExpand: (id: string) => void;
-  onSyncGmail: (id: string) => void;
-  onUsersOpen: (id: string) => void;
-  onEditOpen: (inbox: Inbox) => void;
-  onDeleteOpen: (inbox: Inbox) => void;
-}) {
-  const handleSyncGmail = useCallback(() => onSyncGmail(inbox.id), [onSyncGmail, inbox.id]);
-  const handleUsersOpen = useCallback(() => onUsersOpen(inbox.id), [onUsersOpen, inbox.id]);
-  const handleEditOpen = useCallback(() => onEditOpen(inbox), [onEditOpen, inbox]);
-  const handleDeleteOpen = useCallback(() => onDeleteOpen(inbox), [onDeleteOpen, inbox]);
-  const handleToggleExpand = useCallback(() => onToggleExpand(inbox.id), [onToggleExpand, inbox.id]);
-
-  return (
-    <div className="inbox-item">
-      <div className="inbox-item__header">
-        <button
-          type="button"
-          onClick={handleToggleExpand}
-          className="inbox-item__expand-btn"
-        >
-          {expandedId === inbox.id ? (
-            <ChevronDown className="icon icon--sm" />
-          ) : (
-            <ChevronRight className="icon icon--sm" />
-          )}
-        </button>
-        <div className="inbox-item__info">
-          <div className="row row--gap-2 row--center">
-            <span className="inbox-item__name">{inbox.name}</span>
-            <Badge variant={inbox.is_active ? "outline" : "destructive"}>
-              {inbox.is_active ? "Actief" : "Inactief"}
-            </Badge>
-            <Badge variant="secondary">{inbox.connection_type}</Badge>
-          </div>
-          <p className="inbox-item__email">
-            {inbox.email_address}
-          </p>
-        </div>
-        <div className="row row--gap-1 row--center">
-          {inbox.connection_type === "gmail" && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              title="Gmail synchroniseren"
-              onClick={handleSyncGmail}
-              disabled={syncMutationIsPending}
-            >
-              <RefreshCw
-                className={cn("icon icon--sm", syncMutationIsPending && "icon--spin")}
-              />
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Gebruikers beheren"
-            onClick={handleUsersOpen}
-          >
-            <UserPlus className="icon icon--sm" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Bewerken"
-            onClick={handleEditOpen}
-          >
-            <Pencil className="icon icon--sm" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title="Verwijderen"
-            onClick={handleDeleteOpen}
-          >
-            <Trash2 className="icon icon--sm" />
-          </Button>
-        </div>
-      </div>
-      {expandedId === inbox.id && (
-        <div className="inbox-item__setup">
-          <InboxSetupGuide inbox={inbox} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function InboxUserItem({
-  user,
-  onRemoveUser: onRemoveUserProp,
-  removeUserIsPending,
-}: {
-  user: User;
-  onRemoveUser: (userId: string) => void;
-  removeUserIsPending: boolean;
-}) {
-  const handleRemoveUser = useCallback(() => onRemoveUserProp(user.id), [onRemoveUserProp, user.id]);
-
-  return (
-    <div className="user-list__item">
-      <span>
-        {user.name} ({user.email})
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        title="Verwijderen"
-        onClick={handleRemoveUser}
-        disabled={removeUserIsPending}
-      >
-        <UserMinus className="icon icon--sm" />
-      </Button>
-    </div>
-  );
-}
 
 export function InboxManagement() {
   const queryClient = useQueryClient();
@@ -414,15 +284,15 @@ export function InboxManagement() {
   );
 
   const handleCreateNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
     [],
   );
   const handleCreateEmailAddrChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateEmailAddr(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateEmailAddr(e.target.value),
     [],
   );
   const handleCreateReplyFromChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setCreateReplyFrom(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateReplyFrom(e.target.value),
     [],
   );
   const handleCreateConnectionTypeChange = useCallback(
@@ -432,15 +302,15 @@ export function InboxManagement() {
     [],
   );
   const handleEditNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
   );
   const handleEditEmailAddrChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditEmailAddr(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditEmailAddr(e.target.value),
     [],
   );
   const handleEditReplyFromChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setEditReplyFrom(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditReplyFrom(e.target.value),
     [],
   );
   const handleEditActiveChange = useCallback(
@@ -448,19 +318,39 @@ export function InboxManagement() {
     [],
   );
   const handleAddUserEmailChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
+    (e: React.ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
     [],
   );
 
   return (
-    <div className="admin-panel">
-      <div className="admin-panel__header">
-        <h2 className="heading-3">Inboxen</h2>
-        <Button size="sm" onClick={handleCreateOpen}>
-          <Plus className="icon icon--sm" />
-          Nieuwe inbox
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">Inboxen</h2>
+          <p className="admin-section__subtitle">Beheer e-mailinboxen en verbindingen</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleCreateOpen}>
+            <Plus className="icon icon--sm" />
+            Nieuwe inbox
+          </Button>
+        </div>
       </div>
+
+      {inboxes && inboxes.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Totaal</span>
+            <span className="admin-kpi-tile__value">{inboxes.length}</span>
+          </div>
+          <div className="admin-kpi-tile admin-kpi-tile--success">
+            <span className="admin-kpi-tile__label">Actief</span>
+            <span className="admin-kpi-tile__value">
+              {inboxes.filter((i) => i.is_active).length}
+            </span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>
@@ -471,17 +361,77 @@ export function InboxManagement() {
       ) : (
         <div className="stack stack--gap-2">
           {inboxes.map((inbox) => (
-            <InboxItem
-              key={inbox.id}
-              inbox={inbox}
-              expandedId={expandedId}
-              syncMutationIsPending={syncMutation.isPending}
-              onToggleExpand={handleToggleExpand}
-              onSyncGmail={handleSyncGmail}
-              onUsersOpen={handleUsersOpen}
-              onEditOpen={handleEditOpen}
-              onDeleteOpen={handleDeleteOpen}
-            />
+            <div key={inbox.id} className="inbox-item">
+              <div className="inbox-item__header">
+                <button
+                  type="button"
+                  onClick={() => handleToggleExpand(inbox.id)}
+                  className="inbox-item__expand-btn"
+                >
+                  {expandedId === inbox.id ? (
+                    <ChevronDown className="icon icon--sm" />
+                  ) : (
+                    <ChevronRight className="icon icon--sm" />
+                  )}
+                </button>
+                <div className="inbox-item__info">
+                  <div className="row row--gap-2 row--center">
+                    <span className="inbox-item__name">{inbox.name}</span>
+                    <Badge variant={inbox.is_active ? "outline" : "destructive"}>
+                      {inbox.is_active ? "Actief" : "Inactief"}
+                    </Badge>
+                    <Badge variant="secondary">{inbox.connection_type}</Badge>
+                  </div>
+                  <p className="inbox-item__email">
+                    {inbox.email_address}
+                  </p>
+                </div>
+                <div className="row row--gap-1 row--center">
+                  {inbox.connection_type === "gmail" && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Gmail synchroniseren"
+                      onClick={() => handleSyncGmail(inbox.id)}
+                      disabled={syncMutation.isPending}
+                    >
+                      <RefreshCw
+                        className={`icon icon--sm ${syncMutation.isPending ? "icon--spin" : ""}`}
+                      />
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    title="Gebruikers beheren"
+                    onClick={() => handleUsersOpen(inbox.id)}
+                  >
+                    <UserPlus className="icon icon--sm" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    title="Bewerken"
+                    onClick={() => handleEditOpen(inbox)}
+                  >
+                    <Pencil className="icon icon--sm" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    title="Verwijderen"
+                    onClick={() => handleDeleteOpen(inbox)}
+                  >
+                    <Trash2 className="icon icon--sm" />
+                  </Button>
+                </div>
+              </div>
+              {expandedId === inbox.id && (
+                <div className="inbox-item__setup">
+                  <InboxSetupGuide inbox={inbox} />
+                </div>
+              )}
+            </div>
           ))}
         </div>
       )}
@@ -624,12 +574,23 @@ export function InboxManagement() {
             {inboxUsers && inboxUsers.length > 0 ? (
               <div className="user-list user-list--scrollable">
                 {inboxUsers.map((user: User) => (
-                  <InboxUserItem
+                  <div
                     key={user.id}
-                    user={user}
-                    onRemoveUser={handleRemoveUser}
-                    removeUserIsPending={removeUserMutation.isPending}
-                  />
+                    className="user-list__item"
+                  >
+                    <span>
+                      {user.name} ({user.email})
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Verwijderen"
+                      onClick={() => handleRemoveUser(user.id)}
+                      disabled={removeUserMutation.isPending}
+                    >
+                      <UserMinus className="icon icon--sm" />
+                    </Button>
+                  </div>
                 ))}
               </div>
             ) : (

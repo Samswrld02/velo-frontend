@@ -34,45 +34,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { EmailTemplateEditor } from "./EmailTemplateEditor";
 
-function TemplateRowActions({
-  template,
-  onEdit,
-  onDelete,
-}: {
-  template: EmailTemplate;
-  onEdit: (template: EmailTemplate) => void;
-  onDelete: (template: EmailTemplate) => void;
-}) {
-  const handleEdit = useCallback(() => {
-    onEdit(template);
-  }, [onEdit, template]);
-
-  const handleDelete = useCallback(() => {
-    onDelete(template);
-  }, [onDelete, template]);
-
-  return (
-    <div className="row row--end row--gap-1 row--center">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        title="Bewerken"
-        onClick={handleEdit}
-      >
-        <Pencil className="icon icon--sm" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        title="Verwijderen"
-        onClick={handleDelete}
-      >
-        <Trash2 className="icon icon--sm" />
-      </Button>
-    </div>
-  );
-}
-
 export function EmailTemplateManager() {
   const queryClient = useQueryClient();
   const [showEditor, setShowEditor] = useState(false);
@@ -174,11 +135,21 @@ export function EmailTemplateManager() {
 
   if (showEditor) {
     return (
-      <div className="admin-panel">
-        <div className="admin-panel__header">
-          <h2 className="heading-3">
-            {editTemplate ? "Template bewerken" : "Nieuwe template"}
-          </h2>
+      <div className="stack stack--gap-6">
+        <div className="admin-section__header">
+          <div>
+            <h2 className="admin-section__title">
+              {editTemplate ? "Template bewerken" : "Nieuwe template"}
+            </h2>
+            <p className="admin-section__subtitle">
+              {editTemplate ? "Wijzig de template-inhoud en instellingen" : "Maak een nieuwe e-mailtemplate aan"}
+            </p>
+          </div>
+          <div className="admin-section__actions">
+            <Button variant="outline" size="sm" onClick={handleEditorCancel}>
+              Annuleren
+            </Button>
+          </div>
         </div>
         <EmailTemplateEditor
           template={editTemplate}
@@ -191,14 +162,28 @@ export function EmailTemplateManager() {
   }
 
   return (
-    <div className="admin-panel">
-      <div className="admin-panel__header">
-        <h2 className="heading-3">E-mailtemplates</h2>
-        <Button size="sm" onClick={handleNewClick}>
-          <Plus className="icon icon--sm" />
-          Nieuwe template
-        </Button>
+    <div className="stack stack--gap-6">
+      <div className="admin-section__header">
+        <div>
+          <h2 className="admin-section__title">E-mailtemplates</h2>
+          <p className="admin-section__subtitle">Beheer herbruikbare e-mailtemplates</p>
+        </div>
+        <div className="admin-section__actions">
+          <Button size="sm" onClick={handleNewClick}>
+            <Plus className="icon icon--sm" />
+            Nieuwe template
+          </Button>
+        </div>
       </div>
+
+      {templates && templates.length > 0 && (
+        <div className="admin-kpi-strip">
+          <div className="admin-kpi-tile admin-kpi-tile--primary">
+            <span className="admin-kpi-tile__label">Templates</span>
+            <span className="admin-kpi-tile__value">{templates.length}</span>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-muted">Laden...</p>
@@ -235,11 +220,24 @@ export function EmailTemplateManager() {
                   </span>
                 </TableCell>
                 <TableCell className="table__cell--right">
-                  <TemplateRowActions
-                    template={template}
-                    onEdit={handleEditClick}
-                    onDelete={handleDeleteOpen}
-                  />
+                  <div className="row row--end row--gap-1 row--center">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Bewerken"
+                      onClick={() => handleEditClick(template)}
+                    >
+                      <Pencil className="icon icon--sm" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Verwijderen"
+                      onClick={() => handleDeleteOpen(template)}
+                    >
+                      <Trash2 className="icon icon--sm" />
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
