@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, type ChangeEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Upload, UserPlus, UserMinus } from "lucide-react";
@@ -352,7 +352,7 @@ export function OrganizationManagement() {
   }, []);
 
   const handleFileChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file && logoOrgId) {
         logoMutation.mutate({ id: logoOrgId, file });
@@ -404,47 +404,47 @@ export function OrganizationManagement() {
   }, [data, page]);
 
   const handleCreateNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
     [],
   );
   const handleCreateEmailChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateEmail(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateEmail(e.target.value),
     [],
   );
   const handleCreatePhoneChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreatePhone(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreatePhone(e.target.value),
     [],
   );
   const handleCreateAddressChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateAddress(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateAddress(e.target.value),
     [],
   );
   const handleCreateExternalRefChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateExternalRef(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateExternalRef(e.target.value),
     [],
   );
   const handleEditNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
   );
   const handleEditEmailChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditEmail(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditEmail(e.target.value),
     [],
   );
   const handleEditPhoneChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditPhone(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditPhone(e.target.value),
     [],
   );
   const handleEditAddressChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditAddress(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditAddress(e.target.value),
     [],
   );
   const handleEditExternalRefChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditExternalRef(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditExternalRef(e.target.value),
     [],
   );
   const handleAddUserEmailChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
     [],
   );
 

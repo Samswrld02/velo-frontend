@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, memo } from "react";
+import { useState, useCallback, memo, type ChangeEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -494,7 +494,7 @@ export function InboxAutomation() {
   );
 
   const handleCreateNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
     [],
   );
   const handleCreateInboxIdChange = useCallback(
@@ -510,7 +510,7 @@ export function InboxAutomation() {
     [],
   );
   const handleEditNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
   );
   const handleEditEventTypeChange = useCallback(
@@ -524,7 +524,7 @@ export function InboxAutomation() {
     [],
   );
   const handleActionToEmailChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setActionToEmail(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setActionToEmail(e.target.value),
     [],
   );
   const handleActionTemplateIdChange = useCallback(
@@ -532,11 +532,11 @@ export function InboxAutomation() {
     [],
   );
   const handleActionSubjectChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setActionSubject(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setActionSubject(e.target.value),
     [],
   );
   const handleActionBodyChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => setActionBody(e.target.value),
+    (e: ChangeEvent<HTMLTextAreaElement>) => setActionBody(e.target.value),
     [],
   );
 

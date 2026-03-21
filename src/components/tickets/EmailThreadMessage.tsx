@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, type MouseEvent } from "react";
 import DOMPurify from "dompurify";
 import { formatDistanceToNow, format } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -99,7 +99,7 @@ export function EmailThreadMessage({
     onDelete?.(message.id);
   }, [onDelete, message.id]);
 
-  const handleStopPropagation = useCallback((e: React.MouseEvent) => {
+  const handleStopPropagation = useCallback((e: MouseEvent) => {
     e.stopPropagation();
   }, []);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, type ChangeEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
@@ -163,28 +163,28 @@ export function DealDialog({
   }, []);
 
   const handleTitleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value),
     [],
   );
 
   const handleValueChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setValue(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value),
     [],
   );
 
   const handleProbabilityChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setProbability(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setProbability(e.target.value),
     [],
   );
 
   const handleCloseDateChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) =>
+    (e: ChangeEvent<HTMLInputElement>) =>
       setExpectedCloseDate(e.target.value),
     [],
   );
 
   const handleNotesChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value),
+    (e: ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value),
     [],
   );
 

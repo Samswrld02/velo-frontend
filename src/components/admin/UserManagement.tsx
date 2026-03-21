@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ChangeEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, UserX } from "lucide-react";
@@ -234,15 +234,15 @@ export function UserManagement() {
   }, [data, page]);
 
   const handleCreateNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
     [],
   );
   const handleCreateEmailChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateEmail(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateEmail(e.target.value),
     [],
   );
   const handleCreatePasswordChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) =>
+    (e: ChangeEvent<HTMLInputElement>) =>
       setCreatePassword(e.target.value),
     [],
   );
@@ -254,7 +254,7 @@ export function UserManagement() {
   );
 
   const handleEditNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
   );
   const handleEditSignatureChange = useCallback(

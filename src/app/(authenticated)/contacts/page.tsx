@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type MouseEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -87,7 +87,7 @@ export default function ContactsPage() {
   const handleDeleteConfirm = useCallback(() => { if (deletingContact) deleteMutation.mutate(deletingContact.id); }, [deletingContact, deleteMutation]);
   const handleDeleteDialogChange = useCallback((open: boolean) => { setConfirmDeleteOpen(open); if (!open) setDeletingContact(null); }, []);
   const handleCancelDelete = useCallback(() => { setConfirmDeleteOpen(false); }, []);
-  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); }, []);
+  const handleSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); }, []);
   const handleToggleFlagged = useCallback(() => { setShowFlagged((prev) => !prev); }, []);
   const handlePrevPage = useCallback(() => { setPage((p) => Math.max(1, p - 1)); }, []);
   const handleNextPage = useCallback(() => { setPage((p) => p + 1); }, []);
@@ -230,8 +230,8 @@ function PageButton({ pageNum, isActive, onSetPage }: { pageNum: number; isActiv
 
 function ContactRow({ contact, onEdit, onDelete }: { contact: Contact; onEdit: (c: Contact) => void; onDelete: (c: Contact) => void }) {
   const handleRowClick = useCallback(() => { onEdit(contact); }, [onEdit, contact]);
-  const handleEditClick = useCallback((e: React.MouseEvent) => { e.stopPropagation(); onEdit(contact); }, [onEdit, contact]);
-  const handleDeleteClick = useCallback((e: React.MouseEvent) => { e.stopPropagation(); onDelete(contact); }, [onDelete, contact]);
+  const handleEditClick = useCallback((e: MouseEvent) => { e.stopPropagation(); onEdit(contact); }, [onEdit, contact]);
+  const handleDeleteClick = useCallback((e: MouseEvent) => { e.stopPropagation(); onDelete(contact); }, [onDelete, contact]);
 
   return (
     <tr className="contacts-row" onClick={handleRowClick}>

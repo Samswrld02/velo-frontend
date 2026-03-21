@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -70,9 +70,9 @@ export function NewTicketSheet({
     return () => clearTimeout(timer);
   }, [open, contactSearch]);
 
-  const handleSubjectChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => { setSubject(e.target.value); }, []);
-  const handleDescriptionChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => { setDescription(e.target.value); }, []);
-  const handleContactSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => { setContactSearch(e.target.value); }, []);
+  const handleSubjectChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setSubject(e.target.value); }, []);
+  const handleDescriptionChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => { setDescription(e.target.value); }, []);
+  const handleContactSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setContactSearch(e.target.value); }, []);
 
   const handleContactSelect = useCallback(
     (contactId: string) => {
@@ -121,7 +121,7 @@ export function NewTicketSheet({
   );
 
   const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
+    async (e: FormEvent) => {
       e.preventDefault();
       if (!selectedInbox || !selectedContact || !subject.trim()) {
         toast.error("Vul alle verplichte velden in.");

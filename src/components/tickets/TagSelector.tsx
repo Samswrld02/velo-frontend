@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, type ChangeEvent, type KeyboardEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Tag } from "lucide-react";
 import { getTags, createTag } from "@/api/tickets";
@@ -68,7 +68,7 @@ export function TagSelector({ currentTags, onChange }: TagSelectorProps) {
   );
 
   const handleNewTagChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       setNewTagName(e.target.value);
     },
     [],
@@ -97,7 +97,7 @@ export function TagSelector({ currentTags, onChange }: TagSelectorProps) {
   }, [newTagName, createMutation]);
 
   const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
+    (e: KeyboardEvent) => {
       if (e.key === "Enter") {
         e.preventDefault();
         handleCreateTag();

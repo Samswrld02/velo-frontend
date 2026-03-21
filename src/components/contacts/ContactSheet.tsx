@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { AxiosError } from "axios";
@@ -112,7 +112,7 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
 
   const isPending = createMutation.isPending || updateMutation.isPending;
 
-  const handleSubmit = useCallback((e: React.FormEvent) => {
+  const handleSubmit = useCallback((e: FormEvent) => {
     e.preventDefault();
     createMutation.reset();
     updateMutation.reset();

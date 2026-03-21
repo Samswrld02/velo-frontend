@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, memo } from "react";
+import { useState, useCallback, memo, type ChangeEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -231,7 +231,7 @@ export function EmailBlockPatterns() {
   }, [deleteMutation, deleteTarget]);
 
   const handleCreatePatternChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) =>
+    (e: ChangeEvent<HTMLInputElement>) =>
       setCreatePatternValue(e.target.value),
     [],
   );
@@ -242,7 +242,7 @@ export function EmailBlockPatterns() {
     [],
   );
   const handleEditPatternChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) =>
+    (e: ChangeEvent<HTMLInputElement>) =>
       setEditPatternValue(e.target.value),
     [],
   );

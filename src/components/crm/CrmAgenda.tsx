@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, type MouseEvent, type ElementType } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,7 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { CrmActivity } from "@/api/types";
 
-const TYPE_ICONS: Record<CrmActivity["activity_type"], React.ElementType> = {
+const TYPE_ICONS: Record<CrmActivity["activity_type"], ElementType> = {
   call: Phone,
   email: Mail,
   meeting: Users,
@@ -214,7 +214,7 @@ function AgendaActivityCard({
   }, [onActivityClick, activity]);
 
   const handleCheckboxClick = useCallback(
-    (e: React.MouseEvent) => {
+    (e: MouseEvent) => {
       e.stopPropagation();
       onToggle(activity);
     },

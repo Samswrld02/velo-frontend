@@ -64,7 +64,7 @@ export default function AdminPage() {
 
   return (
     <div className="page">
-      <h1 className="page__title admin-page__title">Beheer</h1>
+      <h1 className="admin-page__title">Beheer</h1>
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList variant="line" className="admin-page__tabs-list">
           {TABS.map((tab) => (

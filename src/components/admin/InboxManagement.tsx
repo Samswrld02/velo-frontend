@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ChangeEvent } from "react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -414,15 +414,15 @@ export function InboxManagement() {
   );
 
   const handleCreateNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateName(e.target.value),
     [],
   );
   const handleCreateEmailAddrChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateEmailAddr(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateEmailAddr(e.target.value),
     [],
   );
   const handleCreateReplyFromChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setCreateReplyFrom(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setCreateReplyFrom(e.target.value),
     [],
   );
   const handleCreateConnectionTypeChange = useCallback(
@@ -432,15 +432,15 @@ export function InboxManagement() {
     [],
   );
   const handleEditNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
   );
   const handleEditEmailAddrChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditEmailAddr(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditEmailAddr(e.target.value),
     [],
   );
   const handleEditReplyFromChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setEditReplyFrom(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setEditReplyFrom(e.target.value),
     [],
   );
   const handleEditActiveChange = useCallback(
@@ -448,7 +448,7 @@ export function InboxManagement() {
     [],
   );
   const handleAddUserEmailChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
     [],
   );
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ChangeEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -93,12 +93,12 @@ export function EmailTemplateEditor({
   );
 
   const handleNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setName(e.target.value),
     [],
   );
 
   const handleSubjectChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setSubject(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setSubject(e.target.value),
     [],
   );
 

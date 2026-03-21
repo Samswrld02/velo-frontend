@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Shield } from "lucide-react";
@@ -115,14 +115,14 @@ function SlaOverrideRow({
   onOverrideChange: (priority: string, field: "response_time_hours" | "resolution_time_hours", value: string) => void;
 }) {
   const handleResponseChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       onOverrideChange(priority, "response_time_hours", e.target.value);
     },
     [onOverrideChange, priority],
   );
 
   const handleResolutionChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       onOverrideChange(priority, "resolution_time_hours", e.target.value);
     },
     [onOverrideChange, priority],
@@ -329,7 +329,7 @@ export function SlaPolicyManager() {
   }, [deletingPolicy, deleteMutation]);
 
   const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
+    (e: FormEvent) => {
       e.preventDefault();
       const input = formToInput(form);
 
@@ -375,21 +375,21 @@ export function SlaPolicyManager() {
   );
 
   const handleNameChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       handleFieldChange("name", e.target.value);
     },
     [handleFieldChange],
   );
 
   const handleResponseTimeChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       handleFieldChange("response_time_hours", e.target.value);
     },
     [handleFieldChange],
   );
 
   const handleResolutionTimeChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       handleFieldChange("resolution_time_hours", e.target.value);
     },
     [handleFieldChange],

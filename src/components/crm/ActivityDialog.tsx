@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, type ChangeEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
@@ -187,17 +187,17 @@ export function ActivityDialog({
   }, []);
 
   const handleTitleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value),
     [],
   );
 
   const handleDueDateChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setDueDate(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setDueDate(e.target.value),
     [],
   );
 
   const handleDescriptionChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) =>
+    (e: ChangeEvent<HTMLTextAreaElement>) =>
       setDescription(e.target.value),
     [],
   );
