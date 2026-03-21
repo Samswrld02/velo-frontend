@@ -19,8 +19,8 @@
 
   & > svg {
     pointer-events: none;
-    width: 12px !important;
-    height: 12px !important;
+    width: 12px;
+    height: 12px;
   }
 
   // --- Variants ---
@@ -40,7 +40,7 @@
   }
 
   &--outline {
-    border-color: rgba(255, 255, 255, 0.05);
+    border-color: var(--glass-border-white);
     color: var(--color-foreground);
   }
 
@@ -84,6 +84,13 @@
     height: 1rem;
     padding: 0 0.3125rem;
     font-size: 0.625rem;
+  }
+
+  &--shrink {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &--active {

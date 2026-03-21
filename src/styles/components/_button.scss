@@ -162,4 +162,10 @@
     height: 36px;
     padding: 0;
   }
+
+  &--compact {
+    height: auto;
+    padding: var(--space-0-5) var(--space-1-5);
+    font-size: var(--text-xs);
+  }
 }

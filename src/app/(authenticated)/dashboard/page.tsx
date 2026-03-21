@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useCallback } from "react";
+import { useEffect, useMemo, useCallback, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { format, parseISO, formatDistanceToNow } from "date-fns";
@@ -176,6 +176,17 @@ export default function DashboardPage() {
     }));
   }, [trend]);
 
+  const tooltipContentStyle = useMemo<CSSProperties>(() => ({
+    backgroundColor: "var(--color-surface-container)",
+    border: "1px solid var(--glass-border-white)",
+    borderRadius: "var(--radius-lg)",
+    color: "var(--color-foreground)",
+  }), []);
+
+  const tooltipLabelStyle = useMemo<CSSProperties>(() => ({
+    color: "var(--color-foreground)",
+  }), []);
+
   const formatHours = useCallback((value: number | null | undefined) => {
     return value != null ? `${value.toFixed(1)}u` : "—";
   }, []);
@@ -185,24 +196,24 @@ export default function DashboardPage() {
       <div className="dash-page">
         <div className="dash">
           <div className="dash__header">
-            <Skeleton style={{ height: 36, width: 240, marginBottom: 8 }} />
-            <Skeleton style={{ height: 18, width: 360 }} />
+            <Skeleton className="dash__skel-title" />
+            <Skeleton className="dash__skel-subtitle" />
           </div>
           <div className="dash__grid">
             <div className="dash__cell dash__cell--8 dash__cell--row-2">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
             <div className="dash__cell dash__cell--4">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
             <div className="dash__cell dash__cell--4">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
             <div className="dash__cell dash__cell--4">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
             <div className="dash__cell dash__cell--8">
-              <Skeleton style={{ height: "100%", width: "100%", borderRadius: "var(--radius-2xl)" }} />
+              <Skeleton className="dash__skel-fill" />
             </div>
           </div>
         </div>
@@ -254,17 +265,12 @@ export default function DashboardPage() {
                         <stop offset="95%" stopColor="var(--color-secondary)" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(69,66,116,0.15)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                     <XAxis dataKey="label" tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--color-surface-container)",
-                        border: "1px solid rgba(255,255,255,0.05)",
-                        borderRadius: 12,
-                        color: "var(--color-foreground)",
-                      }}
-                      labelStyle={{ color: "var(--color-foreground)" }}
+                      contentStyle={tooltipContentStyle}
+                      labelStyle={tooltipLabelStyle}
                     />
                     <Legend />
                     <Area type="monotone" dataKey="created" name="Aangemaakt" stroke="var(--color-primary)" fillOpacity={1} fill="url(#colorCreated)" strokeWidth={2} />
@@ -327,7 +333,7 @@ export default function DashboardPage() {
                 </p>
               </>
             ) : (
-              <p className="text-muted text-caption">Geen agents</p>
+              <p className="dash__empty-text">Geen agents</p>
             )}
           </section>
 
@@ -396,7 +402,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="dash__empty">
                   <Mail className="dash__empty-icon" />
-                  <p className="text-caption">Geen recente activiteiten</p>
+                  <p className="dash__empty-text">Geen recente activiteiten</p>
                 </div>
               )}
             </div>
@@ -430,7 +436,7 @@ export default function DashboardPage() {
             ) : (
               <div className="dash__empty">
                 <User className="dash__empty-icon" />
-                <p className="text-caption">Geen agents</p>
+                <p className="dash__empty-text">Geen agents</p>
               </div>
             )}
           </section>

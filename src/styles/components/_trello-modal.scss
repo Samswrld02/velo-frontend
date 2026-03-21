@@ -1,0 +1,82 @@
+// =============================================================================
+// Trello Modal — Deep Indigo Atmospheric
+// =============================================================================
+@use "../mixins" as *;
+
+.trello-modal {
+  &__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-8) 0;
+  }
+
+  &__connected {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  &__connection-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--color-surface-container);
+    border: 1px solid var(--glass-border-white);
+    border-radius: var(--radius-lg);
+  }
+
+  &__connection-title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+
+  &__connection-board {
+    font-size: var(--text-xs);
+  }
+
+  &__card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-primary);
+    text-decoration: none;
+    @include transition(color);
+    @include icon-size(14px);
+
+    &:hover {
+      color: var(--color-primary-hover);
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  &__select {
+    width: 100%;
+  }
+
+  &__error {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    text-align: center;
+  }
+
+  &__error-hint {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  &__unlink-btn {
+    color: var(--color-destructive);
+  }
+}

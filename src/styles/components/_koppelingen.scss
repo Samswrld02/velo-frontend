@@ -1,26 +1,101 @@
 // =============================================================================
 // Koppelingen (Integrations) Page
 // =============================================================================
+@use "../mixins" as *;
 
-.koppelingen__empty-content {
+// --- Page layout ---
+.koppelingen-page {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-6);
-  gap: var(--space-2);
-  text-align: center;
+  gap: var(--space-8);
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+    gap: var(--space-2);
+    text-align: center;
+    color: var(--color-muted-foreground);
+  }
+
+  &__spin-icon {
+    animation: spin 1s linear infinite;
+  }
 }
 
-.koppelingen__inbox-title {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-foreground);
+// --- Section ---
+.koppelingen-section {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: var(--space-4);
+
+  &__title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
 }
 
-.koppelingen__spin-icon {
-  animation: spin 1s linear infinite;
+// --- Grid ---
+.koppelingen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
 }
+
+// --- Integration card ---
+.integration-card {
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    @include icon-size(16px);
+  }
+
+  &__description {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+
+  &__sync-time {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+}
+

@@ -173,8 +173,8 @@ export default function KoppelingenPage() {
 
   // ── Render ─────────────────────────────────────────────────────────
   return (
-    <div className="stack" style={{ gap: "2rem" }}>
-      <div>
+    <div className="koppelingen-page">
+      <div className="koppelingen-page__header">
         <h1 className="page__title">Koppelingen</h1>
         <p className="page__description">
           Beheer je Gmail- en Trello-integraties.
@@ -182,88 +182,49 @@ export default function KoppelingenPage() {
       </div>
 
       {/* Gmail section */}
-      <section className="stack" style={{ gap: "1rem" }}>
-        <h2 className="heading-4">Gmail-koppelingen</h2>
+      <section className="koppelingen-section">
+        <h2 className="koppelingen-section__title">Gmail-koppelingen</h2>
 
         {inboxesLoading ? (
           <Card>
-            <CardContent className="koppelingen__empty-content text-muted" style={{ padding: "2rem 0", textAlign: "center" }}>
+            <CardContent className="koppelingen-page__empty">
               Inboxen laden…
             </CardContent>
           </Card>
         ) : gmailInboxes.length === 0 ? (
           <Card>
-            <CardContent className="koppelingen__empty-content text-muted" style={{ padding: "2rem 0", textAlign: "center" }}>
+            <CardContent className="koppelingen-page__empty">
               Geen Gmail-inboxen gevonden. Maak eerst een inbox aan via
               Instellingen.
             </CardContent>
           </Card>
         ) : (
-          <div className="bento-grid bento-grid--cols-2">
+          <div className="koppelingen-grid">
             {gmailInboxes.map((inbox) => (
-              <Card key={inbox.id}>
-                <CardHeader className="card__header card__header--row">
-                  <div className="stack stack--gap-2">
-                    <CardTitle className="koppelingen__inbox-title row" style={{ gap: "0.5rem" }}>
-                      <Mail style={{ height: "1rem", width: "1rem" }} />
-                      {inbox.name}
-                    </CardTitle>
-                    <CardDescription>{inbox.email_address}</CardDescription>
-                  </div>
-                  <Badge
-                    variant={inbox.gmail_connected ? "default" : "secondary"}
-                  >
-                    {inbox.gmail_connected ? "Verbonden" : "Niet verbonden"}
-                  </Badge>
-                </CardHeader>
-                <CardContent className="row" style={{ gap: "0.5rem", paddingTop: "0.5rem" }}>
-                  {inbox.gmail_connected ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={syncMutation.isPending}
-                      onClick={() => handleSyncGmail(inbox.id)}
-                    >
-                      <RefreshCw
-                        className={syncMutation.isPending ? "koppelingen__spin-icon" : ""}
-                        style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }}
-                      />
-                      Synchroniseren
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      onClick={() => handleConnectGmail(inbox)}
-                    >
-                      <ExternalLink style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }} />
-                      Verbinden
-                    </Button>
-                  )}
-                  {inbox.last_synced_at && (
-                    <span className="text-muted text-caption">
-                      Laatste sync:{" "}
-                      {new Date(inbox.last_synced_at).toLocaleString("nl-NL")}
-                    </span>
-                  )}
-                </CardContent>
-              </Card>
+              <GmailInboxCard
+                key={inbox.id}
+                inbox={inbox}
+                isSyncing={syncMutation.isPending}
+                onSync={handleSyncGmail}
+                onConnect={handleConnectGmail}
+              />
             ))}
           </div>
         )}
       </section>
 
       {/* Trello section */}
-      <section className="stack" style={{ gap: "1rem" }}>
-        <h2 className="heading-4">Trello-koppeling</h2>
+      <section className="koppelingen-section">
+        <h2 className="koppelingen-section__title">Trello-koppeling</h2>
 
         <Card>
-          <CardHeader className="card__header card__header--row">
-            <div className="stack stack--gap-2">
-              <CardTitle className="koppelingen__inbox-title row" style={{ gap: "0.5rem" }}>
-                <Link2 style={{ height: "1rem", width: "1rem" }} />
+          <CardHeader className="integration-card__header">
+            <div className="integration-card__info">
+              <CardTitle className="integration-card__title">
+                <Link2 />
                 Trello
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="integration-card__description">
                 Koppel Trello om borden en kaarten te synchroniseren met
                 tickets.
               </CardDescription>
@@ -278,7 +239,7 @@ export default function KoppelingenPage() {
                 : "Niet verbonden"}
             </Badge>
           </CardHeader>
-          <CardContent style={{ paddingTop: "0.5rem" }}>
+          <CardContent className="integration-card__actions">
             {currentOrganization?.has_trello_token ? (
               <Button
                 variant="destructive"
@@ -286,7 +247,7 @@ export default function KoppelingenPage() {
                 disabled={trelloDisconnectMutation.isPending}
                 onClick={handleDisconnectTrello}
               >
-                <Unlink style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }} />
+                <Unlink />
                 Ontkoppelen
               </Button>
             ) : (
@@ -295,7 +256,7 @@ export default function KoppelingenPage() {
                 disabled={trelloConnecting}
                 onClick={handleConnectTrello}
               >
-                <Link2 style={{ height: "1rem", width: "1rem", marginRight: "0.5rem" }} />
+                <Link2 />
                 {trelloConnecting ? "Verbinden…" : "Verbinden met Trello"}
               </Button>
             )}
@@ -303,5 +264,63 @@ export default function KoppelingenPage() {
         </Card>
       </section>
     </div>
+  );
+}
+
+function GmailInboxCard({
+  inbox,
+  isSyncing,
+  onSync,
+  onConnect,
+}: {
+  inbox: Inbox;
+  isSyncing: boolean;
+  onSync: (inboxId: string) => void;
+  onConnect: (inbox: Inbox) => void;
+}) {
+  const handleSync = useCallback(() => { onSync(inbox.id); }, [onSync, inbox.id]);
+  const handleConnect = useCallback(() => { onConnect(inbox); }, [onConnect, inbox]);
+
+  return (
+    <Card>
+      <CardHeader className="integration-card__header">
+        <div className="integration-card__info">
+          <CardTitle className="integration-card__title">
+            <Mail />
+            {inbox.name}
+          </CardTitle>
+          <CardDescription className="integration-card__description">
+            {inbox.email_address}
+          </CardDescription>
+        </div>
+        <Badge variant={inbox.gmail_connected ? "default" : "secondary"}>
+          {inbox.gmail_connected ? "Verbonden" : "Niet verbonden"}
+        </Badge>
+      </CardHeader>
+      <CardContent className="integration-card__actions">
+        {inbox.gmail_connected ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isSyncing}
+            onClick={handleSync}
+          >
+            <RefreshCw className={isSyncing ? "koppelingen-page__spin-icon" : ""} />
+            Synchroniseren
+          </Button>
+        ) : (
+          <Button size="sm" onClick={handleConnect}>
+            <ExternalLink />
+            Verbinden
+          </Button>
+        )}
+        {inbox.last_synced_at && (
+          <span className="integration-card__sync-time">
+            Laatste sync:{" "}
+            {new Date(inbox.last_synced_at).toLocaleString("nl-NL")}
+          </span>
+        )}
+      </CardContent>
+    </Card>
   );
 }

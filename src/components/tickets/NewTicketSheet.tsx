@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -70,6 +70,10 @@ export function NewTicketSheet({
     return () => clearTimeout(timer);
   }, [open, contactSearch]);
 
+  const handleSubjectChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setSubject(e.target.value); }, []);
+  const handleDescriptionChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => { setDescription(e.target.value); }, []);
+  const handleContactSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setContactSearch(e.target.value); }, []);
+
   const handleContactSelect = useCallback(
     (contactId: string) => {
       setSelectedContact(contactId);
@@ -85,8 +89,39 @@ export function NewTicketSheet({
     [contacts],
   );
 
+  const handleOpenChange = useCallback(
+    (isOpen: boolean) => {
+      if (!isOpen) onClose();
+    },
+    [onClose],
+  );
+
+  const handleInboxChange = useCallback(
+    (val: string | null) => {
+      if (val) setSelectedInbox(val);
+    },
+    [],
+  );
+
+  const handleContactValueChange = useCallback(
+    (val: string | null) => {
+      if (val) handleContactSelect(val);
+    },
+    [handleContactSelect],
+  );
+
+  const handlePriorityChange = useCallback(
+    (val: string | null) => {
+      if (val) {
+        setPriority(val);
+        setPriorityAutoSet(false);
+      }
+    },
+    [],
+  );
+
   const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
+    async (e: FormEvent) => {
       e.preventDefault();
       if (!selectedInbox || !selectedContact || !subject.trim()) {
         toast.error("Vul alle verplichte velden in.");
@@ -117,7 +152,7 @@ export function NewTicketSheet({
   );
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent className="new-ticket-sheet">
         <SheetHeader>
           <SheetTitle className="new-ticket-sheet__title">Nieuw ticket</SheetTitle>
@@ -131,8 +166,8 @@ export function NewTicketSheet({
               <Inbox className="new-ticket-sheet__label-icon" />
               Inbox
             </label>
-            <Select value={selectedInbox} onValueChange={(val) => { if (val !== null) setSelectedInbox(val); }}>
-              <SelectTrigger className="new-ticket-sheet__select">
+            <Select value={selectedInbox} onValueChange={handleInboxChange}>
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder="Selecteer een inbox" />
               </SelectTrigger>
               <SelectContent>
@@ -154,10 +189,10 @@ export function NewTicketSheet({
               className="new-ticket-sheet__input"
               placeholder="Zoek contact..."
               value={contactSearch}
-              onChange={(e) => setContactSearch(e.target.value)}
+              onChange={handleContactSearchChange}
             />
-            <Select value={selectedContact} onValueChange={(val) => { if (val !== null) handleContactSelect(val); }}>
-              <SelectTrigger className="new-ticket-sheet__select">
+            <Select value={selectedContact} onValueChange={handleContactValueChange}>
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue placeholder={contactsLoading ? "Laden..." : "Selecteer een contact"} />
               </SelectTrigger>
               <SelectContent>
@@ -183,7 +218,7 @@ export function NewTicketSheet({
               type="text"
               className="new-ticket-sheet__input"
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={handleSubjectChange}
               placeholder="Korte beschrijving van het probleem"
               required
             />
@@ -198,7 +233,7 @@ export function NewTicketSheet({
             <textarea
               className="new-ticket-sheet__textarea"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={handleDescriptionChange}
               placeholder="Gedetailleerde beschrijving van het probleem"
               rows={5}
             />
@@ -210,8 +245,8 @@ export function NewTicketSheet({
               <AlertTriangle className="new-ticket-sheet__label-icon" />
               Prioriteit
             </label>
-            <Select value={priority} onValueChange={(val) => { if (val !== null) { setPriority(val); setPriorityAutoSet(false); } }}>
-              <SelectTrigger className="new-ticket-sheet__select">
+            <Select value={priority} onValueChange={handlePriorityChange}>
+              <SelectTrigger className="select-trigger--full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

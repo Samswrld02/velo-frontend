@@ -1,3 +1,5 @@
+@use "../mixins" as *;
+
 .avatar {
   position: relative;
   display: flex;
@@ -12,7 +14,7 @@
     position: absolute;
     inset: 0;
     border-radius: var(--radius-full);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border-white);
     pointer-events: none;
   }
 
@@ -100,20 +102,20 @@
   .avatar + .avatar {
     margin-left: -8px;
   }
-}
 
-.avatar-group__count {
-  position: relative;
-  display: flex;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--color-muted);
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
-  box-shadow: 0 0 0 2px var(--color-background);
-  margin-left: -8px;
+  &__count {
+    position: relative;
+    display: flex;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-full);
+    background: var(--color-muted);
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+    box-shadow: 0 0 0 2px var(--color-background);
+    margin-left: -8px;
+  }
 }

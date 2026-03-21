@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, type MouseEvent, type ElementType } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,9 +15,10 @@ import {
   EyeOff,
   Plus,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { CrmActivity } from "@/api/types";
 
-const TYPE_ICONS: Record<CrmActivity["activity_type"], React.ElementType> = {
+const TYPE_ICONS: Record<CrmActivity["activity_type"], ElementType> = {
   call: Phone,
   email: Mail,
   meeting: Users,
@@ -130,6 +131,10 @@ export function CrmAgenda({
     [onToggleComplete],
   );
 
+  const handleToggleShowCompleted = useCallback(() => {
+    setShowCompleted((v) => !v);
+  }, []);
+
   if (loading) {
     return (
       <div className="agenda__empty">
@@ -144,7 +149,7 @@ export function CrmAgenda({
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setShowCompleted((v) => !v)}
+          onClick={handleToggleShowCompleted}
         >
           {showCompleted ? (
             <>
@@ -173,70 +178,88 @@ export function CrmAgenda({
       {groups.map((group) => (
         <div key={group.key}>
           <h3
-            className={`agenda-group__title ${
-              group.key === "overdue" ? "agenda-group__title--overdue" : ""
-            }`}
+            className={cn("agenda-group__title", group.key === "overdue" && "agenda-group__title--overdue")}
           >
             {group.label} ({group.activities.length})
           </h3>
           <div className="stack stack--gap-2">
-            {group.activities.map((activity) => {
-              const Icon = TYPE_ICONS[activity.activity_type] ?? CheckSquare;
-              return (
-                <Card
-                  key={activity.id}
-                  className={`agenda-card ${
-                    activity.is_completed ? "agenda-card--completed" : ""
-                  }`}
-                  onClick={() => onActivityClick(activity)}
-                >
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleToggle(activity);
-                    }}
-                  >
-                    <Checkbox checked={activity.is_completed} />
-                  </div>
-                  <Icon className="icon icon--sm icon--muted agenda-card__type-icon" />
-                  <div className="agenda-card__content">
-                    <p
-                      className={`agenda-card__title ${
-                        activity.is_completed ? "agenda-card__title--done" : ""
-                      }`}
-                    >
-                      {activity.title}
-                    </p>
-                    <div className="agenda-card__meta">
-                      <span>{TYPE_LABELS[activity.activity_type]}</span>
-                      {activity.contact?.name && (
-                        <span>· {activity.contact.name}</span>
-                      )}
-                      {activity.deal?.title && (
-                        <span>· {activity.deal.title}</span>
-                      )}
-                    </div>
-                  </div>
-                  <Badge
-                    variant="secondary"
-                    className={PRIORITY_COLORS[activity.priority] ?? ""}
-                  >
-                    {activity.priority}
-                  </Badge>
-                  {activity.due_date && (
-                    <span className="agenda-card__date">
-                      {new Date(activity.due_date).toLocaleDateString("nl-NL", {
-                        day: "numeric",
-                        month: "short",
-                      })}
-                    </span>
-                  )}
-                </Card>
-              );
-            })}
+            {group.activities.map((activity) => (
+              <AgendaActivityCard
+                key={activity.id}
+                activity={activity}
+                onToggle={handleToggle}
+                onActivityClick={onActivityClick}
+              />
+            ))}
           </div>
         </div>
       ))}
     </div>
+  );
+}
+
+function AgendaActivityCard({
+  activity,
+  onToggle,
+  onActivityClick,
+}: {
+  activity: CrmActivity;
+  onToggle: (activity: CrmActivity) => void;
+  onActivityClick: (activity: CrmActivity) => void;
+}) {
+  const Icon = TYPE_ICONS[activity.activity_type] ?? CheckSquare;
+
+  const handleCardClick = useCallback(() => {
+    onActivityClick(activity);
+  }, [onActivityClick, activity]);
+
+  const handleCheckboxClick = useCallback(
+    (e: MouseEvent) => {
+      e.stopPropagation();
+      onToggle(activity);
+    },
+    [onToggle, activity],
+  );
+
+  return (
+    <Card
+      className={cn("agenda-card", activity.is_completed && "agenda-card--completed")}
+      onClick={handleCardClick}
+    >
+      <div onClick={handleCheckboxClick}>
+        <Checkbox checked={activity.is_completed} />
+      </div>
+      <Icon className="icon icon--sm icon--muted agenda-card__type-icon" />
+      <div className="agenda-card__content">
+        <p
+          className={cn("agenda-card__title", activity.is_completed && "agenda-card__title--done")}
+        >
+          {activity.title}
+        </p>
+        <div className="agenda-card__meta">
+          <span>{TYPE_LABELS[activity.activity_type]}</span>
+          {activity.contact?.name && (
+            <span>· {activity.contact.name}</span>
+          )}
+          {activity.deal?.title && (
+            <span>· {activity.deal.title}</span>
+          )}
+        </div>
+      </div>
+      <Badge
+        variant="secondary"
+        className={PRIORITY_COLORS[activity.priority] ?? ""}
+      >
+        {activity.priority}
+      </Badge>
+      {activity.due_date && (
+        <span className="agenda-card__date">
+          {new Date(activity.due_date).toLocaleDateString("nl-NL", {
+            day: "numeric",
+            month: "short",
+          })}
+        </span>
+      )}
+    </Card>
   );
 }

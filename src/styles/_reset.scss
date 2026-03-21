@@ -122,7 +122,7 @@ fieldset {
 
 // Selection — primary at 30% opacity
 ::selection {
-  background-color: rgba(167, 165, 255, 0.3);
+  background-color: var(--color-primary-border-active);
   color: var(--color-foreground);
 }
 
@@ -130,5 +130,5 @@ fieldset {
 *,
 *::before,
 *::after {
-  border-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--glass-border-white);
 }

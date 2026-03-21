@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type ChangeEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pencil, Save } from "lucide-react";
@@ -119,16 +119,16 @@ export function DiscordHooksManager() {
   }, [currentOrganization, criticalRoleId, updateOrgMutation]);
 
   const handleWebhookUrlChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setWebhookUrl(e.target.value),
+    (e: ChangeEvent<HTMLInputElement>) => setWebhookUrl(e.target.value),
     [],
   );
   const handleLogWebhookUrlChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) =>
+    (e: ChangeEvent<HTMLInputElement>) =>
       setLogWebhookUrl(e.target.value),
     [],
   );
   const handleCriticalRoleIdChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) =>
+    (e: ChangeEvent<HTMLInputElement>) =>
       setCriticalRoleId(e.target.value),
     [],
   );

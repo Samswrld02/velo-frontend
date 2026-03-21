@@ -1,3 +1,5 @@
+@use "../mixins" as *;
+
 .label {
   display: flex;
   align-items: center;
@@ -11,5 +13,9 @@
     pointer-events: none;
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  &--xs {
+    font-size: var(--text-xs);
   }
 }

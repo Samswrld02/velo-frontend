@@ -1,0 +1,71 @@
+@use "../mixins" as *;
+
+// =============================================================================
+// Gmail Callback — OAuth result page
+// =============================================================================
+
+.gmail-callback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+  }
+
+  &__icon {
+    width: 3rem;
+    height: 3rem;
+
+    &--success {
+      color: var(--color-status-resolved);
+    }
+
+    &--error {
+      color: var(--color-destructive);
+    }
+  }
+
+  &__spinner {
+    width: 3rem;
+    height: 3rem;
+    color: var(--color-muted-foreground);
+    animation: spin 1s linear infinite;
+  }
+
+  &__text {
+    color: var(--color-muted-foreground);
+  }
+
+  &__title {
+    font-weight: var(--font-weight-medium);
+
+    &--error {
+      color: var(--color-destructive);
+    }
+  }
+
+  &__caption {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  &__link {
+    font-size: var(--text-base);
+    color: var(--color-primary);
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+    @include transition(opacity);
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+}

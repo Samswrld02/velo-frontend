@@ -1,14 +1,58 @@
 // =============================================================================
 // CRM Components
 // =============================================================================
+@use "../mixins" as *;
 
-// --- Pipeline columns ---
-.crm__pipeline-columns {
+// --- CRM page layout ---
+.crm-page {
   display: flex;
+  flex-direction: column;
   gap: var(--space-4);
-  overflow-x: auto;
-  padding-bottom: var(--space-4);
-  min-height: 400px;
+  padding: var(--space-4);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__tab-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  &__tab-content {
+    margin-top: var(--space-4);
+  }
+
+  &__pipeline-select {
+    width: 200px;
+  }
+
+  &__loading,
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-10) 0;
+    color: var(--color-muted-foreground);
+  }
+
+  &__pipeline-columns {
+    display: flex;
+    gap: var(--space-4);
+    overflow-x: auto;
+    padding-bottom: var(--space-4);
+    min-height: 400px;
+  }
 }
 
 // --- Pipeline Column ---
@@ -18,10 +62,10 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface-raised);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border-white);
   border-radius: var(--radius-2xl);
   overflow: hidden;
-  transition: border-color var(--duration-normal) var(--ease-default);
+  @include transition(border-color);
 
   &--over {
     border-color: var(--color-primary);
@@ -30,7 +74,7 @@
 
   &__header {
     padding: var(--space-3) var(--space-4);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--glass-bg-white-subtle);
   }
 
   &__title-row {
@@ -41,10 +85,11 @@
   }
 
   &__color-dot {
-    width: 10px;
-    height: 10px;
+    width: var(--space-2-5);
+    height: var(--space-2-5);
     border-radius: var(--radius-full);
     flex-shrink: 0;
+    background-color: var(--dot-color);
   }
 
   &__name {
@@ -62,12 +107,12 @@
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
     background: var(--color-muted);
-    padding: 1px 6px;
+    padding: 1px var(--space-1-5);
     border-radius: var(--radius-full);
   }
 
   &__total {
-    margin-top: var(--space-1);
+    padding: var(--space-1) var(--space-4) 0;
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
   }
@@ -105,20 +150,23 @@
 // --- Deal Card ---
 .deal-card {
   background: var(--color-card);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border-white);
   border-radius: var(--radius-lg);
   padding: var(--space-3);
   cursor: pointer;
-  transition: box-shadow var(--duration-normal) var(--ease-default),
-    border-color var(--duration-normal) var(--ease-default);
+  @include transition((box-shadow, border-color));
 
   &:hover {
     box-shadow: var(--shadow-md);
-    border-color: color-mix(in srgb, var(--color-primary) 25%, rgba(255, 255, 255, 0.05));
+    border-color: color-mix(in srgb, var(--color-primary) 25%, var(--glass-border-white));
   }
 
   &--rotting {
     border-left: 3px solid var(--color-destructive);
+  }
+
+  &--dragging {
+    opacity: 0.5;
   }
 
   &__header {
@@ -193,8 +241,8 @@
   gap: var(--space-3);
 
   &__icon-wrapper {
-    width: 40px;
-    height: 40px;
+    width: var(--space-10);
+    height: var(--space-10);
     border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
@@ -218,7 +266,7 @@
   &__label {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-bottom: 2px;
+    margin-bottom: var(--space-0-5);
   }
 
   &__value {
@@ -231,7 +279,7 @@
   &__subtitle {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 }
 
@@ -241,7 +289,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--glass-bg-white-subtle);
 
   &:last-child {
     border-bottom: none;
@@ -297,30 +345,34 @@
 }
 
 // --- CRM Agenda ---
-.agenda__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-10);
-  gap: var(--space-3);
+.agenda {
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-10);
+    gap: var(--space-3);
+  }
+
+  &__no-results {
+    text-align: center;
+    padding: var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
 }
 
-.agenda__no-results {
-  text-align: center;
-  padding: var(--space-6);
-  font-size: var(--text-sm);
-  color: var(--color-muted-foreground);
-}
+.agenda-group {
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    padding: var(--space-2) 0;
 
-.agenda-group__title {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-foreground);
-  padding: var(--space-2) 0;
-
-  &--overdue {
-    color: var(--color-destructive);
+    &--overdue {
+      color: var(--color-destructive);
+    }
   }
 }
 
@@ -329,14 +381,13 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-bg-white-subtle);
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: border-color var(--duration-normal) var(--ease-default),
-    background-color var(--duration-normal) var(--ease-default);
+  @include transition((border-color, background-color));
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.05);
+    border-color: var(--glass-border-white);
     background: var(--color-surface-raised);
   }
 
@@ -345,11 +396,11 @@
   }
 
   &__type-icon {
-    width: 16px;
-    height: 16px;
+    width: var(--space-4);
+    height: var(--space-4);
     color: var(--color-muted-foreground);
     flex-shrink: 0;
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 
   &__content {
@@ -371,7 +422,7 @@
   &__meta {
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
   }
 
   &__date {
@@ -381,53 +432,3 @@
   }
 }
 
-// --- Contact Dialog extras ---
-.contact-flag-field {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.03);
-  border-radius: var(--radius-md);
-
-  &__checkbox {
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  &__content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__label {
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-foreground);
-  }
-
-  &__description {
-    font-size: var(--text-xs);
-    color: var(--color-muted-foreground);
-    margin-top: 2px;
-  }
-}
-
-.contact-trello-info {
-  padding: var(--space-3);
-  background: var(--color-surface-raised);
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.03);
-
-  &__text {
-    font-size: var(--text-sm);
-    color: var(--color-foreground);
-  }
-
-  &__label {
-    font-size: var(--text-xs);
-    color: var(--color-muted-foreground);
-    font-weight: var(--font-weight-medium);
-    margin-bottom: 2px;
-  }
-}

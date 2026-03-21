@@ -30,10 +30,10 @@
     color: var(--color-muted-foreground);
   }
 
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--glass-bg-white-dim);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.07);
+    background: var(--glass-bg-white);
   }
 
   &--size-default {
@@ -51,6 +51,10 @@
     width: 16px;
     height: 16px;
     color: var(--color-muted-foreground);
+  }
+
+  &--full {
+    width: 100%;
   }
 }
 
@@ -124,24 +128,24 @@
     width: 16px;
     height: 16px;
   }
-}
 
-.select-item__indicator {
-  pointer-events: none;
-  position: absolute;
-  right: 8px;
-  display: flex;
-  width: 16px;
-  height: 16px;
-  align-items: center;
-  justify-content: center;
+  &__indicator {
+    pointer-events: none;
+    position: absolute;
+    right: 8px;
+    display: flex;
+    width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .select-separator {
   pointer-events: none;
   margin: var(--space-1) calc(var(--space-1) * -1);
   height: 1px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--glass-border-white);
 }
 
 .select-scroll-button {
@@ -158,9 +162,4 @@
     width: 16px;
     height: 16px;
   }
-}
-
-// Full-width trigger modifier
-.select-trigger--full {
-  width: 100%;
 }

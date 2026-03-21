@@ -1,3 +1,5 @@
+@use "../mixins" as *;
+
 .skeleton {
   border-radius: var(--radius-md);
   background: linear-gradient(

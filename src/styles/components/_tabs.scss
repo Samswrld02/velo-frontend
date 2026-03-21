@@ -84,7 +84,7 @@
   .tabs-list--default &[data-active],
   .tabs-list--default &[aria-selected="true"] {
     border-color: var(--color-input);
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--glass-bg-white-dim);
     color: var(--color-foreground);
     box-shadow: var(--shadow-sm);
   }

@@ -1,9 +1,11 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DealCard } from "./DealCard";
 import type { CrmPipelineStage, CrmDeal } from "@/api/types";
+import { cn } from "@/lib/utils";
 
 interface PipelineColumnProps {
   stage: CrmPipelineStage;
@@ -27,15 +29,13 @@ export function PipelineColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`pipeline-column ${
-        isOver ? "pipeline-column--over" : ""
-      }`}
+      className={cn("pipeline-column", isOver && "pipeline-column--over")}
     >
       <div className="pipeline-column__header">
         <div className="pipeline-column__title-row">
           <div
             className="pipeline-column__color-dot"
-            style={{ backgroundColor: stage.color }}
+            style={{ '--dot-color': stage.color } as CSSProperties}
           />
           <span className="pipeline-column__name">{stage.name}</span>
         </div>

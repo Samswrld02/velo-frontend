@@ -10,7 +10,7 @@
   padding: var(--space-4) 0;
   font-size: var(--text-sm);
   color: var(--color-card-foreground);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border-white);
   box-shadow: var(--shadow-xs);
 
   &--sm {
@@ -23,12 +23,16 @@
     box-shadow: var(--shadow-sm);
   }
 
+  &--padded {
+    padding: var(--space-4);
+  }
+
   &--interactive {
     @include transition((box-shadow, border-color, transform));
     cursor: pointer;
 
     &:hover {
-      border-color: rgba(167, 165, 255, 0.3);
+      border-color: var(--color-primary-border-active);
       box-shadow: var(--shadow-md);
       transform: translateY(-1px);
     }
@@ -89,8 +93,8 @@
     display: flex;
     align-items: center;
     border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    background: rgba(255, 255, 255, 0.02);
+    border-top: 1px solid var(--glass-border-white);
+    background: var(--glass-bg-white-faint);
     padding: var(--space-4);
 
     .card--sm & {

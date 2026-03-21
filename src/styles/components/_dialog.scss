@@ -37,6 +37,18 @@
   &[data-closed] {
     animation: scale-out var(--duration-fast) var(--ease-in);
   }
+
+  &--md {
+    @media (min-width: 640px) {
+      max-width: 520px;
+    }
+  }
+
+  &--lg {
+    @media (min-width: 640px) {
+      max-width: 680px;
+    }
+  }
 }
 
 .dialog-header {
@@ -51,13 +63,17 @@
   gap: var(--space-2);
   margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
   border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid var(--glass-border-white);
+  background: var(--glass-bg-white-faint);
   padding: var(--space-4);
 
   @media (min-width: 640px) {
     flex-direction: row;
     justify-content: flex-end;
+  }
+
+  &__left {
+    margin-right: auto;
   }
 }
 
@@ -88,20 +104,11 @@
   right: var(--space-2);
 }
 
-// Size modifiers
-.dialog-content--md {
-  @media (min-width: 640px) {
-    max-width: 520px;
-  }
-}
-
-.dialog-content--lg {
-  @media (min-width: 640px) {
-    max-width: 680px;
-  }
-}
-
-// Footer alignment
-.dialog-footer__left {
-  margin-right: auto;
+// Body area
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-height: 60vh;
+  overflow-y: auto;
 }

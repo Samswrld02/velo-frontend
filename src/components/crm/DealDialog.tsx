@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, type ChangeEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
@@ -162,6 +162,34 @@ export function DealDialog({
     if (val !== null) setStageId(val);
   }, []);
 
+  const handleTitleChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value),
+    [],
+  );
+
+  const handleValueChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value),
+    [],
+  );
+
+  const handleProbabilityChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => setProbability(e.target.value),
+    [],
+  );
+
+  const handleCloseDateChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) =>
+      setExpectedCloseDate(e.target.value),
+    [],
+  );
+
+  const handleNotesChange = useCallback(
+    (e: ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value),
+    [],
+  );
+
+  const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="dialog-content--md">
@@ -177,7 +205,7 @@ export function DealDialog({
             <Input
               id="deal-title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={handleTitleChange}
               placeholder="Naam van de deal"
             />
           </div>
@@ -191,7 +219,7 @@ export function DealDialog({
                 min={0}
                 step="0.01"
                 value={value}
-                onChange={(e) => setValue(e.target.value)}
+                onChange={handleValueChange}
                 placeholder="0,00"
               />
             </div>
@@ -203,7 +231,7 @@ export function DealDialog({
                 min={0}
                 max={100}
                 value={probability}
-                onChange={(e) => setProbability(e.target.value)}
+                onChange={handleProbabilityChange}
               />
             </div>
           </div>
@@ -266,7 +294,7 @@ export function DealDialog({
               id="deal-close-date"
               type="date"
               value={expectedCloseDate}
-              onChange={(e) => setExpectedCloseDate(e.target.value)}
+              onChange={handleCloseDateChange}
             />
           </div>
 
@@ -276,7 +304,7 @@ export function DealDialog({
               id="deal-notes"
               rows={3}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={handleNotesChange}
               placeholder="Optionele notities..."
             />
           </div>
@@ -295,7 +323,7 @@ export function DealDialog({
           )}
           <Button
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={handleCancel}
             disabled={saving}
           >
             Annuleren

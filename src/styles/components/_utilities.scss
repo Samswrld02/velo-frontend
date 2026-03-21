@@ -1,6 +1,7 @@
 // =============================================================================
 // Utility Classes
 // =============================================================================
+@use "../mixins" as *;
 
 // --- Visually hidden (screen-reader only) ---
 .visually-hidden {
@@ -74,11 +75,19 @@
   &--primary {
     color: var(--color-primary);
   }
+
+  &--warning {
+    color: var(--color-priority-high);
+  }
 }
 
 // --- Text utilities ---
 .text-success {
   color: var(--color-status-resolved);
+}
+
+.text-warning {
+  color: var(--color-priority-high);
 }
 
 // --- Font weight utilities ---
@@ -89,6 +98,72 @@
 // --- Full-width button modifier ---
 .btn--full-width {
   width: 100%;
+}
+
+// --- Prose (rich text / markdown content) ---
+.prose {
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-foreground);
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-headline);
+    font-weight: var(--font-weight-bold);
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-3);
+  }
+
+  p {
+    margin-bottom: var(--space-3);
+  }
+
+  ul, ol {
+    padding-left: var(--space-6);
+    margin-bottom: var(--space-3);
+  }
+
+  li {
+    margin-bottom: var(--space-1);
+  }
+
+  a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: var(--space-0-5) var(--space-1);
+    background: var(--glass-bg-white-dim);
+    border-radius: var(--radius-xs);
+  }
+
+  pre {
+    padding: var(--space-3);
+    background: var(--color-surface-dim);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    margin-bottom: var(--space-3);
+
+    code {
+      padding: 0;
+      background: transparent;
+    }
+  }
+
+  blockquote {
+    border-left: 3px solid var(--color-primary-border);
+    padding-left: var(--space-4);
+    color: var(--color-muted-foreground);
+    margin-bottom: var(--space-3);
+  }
+
+  img {
+    max-width: 100%;
+    border-radius: var(--radius-md);
+  }
 }
 
 // --- Animation utilities ---

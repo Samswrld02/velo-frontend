@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -22,8 +22,8 @@ export default function AuthenticatedLayout({
 
   if (loading) {
     return (
-      <div className="center">
-        <p className="text-muted">Laden...</p>
+      <div className="app-shell__loading">
+        <p>Laden...</p>
       </div>
     )
   }

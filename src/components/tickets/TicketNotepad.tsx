@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, type ChangeEvent, type KeyboardEvent } from "react";
 import {
   DndContext,
   closestCenter,
@@ -88,7 +88,7 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
   }, [value, entry.id, entry.content, onUpdate]);
 
   const handleChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    (e: ChangeEvent<HTMLTextAreaElement>) => {
       setValue(e.target.value);
     },
     [],
@@ -105,7 +105,7 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
   }, [entry.id, onDelete]);
 
   const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
+    (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setEditing(false);
         setValue(entry.content ?? "");
@@ -247,7 +247,7 @@ export function TicketNotepad({
   }, []);
 
   const handleFileChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) onAdd("file", file);
       e.target.value = "";
@@ -256,7 +256,7 @@ export function TicketNotepad({
   );
 
   const handleImageChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) onAdd("image", file);
       e.target.value = "";
