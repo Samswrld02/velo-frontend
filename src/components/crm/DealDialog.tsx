@@ -240,7 +240,7 @@ export function DealDialog({
             <Label>Contact</Label>
             <Select value={contactId} onValueChange={handleContactChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue placeholder="Geen contact" />
+                <SelectValue placeholder="Geen contact">{contactId ? (contacts.find((c) => c.id === contactId)?.name ?? contactId) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">Geen contact</SelectItem>
@@ -259,7 +259,7 @@ export function DealDialog({
             <Label>Eigenaar (intern)</Label>
             <Select value={ownerId} onValueChange={handleOwnerChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue placeholder="Geen eigenaar" />
+                <SelectValue placeholder="Geen eigenaar">{ownerId ? (profiles.find((p) => p.id === ownerId)?.name ?? ownerId) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">Geen eigenaar</SelectItem>
@@ -276,7 +276,7 @@ export function DealDialog({
             <Label>Fase</Label>
             <Select value={stageId} onValueChange={handleStageChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue placeholder="Selecteer fase" />
+                <SelectValue placeholder="Selecteer fase">{stageId ? (stages.find((s) => s.id === stageId)?.name ?? stageId) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {stages.map((s) => (

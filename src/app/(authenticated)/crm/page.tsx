@@ -175,7 +175,7 @@ export default function CrmPage() {
               onValueChange={handlePipelineChange}
             >
               <SelectTrigger className="crm-page__pipeline-select">
-                <SelectValue placeholder="Pipeline" />
+                <SelectValue placeholder="Pipeline">{currentPipeline?.name ?? null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {pipelines.map((p) => (

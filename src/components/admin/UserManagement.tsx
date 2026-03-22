@@ -32,6 +32,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { ROLE_LABELS } from "@/lib/labels";
 import {
   Table,
   TableHeader,
@@ -387,7 +388,7 @@ export function UserManagement() {
               <Label>Rol</Label>
               <Select value={createRole} onValueChange={handleCreateRoleChange}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer rol" />
+                  <SelectValue placeholder="Selecteer rol">{createRole ? (ROLE_LABELS[createRole] ?? createRole) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="user">Gebruiker</SelectItem>
@@ -439,7 +440,7 @@ export function UserManagement() {
               <Label>Rol</Label>
               <Select value={editRole} onValueChange={handleEditRoleChange}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer rol" />
+                  <SelectValue placeholder="Selecteer rol">{editRole ? (ROLE_LABELS[editRole] ?? editRole) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="user">Gebruiker</SelectItem>

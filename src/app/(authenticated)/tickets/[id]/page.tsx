@@ -46,6 +46,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { STATUS_LABELS, PRIORITY_LABELS, TICKET_TYPE_LABELS, CHANNEL_LABELS } from "@/lib/labels";
 import { StatusBadge } from "@/components/tickets/StatusBadge";
 import { PriorityBadge } from "@/components/tickets/PriorityBadge";
 import { SlaDeadlineBadge } from "@/components/tickets/SlaDeadlineBadge";
@@ -402,7 +403,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
             <div className="stack stack--gap-3">
               <SidebarField label="Status">
                 <Select value={ticket.status} onValueChange={handleStatusChange}>
-                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectTrigger size="sm"><SelectValue>{STATUS_LABELS[ticket.status] ?? ticket.status}</SelectValue></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="new">Nieuw</SelectItem>
                     <SelectItem value="in_progress">In behandeling</SelectItem>
@@ -415,7 +416,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
               <SidebarField label="Prioriteit">
                 <Select value={ticket.priority} onValueChange={handlePriorityChange}>
-                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectTrigger size="sm"><SelectValue>{PRIORITY_LABELS[ticket.priority] ?? ticket.priority}</SelectValue></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="low">Laag</SelectItem>
                     <SelectItem value="normal">Normaal</SelectItem>
@@ -427,7 +428,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
               <SidebarField label="Type">
                 <Select value={ticket.type} onValueChange={handleTypeChange}>
-                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectTrigger size="sm"><SelectValue>{TICKET_TYPE_LABELS[ticket.type] ?? ticket.type}</SelectValue></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="incident">Incident</SelectItem>
                     <SelectItem value="question">Vraag</SelectItem>
@@ -439,7 +440,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
               <SidebarField label="Kanaal">
                 <Select value={ticket.channel} onValueChange={handleChannelChange}>
-                  <SelectTrigger size="sm"><SelectValue /></SelectTrigger>
+                  <SelectTrigger size="sm"><SelectValue>{CHANNEL_LABELS[ticket.channel] ?? ticket.channel}</SelectValue></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="email">E-mail</SelectItem>
                     <SelectItem value="portal">Portaal</SelectItem>

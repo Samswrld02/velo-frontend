@@ -55,6 +55,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
+import { CONNECTION_TYPE_LABELS } from "@/lib/labels";
 import { InboxSetupGuide } from "./InboxSetupGuide";
 
 export function InboxManagement() {
@@ -477,7 +478,7 @@ export function InboxManagement() {
                 onValueChange={handleCreateConnectionTypeChange}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer type" />
+                  <SelectValue placeholder="Selecteer type">{createConnectionType ? (CONNECTION_TYPE_LABELS[createConnectionType] ?? createConnectionType) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="gmail">Gmail</SelectItem>

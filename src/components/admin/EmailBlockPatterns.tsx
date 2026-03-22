@@ -31,6 +31,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { MATCH_TYPE_LABELS } from "@/lib/labels";
 import {
   Table,
   TableHeader,
@@ -329,7 +330,7 @@ export function EmailBlockPatterns() {
                 onValueChange={handleCreateMatchTypeChange}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer type" />
+                  <SelectValue placeholder="Selecteer type">{createMatchType ? (MATCH_TYPE_LABELS[createMatchType] ?? createMatchType) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="contains">Bevat</SelectItem>
@@ -373,7 +374,7 @@ export function EmailBlockPatterns() {
                 onValueChange={handleEditMatchTypeChange}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer type" />
+                  <SelectValue placeholder="Selecteer type">{editMatchType ? (MATCH_TYPE_LABELS[editMatchType] ?? editMatchType) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="contains">Bevat</SelectItem>
