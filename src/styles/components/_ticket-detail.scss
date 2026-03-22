@@ -469,13 +469,13 @@
     border-radius: var(--radius-sm);
 
     &--success {
-      background-color: rgba(34, 197, 94, 0.15);
-      color: #22c55e;
+      background-color: var(--color-status-resolved-bg);
+      color: var(--color-status-resolved-text);
     }
 
     &--failed {
-      background-color: rgba(239, 68, 68, 0.15);
-      color: #ef4444;
+      background-color: var(--color-destructive-muted);
+      color: var(--color-destructive);
     }
   }
 
@@ -483,8 +483,8 @@
     font-size: var(--text-xs);
     color: var(--color-destructive);
     padding: var(--space-2);
-    background-color: rgba(239, 68, 68, 0.08);
+    background-color: var(--color-destructive-muted);
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(239, 68, 68, 0.2);
+    border: 1px solid var(--color-destructive-border);
   }
 }

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAutomationLogs } from "@/api/automation";
 import type { AutomationExecutionLog } from "@/api/types";
@@ -45,7 +46,7 @@ function LogEntry({ log }: { log: AutomationExecutionLog }) {
       <div className="automation-log__entry-action">{actionLabel}</div>
       <div className="automation-log__entry-footer">
         <span
-          className={`automation-log__status-badge automation-log__status-badge--${log.status}`}
+          className={cn("automation-log__status-badge", `automation-log__status-badge--${log.status}`)}
         >
           {log.status === "success" ? "Geslaagd" : "Mislukt"}
         </span>
