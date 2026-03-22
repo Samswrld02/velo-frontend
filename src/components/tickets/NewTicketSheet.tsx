@@ -20,7 +20,16 @@ import { Loader2, Inbox, User, FileText, AlignLeft, AlertTriangle, Send } from "
 import { PRIORITY_LABELS } from "@/lib/labels";
 import { createTicket } from "@/api/tickets";
 import { getContacts } from "@/api/contacts";
-import type { Inbox as InboxType, Contact } from "@/api/types";
+import type { ApiError, Inbox as InboxType, Contact } from "@/api/types";
+import { AxiosError } from "axios";
+
+type FieldErrors = Partial<Record<"inbox" | "contact" | "subject", string>>;
+
+const API_FIELD_MAP: Record<string, keyof FieldErrors> = {
+  inbox_id: "inbox",
+  requester_id: "contact",
+  subject: "subject",
+};
 
 interface NewTicketSheetProps {
   open: boolean;
@@ -46,6 +55,7 @@ export function NewTicketSheet({
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [contactSearch, setContactSearch] = useState("");
   const [contactsLoading, setContactsLoading] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
     if (open) {
@@ -56,6 +66,7 @@ export function NewTicketSheet({
       setDescription("");
       setPriority("normal");
       setPriorityAutoSet(false);
+      setErrors({});
     }
   }, [open, defaultInboxId, inboxes]);
 
@@ -71,7 +82,7 @@ export function NewTicketSheet({
     return () => clearTimeout(timer);
   }, [open, contactSearch]);
 
-  const handleSubjectChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setSubject(e.target.value); }, []);
+  const handleSubjectChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setSubject(e.target.value); setErrors((prev) => ({ ...prev, subject: undefined })); }, []);
   const handleDescriptionChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => { setDescription(e.target.value); }, []);
   const handleContactSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setContactSearch(e.target.value); }, []);
 
@@ -99,14 +110,20 @@ export function NewTicketSheet({
 
   const handleInboxChange = useCallback(
     (val: string | null) => {
-      if (val) setSelectedInbox(val);
+      if (val) {
+        setSelectedInbox(val);
+        setErrors((prev) => ({ ...prev, inbox: undefined }));
+      }
     },
     [],
   );
 
   const handleContactValueChange = useCallback(
     (val: string | null) => {
-      if (val) handleContactSelect(val);
+      if (val) {
+        handleContactSelect(val);
+        setErrors((prev) => ({ ...prev, contact: undefined }));
+      }
     },
     [handleContactSelect],
   );
@@ -124,10 +141,17 @@ export function NewTicketSheet({
   const handleSubmit = useCallback(
     async (e: FormEvent) => {
       e.preventDefault();
-      if (!selectedInbox || !selectedContact || !subject.trim()) {
-        toast.error("Vul alle verplichte velden in.");
+
+      const fieldErrors: FieldErrors = {};
+      if (!selectedInbox) fieldErrors.inbox = "Selecteer een inbox.";
+      if (!selectedContact) fieldErrors.contact = "Selecteer een contact.";
+      if (!subject.trim()) fieldErrors.subject = "Vul een onderwerp in.";
+
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors(fieldErrors);
         return;
       }
+
       setLoading(true);
       try {
         await createTicket({
@@ -143,7 +167,19 @@ export function NewTicketSheet({
         queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
         toast.success("Ticket aangemaakt");
         onClose();
-      } catch {
+      } catch (err) {
+        if (err instanceof AxiosError && err.response?.status === 422) {
+          const apiErrors = (err.response.data as ApiError).errors;
+          if (apiErrors) {
+            const mapped: FieldErrors = {};
+            for (const [key, messages] of Object.entries(apiErrors)) {
+              const field = API_FIELD_MAP[key];
+              if (field) mapped[field] = messages[0];
+            }
+            setErrors(mapped);
+            return;
+          }
+        }
         toast.error("Aanmaken mislukt. Probeer het opnieuw.");
       } finally {
         setLoading(false);
@@ -168,7 +204,7 @@ export function NewTicketSheet({
               Inbox
             </label>
             <Select value={selectedInbox} onValueChange={handleInboxChange}>
-              <SelectTrigger className="select-trigger--full">
+              <SelectTrigger className="select-trigger--full" aria-invalid={!!errors.inbox} aria-describedby={errors.inbox ? "error-inbox" : undefined}>
                 <SelectValue placeholder="Selecteer een inbox">{selectedInbox ? (inboxes.find((i) => i.id === selectedInbox)?.name ?? selectedInbox) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -177,6 +213,7 @@ export function NewTicketSheet({
                 ))}
               </SelectContent>
             </Select>
+            {errors.inbox && <p id="error-inbox" role="alert" className="new-ticket-sheet__error">{errors.inbox}</p>}
           </div>
 
           {/* Contact */}
@@ -193,7 +230,7 @@ export function NewTicketSheet({
               onChange={handleContactSearchChange}
             />
             <Select value={selectedContact} onValueChange={handleContactValueChange}>
-              <SelectTrigger className="select-trigger--full">
+              <SelectTrigger className="select-trigger--full" aria-invalid={!!errors.contact} aria-describedby={errors.contact ? "error-contact" : undefined}>
                 <SelectValue placeholder={contactsLoading ? "Laden..." : "Selecteer een contact"}>{selectedContact ? (contacts.find((c) => c.id === selectedContact)?.name ?? selectedContact) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -207,6 +244,7 @@ export function NewTicketSheet({
                 )}
               </SelectContent>
             </Select>
+            {errors.contact && <p id="error-contact" role="alert" className="new-ticket-sheet__error">{errors.contact}</p>}
           </div>
 
           {/* Subject */}
@@ -222,7 +260,10 @@ export function NewTicketSheet({
               onChange={handleSubjectChange}
               placeholder="Korte beschrijving van het probleem"
               required
+              aria-invalid={!!errors.subject}
+              aria-describedby={errors.subject ? "error-subject" : undefined}
             />
+            {errors.subject && <p id="error-subject" role="alert" className="new-ticket-sheet__error">{errors.subject}</p>}
           </div>
 
           {/* Description */}

@@ -246,6 +246,22 @@
     font-style: italic;
   }
 
+  &__error {
+    font-size: var(--text-xs);
+    color: var(--color-error);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__input[aria-invalid="true"],
+  &__textarea[aria-invalid="true"],
+  .select-trigger[aria-invalid="true"] {
+    border-color: var(--color-error);
+
+    &:focus {
+      box-shadow: 0 0 0 2px var(--color-error);
+    }
+  }
+
   &__empty-contacts {
     padding: var(--space-3);
     text-align: center;
