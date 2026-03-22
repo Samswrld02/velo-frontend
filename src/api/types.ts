@@ -163,7 +163,7 @@ export interface TicketTrelloConnection {
 
 export interface Notification {
   id: string;
-  type: "new_ticket" | "ticket_closed" | "new_reply";
+  type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning";
   ticket_id: string | null;
   inbox_id: string | null;
   customer_name: string | null;

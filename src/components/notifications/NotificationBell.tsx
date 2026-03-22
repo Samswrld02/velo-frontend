@@ -28,6 +28,8 @@ const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   new_ticket: "Nieuw ticket",
   ticket_closed: "Ticket gesloten",
   new_reply: "Nieuw antwoord",
+  sla_breached: "SLA geschonden",
+  sla_warning: "SLA dreigt te verlopen",
 };
 
 export function NotificationBell() {
