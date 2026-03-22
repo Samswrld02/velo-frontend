@@ -201,7 +201,7 @@ export default function DashboardPage() {
   }, [router]);
 
   const handleManageAgents = useCallback(() => {
-    router.push("/settings/agents");
+    router.push("/admin");
   }, [router]);
 
   if (isLoading) {

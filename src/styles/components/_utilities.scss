@@ -166,6 +166,28 @@
   }
 }
 
+// --- Info icon (field-level help trigger) ---
+.info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  vertical-align: middle;
+  margin-left: var(--space-1);
+  cursor: help;
+  color: var(--color-muted-foreground);
+  @include icon-size(14px);
+  @include transition(color);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-foreground);
+    outline: none;
+  }
+}
+
 // --- Animation utilities ---
 .animate-fade-in {
   animation: fade-in var(--duration-normal) var(--ease-default) both;

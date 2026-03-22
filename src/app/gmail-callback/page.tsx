@@ -13,7 +13,7 @@ function GmailCallbackContent() {
   );
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleBackToKoppelingen = useCallback(() => router.push("/koppelingen"), [router]);
+  const handleBackToIntegrations = useCallback(() => router.push("/integrations"), [router]);
 
   const exchange = useCallback(async () => {
     const code = searchParams.get("code");
@@ -37,7 +37,7 @@ function GmailCallbackContent() {
         redirect_uri: `${window.location.origin}/gmail-callback`,
       });
       setStatus("success");
-      setTimeout(() => router.push("/koppelingen"), 2000);
+      setTimeout(() => router.push("/integrations"), 2000);
     } catch {
       setStatus("error");
       setErrorMessage(
@@ -75,10 +75,10 @@ function GmailCallbackContent() {
             <XCircle className="gmail-callback__icon gmail-callback__icon--error" />
             <p className="gmail-callback__title gmail-callback__title--error">{errorMessage}</p>
             <button
-              onClick={handleBackToKoppelingen}
+              onClick={handleBackToIntegrations}
               className="gmail-callback__link"
             >
-              Terug naar koppelingen
+              Terug naar integraties
             </button>
           </>
         )}
