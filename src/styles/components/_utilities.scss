@@ -166,6 +166,20 @@
   }
 }
 
+// --- Info icon (field-level help trigger) ---
+.info-icon {
+  display: inline-flex;
+  cursor: help;
+  color: var(--color-muted-foreground);
+  @include icon-size(14px);
+  @include transition(color);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-foreground);
+  }
+}
+
 // --- Animation utilities ---
 .animate-fade-in {
   animation: fade-in var(--duration-normal) var(--ease-default) both;

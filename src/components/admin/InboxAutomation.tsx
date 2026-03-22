@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   Zap,
+  Info,
 } from "lucide-react";
 import {
   getAutomationRules,
@@ -57,6 +58,12 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
+import {
+  TooltipProvider,
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 
 const EVENT_TYPES: {
   value: AutomationRuleInput["event_type"];
@@ -68,6 +75,19 @@ const EVENT_TYPES: {
   { value: "priority_changed", label: "Prioriteit gewijzigd" },
   { value: "ticket_on_hold", label: "Ticket in wacht" },
 ];
+
+function FieldHelp({ text }: { text: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<button type="button" className="info-icon" aria-label="Help" />}
+      >
+        <Info />
+      </TooltipTrigger>
+      <TooltipContent side="top">{text}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function InboxAutomation() {
   const queryClient = useQueryClient();
@@ -375,6 +395,7 @@ export function InboxAutomation() {
   );
 
   return (
+    <TooltipProvider delay={300}>
     <div className="stack stack--gap-6">
       <div className="admin-section__header">
         <div>
@@ -555,7 +576,7 @@ export function InboxAutomation() {
               </Select>
             </div>
             <div className="form-field">
-              <Label>Event type</Label>
+              <Label>Event type <FieldHelp text="Het event dat deze regel activeert — 'Ticket aangemaakt' vuurt één keer per nieuw ticket; overige events vuren telkens als ze optreden." /></Label>
               <Select
                 value={createEventType}
                 onValueChange={handleCreateEventTypeChange}
@@ -602,7 +623,7 @@ export function InboxAutomation() {
               />
             </div>
             <div className="form-field">
-              <Label>Event type</Label>
+              <Label>Event type <FieldHelp text="Het event dat deze regel activeert — 'Ticket aangemaakt' vuurt één keer per nieuw ticket; overige events vuren telkens als ze optreden." /></Label>
               <Select
                 value={editEventType}
                 onValueChange={handleEditEventTypeChange}
@@ -646,7 +667,7 @@ export function InboxAutomation() {
           </DialogHeader>
           <div className="form-grid form-grid--padded">
             <div className="form-field">
-              <Label htmlFor="action-to">Aan (e-mail)</Label>
+              <Label htmlFor="action-to">Aan (e-mail) <FieldHelp text="Optioneel: vul hier een e-mailadres in als de actie naar een specifiek adres moet sturen. Laat leeg om naar de inbox-standaard te sturen." /></Label>
               <Input
                 id="action-to"
                 type="email"
@@ -656,7 +677,7 @@ export function InboxAutomation() {
               />
             </div>
             <div className="form-field">
-              <Label>Template</Label>
+              <Label>Template <FieldHelp text="Optioneel: kies een e-mailsjabloon. Het sjabloon overschrijft de onderwerp- en berichttekstvelden hieronder." /></Label>
               <Select
                 value={actionTemplateId}
                 onValueChange={handleActionTemplateIdChange}
@@ -674,7 +695,7 @@ export function InboxAutomation() {
               </Select>
             </div>
             <div className="form-field">
-              <Label htmlFor="action-subject">Onderwerp</Label>
+              <Label htmlFor="action-subject">Onderwerp <FieldHelp text="Het onderwerp van de e-mail. Vereist wanneer er geen sjabloon is geselecteerd." /></Label>
               <Input
                 id="action-subject"
                 value={actionSubject}
@@ -683,7 +704,7 @@ export function InboxAutomation() {
               />
             </div>
             <div className="form-field">
-              <Label htmlFor="action-body">Body</Label>
+              <Label htmlFor="action-body">Body <FieldHelp text="De inhoud van de e-mail. HTML wordt ondersteund. Vereist wanneer er geen sjabloon is geselecteerd." /></Label>
               <Textarea
                 id="action-body"
                 value={actionBody}
@@ -726,5 +747,6 @@ export function InboxAutomation() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </TooltipProvider>
   );
 }

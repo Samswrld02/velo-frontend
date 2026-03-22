@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Shield } from "lucide-react";
+import { Plus, Pencil, Trash2, Shield, Info } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   getSlaPolicies,
@@ -35,6 +35,12 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import type { SlaPolicy } from "@/api/types";
+import {
+  TooltipProvider,
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 
 const PRIORITIES = ["critical", "high", "normal", "low"] as const;
 const PRIORITY_LABELS: Record<string, string> = {
@@ -115,6 +121,19 @@ function formToInput(form: PolicyFormState): SlaPolicyInput {
   };
 }
 
+function FieldHelp({ text }: { text: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<button type="button" className="info-icon" aria-label="Help" />}
+      >
+        <Info />
+      </TooltipTrigger>
+      <TooltipContent side="top">{text}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function SlaPolicyRow({
   policy,
   onEdit,
@@ -181,15 +200,25 @@ function SlaPolicyRow({
         </div>
 
         <div className="row row--gap-1 row--center">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleToggleActive}
-            disabled={toggleMutation.isPending}
-            title={policy.is_active ? "Deactiveren" : "Activeren"}
-          >
-            <Shield className={`icon icon--sm ${policy.is_active ? "icon--success" : "icon--muted"}`} />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleToggleActive}
+                  disabled={toggleMutation.isPending}
+                >
+                  <Shield className={`icon icon--sm ${policy.is_active ? "icon--success" : "icon--muted"}`} />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">
+              {policy.is_active
+                ? "Deactiveren stopt de toewijzing van dit beleid aan nieuwe tickets. Bestaande SLA-deadlines worden niet gewijzigd."
+                : "Activeren maakt dit beleid beschikbaar voor toewijzing aan nieuwe tickets."}
+            </TooltipContent>
+          </Tooltip>
           <Button variant="ghost" size="sm" onClick={handleEdit} title="Bewerken">
             <Pencil className="icon icon--sm" />
           </Button>
@@ -335,6 +364,7 @@ export function SlaPolicyManager() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
+    <TooltipProvider delay={300}>
     <div className="stack stack--gap-6">
       <div className="admin-section__header">
         <div>
@@ -406,7 +436,7 @@ export function SlaPolicyManager() {
 
             <div className="form-row form-row--cols-2">
               <div className="form-field">
-                <Label htmlFor="sla-response">Standaard responstijd (uren)</Label>
+                <Label htmlFor="sla-response">Standaard responstijd (uren) <FieldHelp text="Maximaal aantal uren voor de eerste reactie op een ticket. Laat leeg om dit SLA-doel over te slaan." /></Label>
                 <Input
                   id="sla-response"
                   type="number"
@@ -420,7 +450,7 @@ export function SlaPolicyManager() {
                 />
               </div>
               <div className="form-field">
-                <Label htmlFor="sla-resolution">Standaard oplostijd (uren)</Label>
+                <Label htmlFor="sla-resolution">Standaard oplostijd (uren) <FieldHelp text="Maximaal aantal uren voor de volledige oplossing van een ticket. Laat leeg om dit SLA-doel over te slaan." /></Label>
                 <Input
                   id="sla-resolution"
                   type="number"
@@ -445,14 +475,14 @@ export function SlaPolicyManager() {
             </div>
 
             <div className="form-field">
-              <Label>Prioriteit overschrijvingen (optioneel)</Label>
+              <Label>Prioriteit overschrijvingen (optioneel) <FieldHelp text="Overschrijf de basis-SLA-tijden per prioriteit. Prioriteitsspecifieke waarden hebben voorrang op de bovenstaande basistijden." /></Label>
               <div className="sla-overrides-table">
                 <table className="sla-overrides-table__table">
                   <thead>
                     <tr className="sla-overrides-table__head-row">
                       <th className="sla-overrides-table__head-cell">Prioriteit</th>
-                      <th className="sla-overrides-table__head-cell">Respons (uren)</th>
-                      <th className="sla-overrides-table__head-cell">Oplossing (uren)</th>
+                      <th className="sla-overrides-table__head-cell">Respons (uren) <FieldHelp text="Maximale uren voor eerste reactie voor dit prioriteitsniveau." /></th>
+                      <th className="sla-overrides-table__head-cell">Oplossing (uren) <FieldHelp text="Maximale uren voor volledige oplossing voor dit prioriteitsniveau." /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -523,5 +553,6 @@ export function SlaPolicyManager() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </TooltipProvider>
   );
 }
