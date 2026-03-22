@@ -99,16 +99,28 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
     return Object.keys(newErrors).length === 0;
   }, [form.name, form.email]);
 
+  const handleMutationError = useCallback((err: AxiosError<ApiError>) => {
+    if (err.response?.status === 422 && err.response.data?.errors) {
+      const mapped: FormErrors = {};
+      const apiErrors = err.response.data.errors;
+      if (apiErrors.name) mapped.name = apiErrors.name[0];
+      if (apiErrors.email) mapped.email = apiErrors.email[0];
+      setErrors(mapped);
+      if (Object.keys(mapped).length > 0) return;
+    }
+    toast.error(err.response?.data?.message ?? "Opslaan mislukt");
+  }, []);
+
   const createMutation = useMutation({
     mutationFn: createContact,
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["contacts"] }); toast.success("Contact aangemaakt"); onOpenChange(false); },
-    onError: (err: AxiosError<ApiError>) => { toast.error(err.response?.data?.message ?? "Opslaan mislukt"); },
+    onError: handleMutationError,
   });
 
   const updateMutation = useMutation({
     mutationFn: (data: { id: string; payload: Partial<ContactInput> }) => updateContact(data.id, data.payload),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["contacts"] }); toast.success("Contact bijgewerkt"); onOpenChange(false); },
-    onError: (err: AxiosError<ApiError>) => { toast.error(err.response?.data?.message ?? "Opslaan mislukt"); },
+    onError: handleMutationError,
   });
 
   const isPending = createMutation.isPending || updateMutation.isPending;
@@ -162,8 +174,9 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
               onChange={(e) => handleFieldChange("name", e.target.value)}
               placeholder="Jan Jansen"
               aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "error-contact-name" : undefined}
             />
-            {errors.name && <p className="contact-sheet__error">{errors.name}</p>}
+            {errors.name && <p id="error-contact-name" role="alert" className="contact-sheet__error">{errors.name}</p>}
           </div>
 
           {/* Email */}
@@ -176,8 +189,9 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
               onChange={(e) => handleFieldChange("email", e.target.value)}
               placeholder="jan.jansen@voorbeeld.nl"
               aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "error-contact-email" : undefined}
             />
-            {errors.email && <p className="contact-sheet__error">{errors.email}</p>}
+            {errors.email && <p id="error-contact-email" role="alert" className="contact-sheet__error">{errors.email}</p>}
           </div>
 
           {/* Phone */}

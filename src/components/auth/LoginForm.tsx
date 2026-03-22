@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
+import { AxiosError } from "axios";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -11,18 +12,29 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const { login } = useAuth();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setFormError(null);
 
     try {
       await login(email, password);
-    } catch {
-      toast.error(
-        "Inloggen mislukt. Controleer uw gegevens en probeer het opnieuw.",
-      );
+    } catch (err) {
+      if (
+        err instanceof AxiosError &&
+        (err.response?.status === 401 || err.response?.status === 403)
+      ) {
+        setFormError(
+          err.response?.data?.message ?? "Inloggen mislukt. Controleer uw gegevens en probeer het opnieuw.",
+        );
+      } else {
+        toast.error(
+          "Er is een systeemfout opgetreden. Probeer het later opnieuw.",
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -96,6 +108,13 @@ export function LoginForm() {
           30 dagen ingelogd blijven
         </label>
       </div>
+
+      {/* Error banner */}
+      {formError && (
+        <p id="login-form-error" role="alert" className="login-form__error">
+          {formError}
+        </p>
+      )}
 
       {/* Submit */}
       <button
