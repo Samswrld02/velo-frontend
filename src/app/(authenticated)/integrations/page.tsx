@@ -20,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export default function KoppelingenPage() {
+export default function IntegrationsPage() {
   const { currentOrganization, setCurrentOrganization } = useOrganization();
   const orgId = currentOrganization?.id;
   const queryClient = useQueryClient();
@@ -173,33 +173,33 @@ export default function KoppelingenPage() {
 
   // ── Render ─────────────────────────────────────────────────────────
   return (
-    <div className="koppelingen-page">
-      <div className="koppelingen-page__header">
-        <h1 className="page__title">Koppelingen</h1>
+    <div className="integrations-page">
+      <div className="integrations-page__header">
+        <h1 className="page__title">Integrations</h1>
         <p className="page__description">
           Beheer je Gmail- en Trello-integraties.
         </p>
       </div>
 
       {/* Gmail section */}
-      <section className="koppelingen-section">
-        <h2 className="koppelingen-section__title">Gmail-koppelingen</h2>
+      <section className="integrations-section">
+        <h2 className="integrations-section__title">Gmail</h2>
 
         {inboxesLoading ? (
           <Card>
-            <CardContent className="koppelingen-page__empty">
+            <CardContent className="integrations-page__empty">
               Inboxen laden…
             </CardContent>
           </Card>
         ) : gmailInboxes.length === 0 ? (
           <Card>
-            <CardContent className="koppelingen-page__empty">
+            <CardContent className="integrations-page__empty">
               Geen Gmail-inboxen gevonden. Maak eerst een inbox aan via
               Instellingen.
             </CardContent>
           </Card>
         ) : (
-          <div className="koppelingen-grid">
+          <div className="integrations-grid">
             {gmailInboxes.map((inbox) => (
               <GmailInboxCard
                 key={inbox.id}
@@ -214,8 +214,8 @@ export default function KoppelingenPage() {
       </section>
 
       {/* Trello section */}
-      <section className="koppelingen-section">
-        <h2 className="koppelingen-section__title">Trello-koppeling</h2>
+      <section className="integrations-section">
+        <h2 className="integrations-section__title">Trello</h2>
 
         <Card>
           <CardHeader className="integration-card__header">
@@ -305,7 +305,7 @@ function GmailInboxCard({
             disabled={isSyncing}
             onClick={handleSync}
           >
-            <RefreshCw className={isSyncing ? "koppelingen-page__spin-icon" : ""} />
+            <RefreshCw className={isSyncing ? "integrations-page__spin-icon" : ""} />
             Synchroniseren
           </Button>
         ) : (
