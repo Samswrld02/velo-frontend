@@ -76,15 +76,15 @@ const EVENT_TYPES: {
   { value: "ticket_on_hold", label: "Ticket in wacht" },
 ];
 
-function FieldHelp({ text }: { text: string }) {
+function FieldHelp({ text, side = "right" }: { text: string; side?: "top" | "right" | "bottom" | "left" }) {
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<button type="button" className="info-icon" aria-label="Help" />}
+        render={<button type="button" className="info-icon" aria-label="Meer informatie" />}
       >
         <Info />
       </TooltipTrigger>
-      <TooltipContent side="top">{text}</TooltipContent>
+      <TooltipContent side={side} sideOffset={6}>{text}</TooltipContent>
     </Tooltip>
   );
 }
