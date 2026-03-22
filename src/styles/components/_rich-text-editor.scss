@@ -95,28 +95,3 @@
   opacity: 0.2;
 }
 
-// =============================================================================
-// Composer Tab Activity Indicators
-// =============================================================================
-// A small coloured dot shown on the composer tab ("Antwoord" / "Interne notitie")
-// when another agent is actively typing in that editor.
-
-.composer-tab-indicator {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--color-status-in-progress);
-  margin-left: var(--space-1);
-  animation: pulse-dot 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}

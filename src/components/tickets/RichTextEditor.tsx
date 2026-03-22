@@ -18,7 +18,7 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 import type * as Y from "yjs";
-import type { Awareness } from "y-prosemirror";
+import type { Awareness } from "y-protocols/awareness";
 
 interface RichTextEditorProps {
   content: string;

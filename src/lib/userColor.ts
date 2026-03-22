@@ -1,6 +1,6 @@
 /**
  * Deterministic color palette for collaborative cursors.
- * Given a user id, always returns the same HSL color.
+ * Given a user id, always returns the same hex color.
  */
 
 const CURSOR_COLORS = [

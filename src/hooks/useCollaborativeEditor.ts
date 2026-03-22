@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import * as Y from "yjs";
 import { YjsEchoProvider } from "@/lib/YjsEchoProvider";
 import { getUserColor } from "@/lib/userColor";
-import type { Awareness } from "y-prosemirror";
+import type { Awareness } from "y-protocols/awareness";
 import type { PresenceChannel } from "laravel-echo";
 
 interface CollaborativeEditorState {
@@ -29,7 +29,6 @@ export function useCollaborativeEditor(
   currentUser: { id: string; name: string } | null,
   channel: PresenceChannel | null,
 ): CollaborativeEditorState | null {
-  const providerRef = useRef<YjsEchoProvider | null>(null);
   const [state, setState] = useState<CollaborativeEditorState | null>(null);
 
   useEffect(() => {
@@ -49,8 +48,6 @@ export function useCollaborativeEditor(
       },
     );
 
-    providerRef.current = provider;
-
     setState({
       ydoc: doc,
       awareness: provider.awareness,
@@ -60,7 +57,6 @@ export function useCollaborativeEditor(
     return () => {
       provider.destroy();
       doc.destroy();
-      providerRef.current = null;
       setState(null);
     };
   }, [ticketId, editorType, currentUser?.id, currentUser?.name, channel]);

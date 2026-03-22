@@ -1,5 +1,9 @@
 import * as Y from "yjs";
-import { Awareness } from "y-prosemirror";
+import {
+  Awareness,
+  applyAwarenessUpdate,
+  encodeAwarenessUpdate,
+} from "y-protocols/awareness";
 import {
   getEditorState,
   updateEditorState,
@@ -31,6 +35,10 @@ export class YjsEchoProvider {
    */
   private static readonly SAVE_DEBOUNCE_MS = 2000;
 
+  /** Named whisper callbacks so we can remove only our listener on destroy. */
+  private whisperUpdateHandler: (data: { type: string; update: string }) => void;
+  private whisperAwarenessHandler: (data: { type: string; update: string }) => void;
+
   constructor(
     doc: Y.Doc,
     channel: PresenceChannel,
@@ -50,19 +58,26 @@ export class YjsEchoProvider {
       color: currentUser.color,
     });
 
-    // Listen for remote Yjs document updates
-    this.channel.listenForWhisper("yjs-update", (data: { type: string; update: string }) => {
+    // Named callbacks for whisper listeners — stored so destroy() can remove
+    // only this provider's listener without affecting the other provider
+    // (reply + note share the same channel).
+    this.whisperUpdateHandler = (data) => {
       if (data.type !== this.editorType) return;
       const update = this.base64ToUint8Array(data.update);
       Y.applyUpdate(this.doc, update, "remote");
-    });
+    };
 
-    // Listen for remote awareness updates
-    this.channel.listenForWhisper("yjs-awareness", (data: { type: string; update: string }) => {
+    this.whisperAwarenessHandler = (data) => {
       if (data.type !== this.editorType) return;
       const update = this.base64ToUint8Array(data.update);
-      Awareness.applyAwarenessUpdate(this.awareness, update, "remote");
-    });
+      applyAwarenessUpdate(this.awareness, update, "remote");
+    };
+
+    // Listen for remote Yjs document updates
+    this.channel.listenForWhisper("yjs-update", this.whisperUpdateHandler);
+
+    // Listen for remote awareness updates
+    this.channel.listenForWhisper("yjs-awareness", this.whisperAwarenessHandler);
 
     // Broadcast local updates to the channel
     this.doc.on("update", this.handleDocUpdate);
@@ -94,7 +109,7 @@ export class YjsEchoProvider {
     if (origin === "remote" || this.destroyed) return;
 
     const changedClients = added.concat(updated, removed);
-    const update = Awareness.encodeAwarenessUpdate(this.awareness, changedClients);
+    const update = encodeAwarenessUpdate(this.awareness, changedClients);
     this.channel.whisper("yjs-awareness", {
       type: this.editorType,
       update: this.uint8ArrayToBase64(update),
@@ -180,9 +195,9 @@ export class YjsEchoProvider {
     this.persistState();
     this.destroyed = true;
 
-    // Tear down whisper listeners
-    this.channel.stopListeningForWhisper("yjs-update");
-    this.channel.stopListeningForWhisper("yjs-awareness");
+    // Tear down only our whisper listeners (not those of the other provider)
+    this.channel.stopListeningForWhisper("yjs-update", this.whisperUpdateHandler);
+    this.channel.stopListeningForWhisper("yjs-awareness", this.whisperAwarenessHandler);
 
     this.awareness.destroy();
   }
