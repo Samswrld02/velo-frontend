@@ -375,6 +375,7 @@ export interface DashboardActivity {
   id: string;
   event_type: string;
   actor_name: string | null;
+  actor_id: string | null;
   ticket_id: string | null;
   ticket_number: number | null;
   ticket_subject: string | null;

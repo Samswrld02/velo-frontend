@@ -22,6 +22,7 @@ interface LogPayload {
   ticketSubject: string;
   eventType: EventType;
   actorName: string;
+  actorId?: string;
   details: Record<string, unknown>;
 }
 
@@ -35,6 +36,7 @@ export function useDiscordLog() {
         ticket_subject: payload.ticketSubject,
         event_type: payload.eventType,
         actor_name: payload.actorName,
+        actor_id: payload.actorId,
         details: payload.details,
       });
     } catch (err) {
