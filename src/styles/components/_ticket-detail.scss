@@ -410,3 +410,81 @@
     border-radius: var(--radius-lg);
   }
 }
+
+// Automation log tab
+.automation-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  &__entry {
+    @include card-surface;
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__entry-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  &__rule-name {
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-sm);
+    @include truncate;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__event-badge {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  &__timestamp {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  &__entry-action {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  &__entry-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__status-badge {
+    font-size: var(--text-xs);
+    padding: var(--space-0-5) var(--space-1-5);
+    border-radius: var(--radius-sm);
+
+    &--success {
+      background-color: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+    }
+
+    &--failed {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+  }
+
+  &__error-message {
+    font-size: var(--text-xs);
+    color: var(--color-destructive);
+    padding: var(--space-2);
+    background-color: rgba(239, 68, 68, 0.08);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+  }
+}
