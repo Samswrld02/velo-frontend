@@ -226,7 +226,7 @@ export function TrelloModal({
                 disabled={isLoadingBoards}
               >
                 <SelectTrigger className="trello-modal__select">
-                  <SelectValue placeholder="Selecteer een board..." />
+                  <SelectValue placeholder="Selecteer een board...">{selectedBoardId ? (boards.find((b) => b.id === selectedBoardId)?.name ?? selectedBoardId) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {boards.map((board) => (
@@ -247,7 +247,7 @@ export function TrelloModal({
                   disabled={isLoadingLists}
                 >
                   <SelectTrigger className="trello-modal__select">
-                    <SelectValue placeholder="Selecteer een lijst..." />
+                    <SelectValue placeholder="Selecteer een lijst...">{selectedListId ? (lists.find((l) => l.id === selectedListId)?.name ?? selectedListId) : null}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {lists.map((list) => (

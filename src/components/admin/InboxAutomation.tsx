@@ -564,7 +564,7 @@ export function InboxAutomation() {
                 onValueChange={handleCreateInboxIdChange}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer inbox" />
+                  <SelectValue placeholder="Selecteer inbox">{createInboxId ? (inboxes?.find((i) => i.id === createInboxId)?.name ?? createInboxId) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {inboxes?.map((inbox) => (
@@ -582,7 +582,7 @@ export function InboxAutomation() {
                 onValueChange={handleCreateEventTypeChange}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer event" />
+                  <SelectValue placeholder="Selecteer event">{createEventType ? (EVENT_TYPES.find((e) => e.value === createEventType)?.label ?? createEventType) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {EVENT_TYPES.map((et) => (
@@ -629,7 +629,7 @@ export function InboxAutomation() {
                 onValueChange={handleEditEventTypeChange}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer event" />
+                  <SelectValue placeholder="Selecteer event">{editEventType ? (EVENT_TYPES.find((e) => e.value === editEventType)?.label ?? editEventType) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {EVENT_TYPES.map((et) => (
@@ -683,7 +683,7 @@ export function InboxAutomation() {
                 onValueChange={handleActionTemplateIdChange}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecteer template (optioneel)" />
+                  <SelectValue placeholder="Selecteer template (optioneel)">{actionTemplateId ? (templates?.find((t) => t.id === actionTemplateId)?.name ?? actionTemplateId) : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {templates?.map((t) => (

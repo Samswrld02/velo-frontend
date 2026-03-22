@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Inbox, User, FileText, AlignLeft, AlertTriangle, Send } from "lucide-react";
+import { PRIORITY_LABELS } from "@/lib/labels";
 import { createTicket } from "@/api/tickets";
 import { getContacts } from "@/api/contacts";
 import type { Inbox as InboxType, Contact } from "@/api/types";
@@ -168,7 +169,7 @@ export function NewTicketSheet({
             </label>
             <Select value={selectedInbox} onValueChange={handleInboxChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue placeholder="Selecteer een inbox" />
+                <SelectValue placeholder="Selecteer een inbox">{selectedInbox ? (inboxes.find((i) => i.id === selectedInbox)?.name ?? selectedInbox) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {inboxes.map((inbox) => (
@@ -193,7 +194,7 @@ export function NewTicketSheet({
             />
             <Select value={selectedContact} onValueChange={handleContactValueChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue placeholder={contactsLoading ? "Laden..." : "Selecteer een contact"} />
+                <SelectValue placeholder={contactsLoading ? "Laden..." : "Selecteer een contact"}>{selectedContact ? (contacts.find((c) => c.id === selectedContact)?.name ?? selectedContact) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {contacts.map((contact) => (
@@ -247,7 +248,7 @@ export function NewTicketSheet({
             </label>
             <Select value={priority} onValueChange={handlePriorityChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue />
+                <SelectValue>{PRIORITY_LABELS[priority] ?? priority}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="low">Laag</SelectItem>

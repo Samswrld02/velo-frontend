@@ -229,7 +229,7 @@ export function ActivityDialog({
               <Label>Type</Label>
               <Select value={activityType} onValueChange={handleTypeChange}>
                 <SelectTrigger className="select-trigger--full">
-                  <SelectValue />
+                  <SelectValue>{ACTIVITY_TYPES.find((t) => t.value === activityType)?.label ?? activityType}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {ACTIVITY_TYPES.map((t) => (
@@ -244,7 +244,7 @@ export function ActivityDialog({
               <Label>Prioriteit</Label>
               <Select value={priority} onValueChange={handlePriorityChange}>
                 <SelectTrigger className="select-trigger--full">
-                  <SelectValue />
+                  <SelectValue>{PRIORITY_OPTIONS.find((p) => p.value === priority)?.label ?? priority}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {PRIORITY_OPTIONS.map((p) => (
@@ -271,7 +271,7 @@ export function ActivityDialog({
             <Label>Deal</Label>
             <Select value={dealId} onValueChange={handleDealChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue placeholder="Geen deal" />
+                <SelectValue placeholder="Geen deal">{dealId ? (deals.find((d) => d.id === dealId)?.title ?? dealId) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">Geen deal</SelectItem>
@@ -288,7 +288,7 @@ export function ActivityDialog({
             <Label>Contact</Label>
             <Select value={contactId} onValueChange={handleContactChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue placeholder="Geen contact" />
+                <SelectValue placeholder="Geen contact">{contactId ? (contacts.find((c) => c.id === contactId)?.name ?? contactId) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">Geen contact</SelectItem>
@@ -306,7 +306,7 @@ export function ActivityDialog({
             <Label>Toegewezen aan</Label>
             <Select value={assignedTo} onValueChange={handleAssigneeChange}>
               <SelectTrigger className="select-trigger--full">
-                <SelectValue placeholder="Niemand" />
+                <SelectValue placeholder="Niemand">{assignedTo ? (profiles.find((p) => p.id === assignedTo)?.name ?? assignedTo) : null}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">Niemand</SelectItem>

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type { AxiosError } from "axios";
 
 import { createContact, updateContact, type ContactInput } from "@/api/contacts";
+import { PRIORITY_LABELS } from "@/lib/labels";
 import type { ApiError, Contact } from "@/api/types";
 import {
   Sheet,
@@ -220,7 +221,7 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
             <label className="contact-sheet__label"><AlertTriangle className="contact-sheet__label-icon" /> Standaard prioriteit</label>
             <Select value={form.priority} onValueChange={(val) => { if (val !== null) handleFieldChange("priority", val); }}>
               <SelectTrigger className="contact-sheet__select">
-                <SelectValue />
+                <SelectValue>{PRIORITY_LABELS[form.priority] ?? form.priority}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="low">Laag</SelectItem>
