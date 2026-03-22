@@ -382,6 +382,19 @@ export interface DashboardActivity {
   created_at: string;
 }
 
+export interface MyDashboardDailyAssigned {
+  date: string;
+  count: number;
+}
+
+export interface MyDashboardStats {
+  assigned_count: number;
+  resolved_count: number;
+  resolution_rate: number | null;
+  avg_response_time_hours: number | null;
+  daily_assigned: MyDashboardDailyAssigned[];
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   meta: {

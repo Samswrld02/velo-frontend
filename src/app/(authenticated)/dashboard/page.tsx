@@ -23,6 +23,8 @@ import {
 import {
   AreaChart,
   Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -40,6 +42,7 @@ import {
   getDashboardTrend,
   getDashboardAgentStats,
   getDashboardActivityFeed,
+  getMyDashboardStats,
 } from "@/api/dashboard";
 import type {
   DashboardActivity,
@@ -161,12 +164,20 @@ export default function DashboardPage() {
     staleTime: 60_000,
   });
 
+  const { data: myStats, isLoading: myStatsLoading, error: myStatsError } = useQuery({
+    queryKey: ["dashboard-my-stats", orgId],
+    queryFn: getMyDashboardStats,
+    enabled: !!orgId,
+    staleTime: 60_000,
+  });
+
   useEffect(() => { if (statsError) toast.error("Fout bij ophalen van statistieken"); }, [statsError]);
   useEffect(() => { if (trendError) toast.error("Fout bij ophalen van trendgegevens"); }, [trendError]);
   useEffect(() => { if (agentsError) toast.error("Fout bij ophalen van agentstatistieken"); }, [agentsError]);
   useEffect(() => { if (activitiesError) toast.error("Fout bij ophalen van activiteiten"); }, [activitiesError]);
+  useEffect(() => { if (myStatsError) toast.error("Fout bij ophalen van persoonlijke statistieken"); }, [myStatsError]);
 
-  const isLoading = statsLoading || trendLoading || agentsLoading || activitiesLoading;
+  const isLoading = statsLoading || trendLoading || agentsLoading || activitiesLoading || myStatsLoading;
 
   const totalTickets = useMemo(() => {
     if (!stats) return 0;
@@ -180,6 +191,14 @@ export default function DashboardPage() {
       label: format(parseISO(point.date), "d MMM", { locale: nl }),
     }));
   }, [trend]);
+
+  const myStatsChartData = useMemo(() => {
+    if (!myStats) return [];
+    return myStats.daily_assigned.map((d) => ({
+      ...d,
+      label: format(parseISO(d.date), "EEEEEE", { locale: nl }),
+    }));
+  }, [myStats]);
 
   const tooltipContentStyle = useMemo<CSSProperties>(() => ({
     backgroundColor: "var(--color-surface-container)",
@@ -251,6 +270,60 @@ export default function DashboardPage() {
 
         {/* Bento Grid */}
         <div className="dash__grid">
+          {/* ── Mijn Prestaties (col-span-12) ── */}
+          <section className="dash__cell dash__cell--12 dash__card dash__card--personal">
+            <header className="dash__card-header">
+              <div>
+                <h3 className="dash__card-title">Mijn Prestaties</h3>
+                <p className="dash__card-desc">Jouw persoonlijke statistieken deze week</p>
+              </div>
+              <div className="dash__badge dash__badge--personal">
+                <Activity className="dash__badge-icon" />
+                Persoonlijk
+              </div>
+            </header>
+            <div className="dash__personal-body">
+              <div className="dash__personal-kpis">
+                <div className="dash__kpi-tile dash__kpi-tile--assigned">
+                  <Ticket className="dash__kpi-tile-icon" />
+                  <span className="dash__kpi-tile-value">{myStats?.assigned_count ?? 0}</span>
+                  <span className="dash__kpi-tile-label">Toegewezen</span>
+                </div>
+                <div className="dash__kpi-tile dash__kpi-tile--resolved">
+                  <CheckCircle className="dash__kpi-tile-icon" />
+                  <span className="dash__kpi-tile-value">{myStats?.resolved_count ?? 0}</span>
+                  <span className="dash__kpi-tile-label">Opgelost</span>
+                </div>
+                <div className="dash__kpi-tile dash__kpi-tile--rate">
+                  <TrendingUp className="dash__kpi-tile-icon" />
+                  <span className="dash__kpi-tile-value">
+                    {myStats?.resolution_rate != null ? `${myStats.resolution_rate}%` : "—"}
+                  </span>
+                  <span className="dash__kpi-tile-label">Oplossingsgraad</span>
+                </div>
+                <div className="dash__kpi-tile dash__kpi-tile--response">
+                  <Clock className="dash__kpi-tile-icon" />
+                  <span className="dash__kpi-tile-value">{formatHours(myStats?.avg_response_time_hours)}</span>
+                  <span className="dash__kpi-tile-label">Gem. responstijd</span>
+                </div>
+              </div>
+              <div className="dash__personal-chart">
+                <h4 className="dash__personal-chart-title">Toegewezen deze week</h4>
+                <div className="dash__personal-chart-wrap">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={myStatsChartData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                      <XAxis dataKey="label" tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                      <Tooltip contentStyle={tooltipContentStyle} labelStyle={tooltipLabelStyle} />
+                      <Bar dataKey="count" name="Toegewezen" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* ── Ticket Trend (large, col-span-8, row-span-2) ── */}
           <section className="dash__cell dash__cell--8 dash__cell--row-2 dash__card dash__card--glow">
             <div className="dash__card-glow" />

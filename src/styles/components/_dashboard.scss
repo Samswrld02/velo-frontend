@@ -386,6 +386,86 @@
     margin-top: var(--space-3);
   }
 
+  // ===========================================================================
+  // Personal Panel (Mijn Prestaties)
+  // ===========================================================================
+  &__card--personal {
+    background: var(--color-surface-container-low);
+    border-color: var(--color-primary-border);
+  }
+
+  &__badge--personal {
+    background: var(--color-primary-bg);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary-border);
+  }
+
+  &__badge-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  &__personal-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+
+  &__personal-kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  &__kpi-tile--assigned {
+    background: var(--color-primary-bg);
+    border-color: var(--color-primary-border);
+  }
+
+  &__kpi-tile--resolved {
+    background: var(--color-status-resolved-bg-dim);
+    border-color: var(--color-status-resolved-bg);
+  }
+
+  &__kpi-tile--rate {
+    background: var(--color-tertiary-container-bg);
+    border-color: var(--color-tertiary-container-border);
+  }
+
+  &__kpi-tile--response {
+    background: var(--color-accent-bg);
+    border-color: var(--color-border-subtle);
+  }
+
+  &__kpi-tile-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-bottom: var(--space-2);
+    color: var(--color-muted-foreground);
+
+    .dash__kpi-tile--assigned & { color: var(--color-primary); }
+    .dash__kpi-tile--resolved & { color: var(--color-secondary); }
+    .dash__kpi-tile--rate & { color: var(--color-tertiary-hover); }
+    .dash__kpi-tile--response & { color: var(--color-muted-foreground); }
+  }
+
+  &__personal-chart {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__personal-chart-title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+    margin-bottom: var(--space-3);
+  }
+
+  &__personal-chart-wrap {
+    flex: 1;
+    min-height: 10rem;
+  }
+
   // --- Loading skeletons ---
   &__skel-title {
     height: 2.25rem;
