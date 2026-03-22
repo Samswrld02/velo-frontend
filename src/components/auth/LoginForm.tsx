@@ -28,7 +28,7 @@ export function LoginForm() {
         (err.response?.status === 401 || err.response?.status === 403)
       ) {
         setFormError(
-          "Inloggen mislukt. Controleer uw gegevens en probeer het opnieuw.",
+          err.response?.data?.message ?? "Inloggen mislukt. Controleer uw gegevens en probeer het opnieuw.",
         );
       } else {
         toast.error(
@@ -111,7 +111,7 @@ export function LoginForm() {
 
       {/* Error banner */}
       {formError && (
-        <p role="alert" className="login-form__error">
+        <p id="login-form-error" role="alert" className="login-form__error">
           {formError}
         </p>
       )}

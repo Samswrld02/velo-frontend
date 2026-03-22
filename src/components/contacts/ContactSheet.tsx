@@ -99,36 +99,28 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
     return Object.keys(newErrors).length === 0;
   }, [form.name, form.email]);
 
+  const handleMutationError = useCallback((err: AxiosError<ApiError>) => {
+    if (err.response?.status === 422 && err.response.data?.errors) {
+      const mapped: FormErrors = {};
+      const apiErrors = err.response.data.errors;
+      if (apiErrors.name) mapped.name = apiErrors.name[0];
+      if (apiErrors.email) mapped.email = apiErrors.email[0];
+      setErrors(mapped);
+      if (Object.keys(mapped).length > 0) return;
+    }
+    toast.error(err.response?.data?.message ?? "Opslaan mislukt");
+  }, []);
+
   const createMutation = useMutation({
     mutationFn: createContact,
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["contacts"] }); toast.success("Contact aangemaakt"); onOpenChange(false); },
-    onError: (err: AxiosError<ApiError>) => {
-      if (err.response?.status === 422 && err.response.data?.errors) {
-        const mapped: FormErrors = {};
-        const apiErrors = err.response.data.errors;
-        if (apiErrors.name) mapped.name = apiErrors.name[0];
-        if (apiErrors.email) mapped.email = apiErrors.email[0];
-        setErrors(mapped);
-        if (Object.keys(mapped).length > 0) return;
-      }
-      toast.error(err.response?.data?.message ?? "Opslaan mislukt");
-    },
+    onError: handleMutationError,
   });
 
   const updateMutation = useMutation({
     mutationFn: (data: { id: string; payload: Partial<ContactInput> }) => updateContact(data.id, data.payload),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["contacts"] }); toast.success("Contact bijgewerkt"); onOpenChange(false); },
-    onError: (err: AxiosError<ApiError>) => {
-      if (err.response?.status === 422 && err.response.data?.errors) {
-        const mapped: FormErrors = {};
-        const apiErrors = err.response.data.errors;
-        if (apiErrors.name) mapped.name = apiErrors.name[0];
-        if (apiErrors.email) mapped.email = apiErrors.email[0];
-        setErrors(mapped);
-        if (Object.keys(mapped).length > 0) return;
-      }
-      toast.error(err.response?.data?.message ?? "Opslaan mislukt");
-    },
+    onError: handleMutationError,
   });
 
   const isPending = createMutation.isPending || updateMutation.isPending;

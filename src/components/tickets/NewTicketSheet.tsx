@@ -177,7 +177,7 @@ export function NewTicketSheet({
               if (field) mapped[field] = messages[0];
             }
             setErrors(mapped);
-            return;
+            if (Object.keys(mapped).length > 0) return;
           }
         }
         toast.error("Aanmaken mislukt. Probeer het opnieuw.");
@@ -259,7 +259,6 @@ export function NewTicketSheet({
               value={subject}
               onChange={handleSubjectChange}
               placeholder="Korte beschrijving van het probleem"
-              required
               aria-invalid={!!errors.subject}
               aria-describedby={errors.subject ? "error-subject" : undefined}
             />
