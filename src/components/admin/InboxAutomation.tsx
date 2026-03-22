@@ -66,7 +66,7 @@ const EVENT_TYPES: {
   { value: "message_added", label: "Bericht toegevoegd" },
   { value: "ticket_closed", label: "Ticket gesloten" },
   { value: "priority_changed", label: "Prioriteit gewijzigd" },
-  { value: "ticket_on_hold", label: "Ticket on hold" },
+  { value: "ticket_on_hold", label: "Ticket in wacht" },
 ];
 
 export function InboxAutomation() {
