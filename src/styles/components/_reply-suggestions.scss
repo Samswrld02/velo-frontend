@@ -31,13 +31,13 @@
   &__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
   }
 
   &__chip {
     display: inline-flex;
     align-items: center;
-    padding: 4px 12px;
+    padding: 4px 8px;
     font-size: 13px;
     line-height: 1.4;
     color: var(--color-primary);

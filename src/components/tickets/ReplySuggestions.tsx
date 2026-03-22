@@ -19,7 +19,11 @@ function SuggestionChip({
   onInsert: (html: string) => void;
 }) {
   const handleClick = useCallback(() => {
-    onInsert(`<p>${suggestion.body}</p>`);
+    const html = suggestion.body
+      .split("\n\n")
+      .map((paragraph) => `<p>${paragraph.replace(/\n/g, "<br>")}</p>`)
+      .join("");
+    onInsert(html);
   }, [suggestion.body, onInsert]);
 
   return (
@@ -59,9 +63,9 @@ export function ReplySuggestions({ ticketId, onInsert }: ReplySuggestionsProps) 
     <div className="reply-suggestions">
       <Sparkles className="reply-suggestions__icon" />
       <div className="reply-suggestions__chips">
-        {suggestions.map((suggestion) => (
+        {suggestions.map((suggestion, index) => (
           <SuggestionChip
-            key={suggestion.label}
+            key={index}
             suggestion={suggestion}
             onInsert={onInsert}
           />
