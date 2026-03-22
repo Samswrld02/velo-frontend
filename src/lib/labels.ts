@@ -40,6 +40,7 @@ export const MATCH_TYPE_LABELS: Record<string, string> = {
   regex: "Regex",
 };
 
+// Note: If Postmark is added as a connection type in the UI, add it here too.
 export const CONNECTION_TYPE_LABELS: Record<string, string> = {
   gmail: "Gmail",
   dns: "DNS / SMTP",

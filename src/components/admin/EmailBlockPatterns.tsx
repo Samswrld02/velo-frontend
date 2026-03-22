@@ -51,13 +51,6 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 
-const MATCH_TYPE_LABELS: Record<EmailBlockPattern["match_type"], string> = {
-  contains: "Bevat",
-  starts_with: "Begint met",
-  exact: "Exact",
-  regex: "Regex",
-};
-
 export function EmailBlockPatterns() {
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
