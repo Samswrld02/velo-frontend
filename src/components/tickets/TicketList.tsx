@@ -5,7 +5,8 @@ import { formatDistanceToNow } from "date-fns";
 import { nl } from "date-fns/locale";
 import { StatusBadge } from "./StatusBadge";
 import { PriorityBadge } from "./PriorityBadge";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Plus, FilterX } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn, getInitials } from "@/lib/utils";
 import type { Ticket } from "@/api/types";
@@ -16,9 +17,12 @@ interface TicketListProps {
   loading?: boolean;
   selectedTicketId?: string;
   selectedIds: Set<string>;
+  isFiltered?: boolean;
   onSelect: (ticket: Ticket) => void;
   onToggleSelect: (ticketId: string) => void;
   onToggleAll: () => void;
+  onCreateTicket?: () => void;
+  onClearFilters?: () => void;
 }
 
 const PRIORITY_BORDER: Record<string, string> = {
@@ -133,9 +137,12 @@ export function TicketList({
   loading,
   selectedTicketId,
   selectedIds,
+  isFiltered,
   onSelect,
   onToggleSelect,
   onToggleAll,
+  onCreateTicket,
+  onClearFilters,
 }: TicketListProps) {
   const allSelected = tickets.length > 0 && tickets.every((t) => selectedIds.has(t.id));
   const someSelected = tickets.some((t) => selectedIds.has(t.id));
@@ -178,10 +185,33 @@ export function TicketList({
     return (
       <div className="ticket-table__empty">
         <MessageSquare className="ticket-table__empty-icon" />
-        <h3 className="ticket-table__empty-title">Geen tickets gevonden</h3>
-        <p className="ticket-table__empty-text">
-          Er zijn geen tickets die overeenkomen met de geselecteerde filters.
-        </p>
+        {isFiltered ? (
+          <>
+            <h3 className="ticket-table__empty-title">Geen tickets gevonden</h3>
+            <p className="ticket-table__empty-text">
+              Er zijn geen tickets die overeenkomen met de geselecteerde filters.
+            </p>
+            {onClearFilters && (
+              <Button size="sm" variant="outline" className="ticket-table__empty-cta" onClick={onClearFilters}>
+                <FilterX />
+                Filters wissen
+              </Button>
+            )}
+          </>
+        ) : (
+          <>
+            <h3 className="ticket-table__empty-title">Nog geen tickets</h3>
+            <p className="ticket-table__empty-text">
+              Maak je eerste ticket aan om te beginnen.
+            </p>
+            {onCreateTicket && (
+              <Button size="sm" className="ticket-table__empty-cta" onClick={onCreateTicket}>
+                <Plus />
+                Maak een ticket aan
+              </Button>
+            )}
+          </>
+        )}
       </div>
     );
   }

@@ -247,6 +247,19 @@ export default function TicketsPage() {
   const handlePriorityChange = useCallback((priorities: string[]) => { setPriorityFilter(priorities); setPage(1); }, []);
   const handleAssigneeChange = useCallback((value: string) => { setAssigneeFilter(value); setPage(1); }, []);
   const handleSearchChange = useCallback((value: string) => { setSearchInput(value); setPage(1); }, []);
+  const hasActiveFilters = debouncedSearch !== "" || statusFilter.length > 0 || priorityFilter.length > 0 || assigneeFilter !== "all";
+
+  const handleCreateTicket = useCallback(() => { setShowNewTicket(true); }, []);
+
+  const handleClearFilters = useCallback(() => {
+    setSearchInput("");
+    setDebouncedSearch("");
+    setStatusFilter([]);
+    setPriorityFilter([]);
+    setAssigneeFilter("all");
+    setPage(1);
+  }, []);
+
   const handleTicketSelect = useCallback((ticket: Ticket) => { router.push(`/tickets/${ticket.id}`); }, [router]);
 
   const handleToggleSelect = useCallback((ticketId: string) => {
@@ -501,9 +514,12 @@ export default function TicketsPage() {
           tagColorMap={tagColorMap}
           loading={ticketsLoading && !ticketsData}
           selectedIds={selectedIds}
+          isFiltered={hasActiveFilters}
           onSelect={handleTicketSelect}
           onToggleSelect={handleToggleSelect}
           onToggleAll={handleToggleAll}
+          onCreateTicket={handleCreateTicket}
+          onClearFilters={handleClearFilters}
         />
 
         {/* Pagination */}

@@ -32,6 +32,8 @@ import {
 } from "recharts";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import {
   getDashboardStats,
@@ -127,6 +129,7 @@ function ActivityIcon({ type, className }: { type: string; className?: string })
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { isAdmin } = useAuth();
   const { currentOrganization } = useOrganization();
   const orgId = currentOrganization?.id;
 
@@ -195,6 +198,10 @@ export default function DashboardPage() {
 
   const handleViewAllActivities = useCallback(() => {
     router.push("/tickets");
+  }, [router]);
+
+  const handleManageAgents = useCallback(() => {
+    router.push("/admin");
   }, [router]);
 
   if (isLoading) {
@@ -339,7 +346,15 @@ export default function DashboardPage() {
                 </p>
               </>
             ) : (
-              <p className="dash__empty-text">Geen agents</p>
+              <div className="dash__empty">
+                <User className="dash__empty-icon" />
+                <p className="dash__empty-text">Geen agents</p>
+                {isAdmin && (
+                  <Button size="sm" variant="outline" className="dash__empty-cta" onClick={handleManageAgents}>
+                    Agents beheren
+                  </Button>
+                )}
+              </div>
             )}
           </section>
 
@@ -409,6 +424,9 @@ export default function DashboardPage() {
                 <div className="dash__empty">
                   <Mail className="dash__empty-icon" />
                   <p className="dash__empty-text">Geen recente activiteiten</p>
+                  <Button size="sm" variant="outline" className="dash__empty-cta" onClick={handleViewAllActivities}>
+                    Ga naar tickets
+                  </Button>
                 </div>
               )}
             </div>
@@ -443,6 +461,11 @@ export default function DashboardPage() {
               <div className="dash__empty">
                 <User className="dash__empty-icon" />
                 <p className="dash__empty-text">Geen agents</p>
+                {isAdmin && (
+                  <Button size="sm" variant="outline" className="dash__empty-cta" onClick={handleManageAgents}>
+                    Agents beheren
+                  </Button>
+                )}
               </div>
             )}
           </section>
