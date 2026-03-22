@@ -53,6 +53,8 @@ import { AssigneeSelector } from "@/components/tickets/AssigneeSelector";
 import { TagSelector } from "@/components/tickets/TagSelector";
 import { TicketNotepad } from "@/components/tickets/TicketNotepad";
 import { TrelloModal } from "@/components/tickets/TrelloModal";
+import { AgentPresenceBanner } from "@/components/tickets/AgentPresenceBanner";
+import type { PresenceUser } from "@/components/tickets/AgentPresenceBanner";
 
 function TrelloIcon({ className }: { className?: string }) {
   return (
@@ -76,6 +78,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const [mainTab, setMainTab] = useState<string>("thread");
   const [trelloOpen, setTrelloOpen] = useState(false);
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
+  const [viewingAgents, setViewingAgents] = useState<PresenceUser[]>([]);
 
   const { data: ticket, isLoading: isLoadingTicket, isError: isTicketError, error: ticketError } = useQuery({
     queryKey: ["ticket", id],
@@ -106,15 +109,31 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   }, [isTicketError, ticketError, router]);
 
   useEffect(() => {
-    if (!echo || !id) return;
-    const channel = echo.private(`ticket.${id}`);
+    if (!echo || !id || !user) return;
+
+    const privateChannel = echo.private(`ticket.${id}`);
     function handleMessageCreated() {
       queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
     }
-    channel.listen("MessageCreated", handleMessageCreated);
-    return () => { channel.stopListening("MessageCreated", handleMessageCreated); echo?.leave(`ticket.${id}`); };
-  }, [id, queryClient]);
+    privateChannel.listen("MessageCreated", handleMessageCreated);
+
+    echo.join(`ticket.${id}`)
+      .here((users: PresenceUser[]) => {
+        const unique = Array.from(new Map(users.map((u) => [u.id, u])).values());
+        setViewingAgents(unique.filter((u) => u.id !== user.id));
+      })
+      .joining((joiningUser: PresenceUser) => {
+        if (joiningUser.id !== user.id) {
+          setViewingAgents((prev) => [...prev.filter((u) => u.id !== joiningUser.id), joiningUser]);
+        }
+      })
+      .leaving((leavingUser: PresenceUser) => {
+        setViewingAgents((prev) => prev.filter((u) => u.id !== leavingUser.id));
+      });
+
+    return () => { echo.leave(`ticket.${id}`); };
+  }, [id, user, queryClient]);
 
   const updateMutation = useMutation({
     mutationFn: (data: Parameters<typeof updateTicket>[1]) => updateTicket(id, data),
@@ -283,6 +302,8 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
           Trello
         </button>
       </div>
+
+      <AgentPresenceBanner agents={viewingAgents} />
 
       <div className="ticket-detail__grid">
         {/* Main content */}
