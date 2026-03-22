@@ -50,6 +50,11 @@ export async function deactivateAdminUser(id: string): Promise<void> {
   await api.delete(`/admin/users/${id}`);
 }
 
+export async function restoreAdminUser(id: string): Promise<User> {
+  const response = await api.post<User>(`/admin/users/${id}/restore`);
+  return response.data;
+}
+
 // --- Organization Management (Admin) ---
 
 export interface AdminOrgInput {
