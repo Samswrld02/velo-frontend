@@ -55,6 +55,7 @@ import { TicketNotepad } from "@/components/tickets/TicketNotepad";
 import { TrelloModal } from "@/components/tickets/TrelloModal";
 import { AgentPresenceBanner } from "@/components/tickets/AgentPresenceBanner";
 import type { PresenceUser } from "@/components/tickets/AgentPresenceBanner";
+import { AutomationLogTab } from "@/components/tickets/AutomationLogTab";
 
 function TrelloIcon({ className }: { className?: string }) {
   return (
@@ -374,9 +375,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
             </TabsContent>
 
             <TabsContent value="automation" className="ticket-detail__tab-panel">
-              <div className="ticket-detail__card ticket-detail__card--empty">
-                <p>Wordt binnenkort beschikbaar.</p>
-              </div>
+              <AutomationLogTab ticketId={id} />
             </TabsContent>
           </Tabs>
         </div>
