@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-type Status = "new" | "in_progress" | "resolved" | "closed";
+type Status = "new" | "in_progress" | "on_hold" | "resolved" | "closed";
 
 interface StatusBadgeProps {
   status: Status;
@@ -12,6 +12,7 @@ interface StatusBadgeProps {
 const statusLabels: Record<Status, string> = {
   new: "Nieuw",
   in_progress: "In behandeling",
+  on_hold: "In wacht",
   resolved: "Opgelost",
   closed: "Gesloten",
 };

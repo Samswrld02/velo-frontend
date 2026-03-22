@@ -89,12 +89,15 @@
   --color-status-in-progress-text: #a9a5de;
   --color-status-resolved: #2f2ebe;
   --color-status-resolved-text: #ccccff;
+  --color-status-on-hold: #7c5e10;
+  --color-status-on-hold-text: #ffd580;
   --color-status-closed: #1a1456;
   --color-status-closed-text: #a9a5de;
 
   --color-status-new-bg: rgba(167, 1, 56, 0.2);
   --color-status-new-bg-dim: rgba(167, 1, 56, 0.1);
   --color-status-in-progress-bg: rgba(32, 26, 97, 0.6);
+  --color-status-on-hold-bg: rgba(124, 94, 16, 0.2);
   --color-status-resolved-bg: rgba(47, 46, 190, 0.2);
   --color-status-resolved-bg-dim: rgba(47, 46, 190, 0.1);
   --color-status-closed-bg: rgba(26, 20, 86, 0.4);

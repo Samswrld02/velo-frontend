@@ -116,6 +116,12 @@
     border-color: var(--color-status-in-progress);
   }
 
+  &--status-on_hold {
+    background: var(--color-status-on-hold-bg);
+    color: var(--color-status-on-hold);
+    border-color: var(--color-status-on-hold);
+  }
+
   &--status-resolved {
     background: var(--color-status-resolved-bg);
     color: var(--color-status-resolved);
