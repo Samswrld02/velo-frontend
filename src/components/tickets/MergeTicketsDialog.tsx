@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +29,14 @@ export function MergeTicketsDialog({
   loading,
 }: MergeTicketsDialogProps) {
   const [targetId, setTargetId] = useState<string | null>(null);
+
+  // Reset targetId when tickets prop changes (e.g. selection changes)
+  useEffect(() => {
+    setTargetId((prev) => {
+      if (prev === null) return null;
+      return tickets.some((t) => t.id === prev) ? prev : null;
+    });
+  }, [tickets]);
 
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
