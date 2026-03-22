@@ -18,6 +18,8 @@ import { toast } from "sonner";
 
 import echo from "@/lib/echo";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
+import type { PresenceChannel } from "laravel-echo";
 import type { TicketNotepadEntry } from "@/api/types";
 import {
   getTicket,
@@ -53,6 +55,9 @@ import { AssigneeSelector } from "@/components/tickets/AssigneeSelector";
 import { TagSelector } from "@/components/tickets/TagSelector";
 import { TicketNotepad } from "@/components/tickets/TicketNotepad";
 import { TrelloModal } from "@/components/tickets/TrelloModal";
+import { AgentPresenceBanner } from "@/components/tickets/AgentPresenceBanner";
+import type { PresenceUser } from "@/components/tickets/AgentPresenceBanner";
+import { AutomationLogTab } from "@/components/tickets/AutomationLogTab";
 
 function TrelloIcon({ className }: { className?: string }) {
   return (
@@ -76,6 +81,12 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const [mainTab, setMainTab] = useState<string>("thread");
   const [trelloOpen, setTrelloOpen] = useState(false);
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
+  const [viewingAgents, setViewingAgents] = useState<PresenceUser[]>([]);
+  const [presenceChannel, setPresenceChannel] = useState<PresenceChannel | null>(null);
+
+  const collabUser = user ? { id: user.id, name: user.name } : null;
+  const replyCollab = useCollaborativeEditor(id, "reply", collabUser, presenceChannel);
+  const noteCollab = useCollaborativeEditor(id, "note", collabUser, presenceChannel);
 
   const { data: ticket, isLoading: isLoadingTicket, isError: isTicketError, error: ticketError } = useQuery({
     queryKey: ["ticket", id],
@@ -106,15 +117,37 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   }, [isTicketError, ticketError, router]);
 
   useEffect(() => {
-    if (!echo || !id) return;
-    const channel = echo.private(`ticket.${id}`);
+    if (!echo || !id || !user) return;
+
+    const privateChannel = echo.private(`ticket.${id}`);
     function handleMessageCreated() {
       queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
     }
-    channel.listen("MessageCreated", handleMessageCreated);
-    return () => { channel.stopListening("MessageCreated", handleMessageCreated); echo?.leave(`ticket.${id}`); };
-  }, [id, queryClient]);
+    privateChannel.listen("MessageCreated", handleMessageCreated);
+
+    const channel = echo.join(`ticket.${id}`) as unknown as PresenceChannel;
+    setPresenceChannel(channel);
+
+    channel
+      .here((users: PresenceUser[]) => {
+        const unique = Array.from(new Map(users.map((u) => [u.id, u])).values());
+        setViewingAgents(unique.filter((u) => u.id !== user.id));
+      })
+      .joining((joiningUser: PresenceUser) => {
+        if (joiningUser.id !== user.id) {
+          setViewingAgents((prev) => [...prev.filter((u) => u.id !== joiningUser.id), joiningUser]);
+        }
+      })
+      .leaving((leavingUser: PresenceUser) => {
+        setViewingAgents((prev) => prev.filter((u) => u.id !== leavingUser.id));
+      });
+
+    return () => {
+      setPresenceChannel(null);
+      echo.leave(`ticket.${id}`);
+    };
+  }, [id, user, queryClient]);
 
   const updateMutation = useMutation({
     mutationFn: (data: Parameters<typeof updateTicket>[1]) => updateTicket(id, data),
@@ -124,13 +157,13 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
   const replyMutation = useMutation({
     mutationFn: (body: string) => sendReply(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); toast.success("Antwoord verzonden"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); },
     onError: () => { toast.error("Kon antwoord niet verzenden"); },
   });
 
   const noteMutation = useMutation({
     mutationFn: (body: string) => createInternalNote(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); toast.success("Interne notitie toegevoegd"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); noteCollab?.clearAndDelete(); toast.success("Interne notitie toegevoegd"); },
     onError: () => { toast.error("Kon notitie niet toevoegen"); },
   });
 
@@ -284,6 +317,8 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
         </button>
       </div>
 
+      <AgentPresenceBanner agents={viewingAgents} />
+
       <div className="ticket-detail__grid">
         {/* Main content */}
         <div className="ticket-detail__main">
@@ -323,7 +358,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                   </div>
 
                   <TabsContent value="reply" className="stack stack--gap-3 ticket-detail__card-body">
-                    <RichTextEditor content={replyBody} onChange={handleReplyChange} placeholder="Typ je antwoord..." />
+                    <RichTextEditor content={replyBody} onChange={handleReplyChange} placeholder="Typ je antwoord..." ydoc={replyCollab?.ydoc} awareness={replyCollab?.awareness} />
                     {user?.email_signature && <div className="ticket-detail__signature">{user.email_signature}</div>}
                     <div className="ticket-detail__submit-row">
                       <Button size="sm" onClick={handleSendReply} disabled={replyMutation.isPending || !replyBody.trim() || replyBody.trim() === "<p></p>"} className="ticket-detail__send-btn">
@@ -334,7 +369,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
                   <TabsContent value="note" className="stack stack--gap-3 ticket-detail__card-body">
                     <div className="ticket-detail__note-warning">Interne notities zijn alleen zichtbaar voor medewerkers.</div>
-                    <RichTextEditor content={noteBody} onChange={handleNoteChange} placeholder="Typ je interne notitie..." />
+                    <RichTextEditor content={noteBody} onChange={handleNoteChange} placeholder="Typ je interne notitie..." ydoc={noteCollab?.ydoc} awareness={noteCollab?.awareness} />
                     <div className="ticket-detail__submit-row">
                       <Button size="sm" variant="secondary" onClick={handleSendNote} disabled={noteMutation.isPending || !noteBody.trim() || noteBody.trim() === "<p></p>"} className="ticket-detail__send-btn">
                         <StickyNote /> Notitie toevoegen
@@ -353,9 +388,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
             </TabsContent>
 
             <TabsContent value="automation" className="ticket-detail__tab-panel">
-              <div className="ticket-detail__card ticket-detail__card--empty">
-                <p>Wordt binnenkort beschikbaar.</p>
-              </div>
+              <AutomationLogTab ticketId={id} />
             </TabsContent>
           </Tabs>
         </div>

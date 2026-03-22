@@ -163,7 +163,7 @@ export interface TicketTrelloConnection {
 
 export interface Notification {
   id: string;
-  type: "new_ticket" | "ticket_closed" | "new_reply";
+  type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning";
   ticket_id: string | null;
   inbox_id: string | null;
   customer_name: string | null;
@@ -211,6 +211,30 @@ export interface InboxAutomationAction {
   order_index: number;
   template?: EmailTemplate | null;
   created_at: string;
+}
+
+export interface AutomationExecutionLog {
+  id: string;
+  ticket_id: string;
+  rule_id: string | null;
+  action_id: string | null;
+  event_type: string;
+  action_type: string;
+  action_details: Record<string, unknown>;
+  status: "success" | "failed";
+  error_message: string | null;
+  executed_at: string | null;
+  rule: {
+    id: string;
+    name: string;
+    event_type: string;
+    is_active: boolean;
+  } | null;
+  action: {
+    id: string;
+    action_type: string;
+    action_config: Record<string, unknown>;
+  } | null;
 }
 
 export interface EmailBlockPattern {

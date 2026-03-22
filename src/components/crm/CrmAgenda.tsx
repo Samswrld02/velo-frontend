@@ -137,8 +137,26 @@ export function CrmAgenda({
 
   if (loading) {
     return (
-      <div className="agenda__empty">
-        Activiteiten laden...
+      <div className="crm-agenda-skel">
+        {[1, 2].map((group) => (
+          <div key={group} className="crm-agenda-skel__group">
+            <div className="crm-agenda-skel__bar crm-agenda-skel__bar--group-title" />
+            <div className="stack stack--gap-2">
+              {[1, 2, 3].map((card) => (
+                <div key={card} className="crm-agenda-skel__card">
+                  <div className="crm-agenda-skel__checkbox" />
+                  <div className="crm-agenda-skel__icon" />
+                  <div className="crm-agenda-skel__content">
+                    <div className="crm-agenda-skel__bar crm-agenda-skel__bar--title" />
+                    <div className="crm-agenda-skel__bar crm-agenda-skel__bar--meta" />
+                  </div>
+                  <div className="crm-agenda-skel__bar crm-agenda-skel__bar--badge" />
+                  <div className="crm-agenda-skel__bar crm-agenda-skel__bar--date" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     );
   }

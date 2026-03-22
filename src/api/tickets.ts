@@ -253,59 +253,42 @@ export async function mergeTickets(
   return response.data;
 }
 
-// --- CSV Export (client-side) ---
+// --- CSV Export (via backend streaming endpoint) ---
 
-export function exportTicketsAsCsv(tickets: Ticket[], filename?: string): void {
+export async function exportTickets(
+  params: TicketQueryParams,
+  filename?: string,
+): Promise<void> {
   if (typeof document === "undefined") return;
-  if (tickets.length === 0) return;
 
-  const headers = [
-    "ticket_number",
-    "subject",
-    "status",
-    "priority",
-    "type",
-    "channel",
-    "tags",
-    "requester_name",
-    "requester_email",
-    "created_at",
-  ];
+  const exportParams: TicketQueryParams = { ...params };
+  delete exportParams.page;
+  delete exportParams.per_page;
 
-  const escapeCsv = (value: string | null | undefined): string => {
-    if (value == null) return "";
-    let str = String(value);
-    // Prevent CSV formula injection
-    if (/^[=+\-@]/.test(str)) {
-      str = "\t" + str;
-    }
-    if (str.includes(",") || str.includes('"') || str.includes("\n")) {
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-    return str;
-  };
+  const searchParams = buildParams(exportParams);
+  const response = await api.get(`/export/tickets?${searchParams.toString()}`, {
+    responseType: "blob",
+  });
 
-  const rows = tickets.map((t) =>
-    [
-      t.ticket_number,
-      escapeCsv(t.subject),
-      t.status,
-      t.priority,
-      t.type,
-      t.channel,
-      escapeCsv((t.tags ?? []).join(", ")),
-      escapeCsv(t.requester?.name),
-      escapeCsv(t.requester?.email),
-      t.created_at,
-    ].join(","),
+  const contentDisposition = response.headers["content-disposition"] as
+    | string
+    | undefined;
+  const match = contentDisposition?.match(
+    /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/,
   );
+  const headerFilename = match
+    ? match[1].replace(/['"]/g, "")
+    : null;
+  const resolvedFilename =
+    headerFilename ?? filename ?? "tickets-export.csv";
 
-  const csv = [headers.join(","), ...rows].join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob([response.data as BlobPart], {
+    type: "text/csv;charset=utf-8;",
+  });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = filename ?? "tickets-export.csv";
+  link.download = resolvedFilename;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

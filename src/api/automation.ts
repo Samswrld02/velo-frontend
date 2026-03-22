@@ -1,5 +1,9 @@
 import api from "./client";
-import type { InboxAutomationRule, InboxAutomationAction } from "./types";
+import type {
+  InboxAutomationRule,
+  InboxAutomationAction,
+  AutomationExecutionLog,
+} from "./types";
 
 export interface AutomationRuleInput {
   inbox_id: string;
@@ -99,4 +103,16 @@ export async function deleteAutomationAction(
   actionId: string,
 ): Promise<void> {
   await api.delete(`/automation-rules/${ruleId}/actions/${actionId}`);
+}
+
+export async function getAutomationLogs(
+  ticketId: string,
+): Promise<AutomationExecutionLog[]> {
+  const response = await api.get<AutomationExecutionLog[]>(
+    `/tickets/${ticketId}/automation-logs`,
+  );
+  const data = response.data;
+  return Array.isArray(data)
+    ? data
+    : (data as { data?: AutomationExecutionLog[] }).data ?? [];
 }

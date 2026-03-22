@@ -120,8 +120,35 @@ export function CrmDashboard({
 
   if (loading) {
     return (
-      <div className="dashboard__loading">
-        Dashboard laden...
+      <div className="crm-dashboard-skel">
+        <div className="bento-grid bento-grid--cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i}>
+              <CardContent className="kpi-card">
+                <div className="crm-dashboard-skel__kpi-icon" />
+                <div className="crm-dashboard-skel__kpi-text">
+                  <div className="crm-dashboard-skel__bar crm-dashboard-skel__bar--label" />
+                  <div className="crm-dashboard-skel__bar crm-dashboard-skel__bar--value" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <div className="bento-grid bento-grid--cols-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardContent className="crm-dashboard-skel__list-card">
+                <div className="crm-dashboard-skel__bar crm-dashboard-skel__bar--heading" />
+                {[1, 2, 3].map((j) => (
+                  <div key={j} className="crm-dashboard-skel__list-row">
+                    <div className="crm-dashboard-skel__bar crm-dashboard-skel__bar--title" />
+                    <div className="crm-dashboard-skel__bar crm-dashboard-skel__bar--amount" />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     );
   }
