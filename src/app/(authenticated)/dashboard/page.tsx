@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useCallback, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { format, parseISO, formatDistanceToNow } from "date-fns";
@@ -125,6 +126,7 @@ function ActivityIcon({ type, className }: { type: string; className?: string })
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { currentOrganization } = useOrganization();
   const orgId = currentOrganization?.id;
 
@@ -190,6 +192,10 @@ export default function DashboardPage() {
   const formatHours = useCallback((value: number | null | undefined) => {
     return value != null ? `${value.toFixed(1)}u` : "—";
   }, []);
+
+  const handleViewAllActivities = useCallback(() => {
+    router.push("/tickets");
+  }, [router]);
 
   if (isLoading) {
     return (
@@ -370,7 +376,7 @@ export default function DashboardPage() {
           <section className="dash__cell dash__cell--8 dash__card">
             <div className="dash__card-header">
               <h3 className="dash__card-title">Activiteiten</h3>
-              <button className="dash__link-btn">Alle bekijken</button>
+              <button className="dash__link-btn" onClick={handleViewAllActivities}>Alle bekijken</button>
             </div>
             <div className="dash-activity">
               {activities && activities.length > 0 ? (
