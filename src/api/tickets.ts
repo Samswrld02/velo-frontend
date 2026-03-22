@@ -211,6 +211,48 @@ export async function removeTicketAssignee(
   await api.delete(`/tickets/${ticketId}/assignees/${assigneeId}`);
 }
 
+// --- Bulk Operations ---
+
+export interface BulkUpdateData {
+  ticket_ids: string[];
+  action: "status" | "priority" | "assign" | "unassign" | "add_tags" | "remove_tags";
+  status?: string;
+  priority?: string;
+  assignee_id?: string;
+  tags?: string[];
+}
+
+export interface BulkUpdateResponse {
+  message: string;
+  updated: number;
+  total: number;
+}
+
+export interface MergeTicketsData {
+  source_ticket_ids: string[];
+  target_ticket_id: string;
+}
+
+export interface MergeTicketsResponse {
+  message: string;
+  target_ticket_id: string;
+  merged_count: number;
+}
+
+export async function bulkUpdateTickets(
+  data: BulkUpdateData,
+): Promise<BulkUpdateResponse> {
+  const response = await api.post("/tickets/bulk", data);
+  return response.data;
+}
+
+export async function mergeTickets(
+  data: MergeTicketsData,
+): Promise<MergeTicketsResponse> {
+  const response = await api.post("/tickets/merge", data);
+  return response.data;
+}
+
 // --- CSV Export (via backend streaming endpoint) ---
 
 export async function exportTickets(
