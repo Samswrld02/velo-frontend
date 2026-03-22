@@ -2,11 +2,13 @@ import api from "./client";
 
 export interface BulkOperation {
   id: string;
-  operation_type: string;
+  operation_type: "bulk_update" | "bulk_merge";
   action: string | null;
   actor_name: string;
   ticket_ids: string[];
+  ticket_count: number;
   is_undoable: boolean;
+  can_undo: boolean;
   reverted_at: string | null;
   expires_at: string;
   created_at: string;

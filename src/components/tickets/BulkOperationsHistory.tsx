@@ -74,10 +74,6 @@ export function BulkOperationsHistory({
     });
   }, []);
 
-  const isExpired = useCallback((op: BulkOperation) => {
-    return new Date(op.expires_at) < new Date();
-  }, []);
-
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent side="right">
@@ -100,8 +96,6 @@ export function BulkOperationsHistory({
           )}
 
           {operations.map((op) => {
-            const canUndo = op.is_undoable && !op.reverted_at && !isExpired(op);
-
             return (
               <div key={op.id} className="bulk-operations-history__item">
                 <div className="bulk-operations-history__item-header">
@@ -115,15 +109,17 @@ export function BulkOperationsHistory({
                 <div className="bulk-operations-history__item-meta">
                   <span>{op.actor_name}</span>
                   <span className="bulk-operations-history__separator">&middot;</span>
-                  <span>{op.ticket_ids.length} ticket(s)</span>
+                  <span>{op.ticket_count} ticket(s)</span>
                   {op.reverted_at && (
                     <>
                       <span className="bulk-operations-history__separator">&middot;</span>
-                      <span className="bulk-operations-history__reverted">Ongedaan gemaakt</span>
+                      <span className="bulk-operations-history__reverted">
+                        Ongedaan gemaakt om {formatTime(op.reverted_at)}
+                      </span>
                     </>
                   )}
                 </div>
-                {canUndo && (
+                {op.can_undo && (
                   <button
                     type="button"
                     className="bulk-operations-history__undo-btn"
