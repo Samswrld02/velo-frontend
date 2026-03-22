@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import echo from "@/lib/echo";
 import { toast } from "sonner";
-import { Download, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Download, Plus, ChevronLeft, ChevronRight, History } from "lucide-react";
 import { TicketList } from "@/components/tickets/TicketList";
 import { TicketFilters } from "@/components/tickets/TicketFilters";
 import { NewTicketSheet } from "@/components/tickets/NewTicketSheet";
@@ -19,9 +19,11 @@ import {
   bulkUpdateTickets,
   mergeTickets,
 } from "@/api/tickets";
+import { undoBulkOperation } from "@/api/bulkOperations";
 import { getProfiles, updateProfile } from "@/api/profiles";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
+import { BulkOperationsHistory } from "@/components/tickets/BulkOperationsHistory";
 import { cn } from "@/lib/utils";
 import api from "@/api/client";
 import type { Inbox, Ticket } from "@/api/types";
@@ -56,6 +58,7 @@ export default function TicketsPage() {
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showMergeDialog, setShowMergeDialog] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
 
   const initializedOrgIdRef = useRef<string | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -278,10 +281,33 @@ export default function TicketsPage() {
     queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
   }, [queryClient]);
 
+  const handleUndoBulkOperation = useCallback(
+    async (bulkOperationId: string) => {
+      try {
+        const result = await undoBulkOperation(bulkOperationId);
+        toast.success(result.message);
+        invalidateTickets();
+      } catch {
+        toast.error("Ongedaan maken mislukt. Probeer het opnieuw.");
+      }
+    },
+    [invalidateTickets],
+  );
+
   const bulkMutation = useMutation({
     mutationFn: bulkUpdateTickets,
     onSuccess: (data) => {
-      toast.success(data.message);
+      if (data.bulk_operation_id) {
+        toast.success(data.message, {
+          action: {
+            label: "Ongedaan maken",
+            onClick: () => handleUndoBulkOperation(data.bulk_operation_id!),
+          },
+          duration: 10000,
+        });
+      } else {
+        toast.success(data.message);
+      }
       setSelectedIds(new Set());
       invalidateTickets();
     },
@@ -403,6 +429,13 @@ export default function TicketsPage() {
             assigneeOptions={assigneeOptions}
             currentUserId={user?.id ?? null}
           />
+          <button
+            className="tickets-page__action-btn"
+            onClick={() => setShowHistory(true)}
+            title="Bewerkingsgeschiedenis"
+          >
+            <History />
+          </button>
           <button
             className="tickets-page__action-btn"
             onClick={handleExport}
@@ -532,6 +565,12 @@ export default function TicketsPage() {
         tickets={selectedTickets}
         onConfirm={handleConfirmMerge}
         loading={mergeMutation.isPending}
+      />
+
+      <BulkOperationsHistory
+        open={showHistory}
+        onClose={() => setShowHistory(false)}
+        onUndo={handleUndoBulkOperation}
       />
     </div>
   );
