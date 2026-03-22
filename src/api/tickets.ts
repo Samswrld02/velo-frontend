@@ -226,6 +226,7 @@ export interface BulkUpdateResponse {
   message: string;
   updated: number;
   total: number;
+  bulk_operation_id: string | null;
 }
 
 export interface MergeTicketsData {
