@@ -194,7 +194,7 @@ export default function DashboardPage() {
 
   const myStatsChartData = useMemo(() => {
     if (!myStats) return [];
-    return myStats.daily_assigned.map((d) => ({
+    return myStats.weekly_trend.map((d) => ({
       ...d,
       label: format(parseISO(d.date), "EEEEEE", { locale: nl }),
     }));
@@ -286,13 +286,13 @@ export default function DashboardPage() {
               <div className="dash__personal-kpis">
                 <div className="dash__kpi-tile dash__kpi-tile--assigned">
                   <Ticket className="dash__kpi-tile-icon" />
-                  <span className="dash__kpi-tile-value">{myStats?.assigned_count ?? 0}</span>
-                  <span className="dash__kpi-tile-label">Toegewezen</span>
+                  <span className="dash__kpi-tile-value">{myStats?.assigned_this_week ?? 0}</span>
+                  <span className="dash__kpi-tile-label">Toegewezen deze week</span>
                 </div>
                 <div className="dash__kpi-tile dash__kpi-tile--resolved">
                   <CheckCircle className="dash__kpi-tile-icon" />
-                  <span className="dash__kpi-tile-value">{myStats?.resolved_count ?? 0}</span>
-                  <span className="dash__kpi-tile-label">Opgelost</span>
+                  <span className="dash__kpi-tile-value">{myStats?.resolved_this_week ?? 0}</span>
+                  <span className="dash__kpi-tile-label">Opgelost deze week</span>
                 </div>
                 <div className="dash__kpi-tile dash__kpi-tile--rate">
                   <TrendingUp className="dash__kpi-tile-icon" />
@@ -308,7 +308,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="dash__personal-chart">
-                <h4 className="dash__personal-chart-title">Toegewezen deze week</h4>
+                <h4 className="dash__personal-chart-title">Toegewezen vs opgelost deze week</h4>
                 <div className="dash__personal-chart-wrap">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={myStatsChartData}>
@@ -316,7 +316,9 @@ export default function DashboardPage() {
                       <XAxis dataKey="label" tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
                       <Tooltip contentStyle={tooltipContentStyle} labelStyle={tooltipLabelStyle} />
-                      <Bar dataKey="count" name="Toegewezen" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+                      <Legend />
+                      <Bar dataKey="assigned" name="Toegewezen" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="resolved" name="Opgelost" fill="var(--color-success)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
