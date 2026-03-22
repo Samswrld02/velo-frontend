@@ -234,8 +234,11 @@ export async function exportTickets(
   const match = contentDisposition?.match(
     /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/,
   );
+  const headerFilename = match
+    ? match[1].replace(/['"]/g, "")
+    : null;
   const resolvedFilename =
-    filename ?? (match ? match[1].replace(/['"]/g, "") : "tickets-export.csv");
+    headerFilename ?? filename ?? "tickets-export.csv";
 
   const blob = new Blob([response.data as BlobPart], {
     type: "text/csv;charset=utf-8;",
