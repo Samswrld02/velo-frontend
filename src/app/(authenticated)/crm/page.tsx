@@ -28,6 +28,28 @@ import { CrmAgenda } from "@/components/crm/CrmAgenda";
 import { CrmDashboard } from "@/components/crm/CrmDashboard";
 import type { CrmDeal, CrmActivity } from "@/api/types";
 
+function PipelineSkeleton() {
+  return (
+    <div className="crm-pipeline-skel">
+      {[1, 2, 3].map((col) => (
+        <div key={col} className="crm-pipeline-skel__col">
+          <div className="crm-pipeline-skel__col-header">
+            <div className="crm-pipeline-skel__dot" />
+            <div className="crm-pipeline-skel__title" />
+            <div className="crm-pipeline-skel__count" />
+          </div>
+          <div className="crm-pipeline-skel__cards">
+            {[1, 2, 3].map((card) => (
+              <div key={card} className="crm-pipeline-skel__card" />
+            ))}
+          </div>
+          <div className="crm-pipeline-skel__footer" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function CrmPage() {
   const [activeTab, setActiveTab] = useState("pipeline");
   const [dealDialogOpen, setDealDialogOpen] = useState(false);
@@ -168,9 +190,7 @@ export default function CrmPage() {
 
         <TabsContent value="pipeline" className="crm-page__tab-content">
           {pipelineLoading ? (
-            <div className="crm-page__loading">
-              Pipeline laden...
-            </div>
+            <PipelineSkeleton />
           ) : stages.length === 0 ? (
             <div className="crm-page__empty">
               Geen pipeline gevonden. Maak eerst een pipeline aan.
