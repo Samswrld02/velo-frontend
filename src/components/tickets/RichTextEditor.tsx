@@ -6,7 +6,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import Collaboration from "@tiptap/extension-collaboration";
-import CollaborationCursor from "@tiptap/extension-collaboration-cursor";
+import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
 import { cn } from "@/lib/utils";
 import {
   Bold,
@@ -62,7 +62,7 @@ export function RichTextEditor({
       );
       if (awareness) {
         base.push(
-          CollaborationCursor.configure({ provider: { awareness } }),
+          CollaborationCaret.configure({ provider: { awareness } }),
         );
       }
     }

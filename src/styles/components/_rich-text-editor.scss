@@ -45,10 +45,13 @@
   }
 
   &__content {
-    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
     min-height: 100px;
 
     .tiptap {
+      flex: 1;
+      padding: var(--space-3);
       outline: none;
 
       &:focus {
@@ -62,8 +65,8 @@
 // Collaboration Cursor Styles
 // =============================================================================
 
-// Remote user cursors rendered by @tiptap/extension-collaboration-cursor
-.collaboration-cursor__caret {
+// Remote user cursors rendered by @tiptap/extension-collaboration-caret
+.collaboration-carets__caret {
   position: relative;
   margin-left: -1px;
   margin-right: -1px;
@@ -73,7 +76,7 @@
 }
 
 // User name label above the cursor
-.collaboration-cursor__label {
+.collaboration-carets__label {
   position: absolute;
   top: -1.4em;
   left: -1px;
@@ -90,7 +93,7 @@
 }
 
 // Remote user selection highlight
-.collaboration-cursor__selection {
+.collaboration-carets__selection {
   background-color: var(--collab-cursor-color, #999);
   opacity: 0.2;
 }
