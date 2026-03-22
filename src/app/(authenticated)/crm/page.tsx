@@ -203,7 +203,7 @@ export default function CrmPage() {
               <p className="crm-page__empty-text">
                 Maak een pipeline aan om je deals te beheren.
               </p>
-              <Button size="sm" onClick={handleCreatePipeline}>
+              <Button size="sm" className="crm-page__empty-cta" onClick={handleCreatePipeline}>
                 <Plus />
                 Pipeline aanmaken
               </Button>

@@ -73,7 +73,10 @@
   &__empty-text {
     font-size: var(--text-sm);
     color: var(--color-muted-foreground);
-    margin-bottom: var(--space-2);
+  }
+
+  &__empty-cta {
+    margin-top: var(--space-4);
   }
 
   &__pipeline-columns {
