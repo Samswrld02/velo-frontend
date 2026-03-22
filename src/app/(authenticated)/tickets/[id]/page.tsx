@@ -55,7 +55,7 @@ import { TicketNotepad } from "@/components/tickets/TicketNotepad";
 import { TrelloModal } from "@/components/tickets/TrelloModal";
 import { AgentPresenceBanner } from "@/components/tickets/AgentPresenceBanner";
 import type { PresenceUser } from "@/components/tickets/AgentPresenceBanner";
-import AutomationLogTab from "@/components/tickets/AutomationLogTab";
+import { AutomationLogTab } from "@/components/tickets/AutomationLogTab";
 
 function TrelloIcon({ className }: { className?: string }) {
   return (

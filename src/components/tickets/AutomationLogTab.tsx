@@ -60,7 +60,7 @@ function LogEntry({ log }: { log: AutomationExecutionLog }) {
   );
 }
 
-export default function AutomationLogTab({
+export function AutomationLogTab({
   ticketId,
 }: {
   ticketId: string;
