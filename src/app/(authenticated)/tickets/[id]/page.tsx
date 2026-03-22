@@ -109,21 +109,19 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   }, [isTicketError, ticketError, router]);
 
   useEffect(() => {
-    if (!echo || !id) return;
-    const channel = echo.private(`ticket.${id}`);
+    if (!echo || !id || !user) return;
+
+    const privateChannel = echo.private(`ticket.${id}`);
     function handleMessageCreated() {
       queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
     }
-    channel.listen("MessageCreated", handleMessageCreated);
-    return () => { channel.stopListening("MessageCreated", handleMessageCreated); echo?.leave(`ticket.${id}`); };
-  }, [id, queryClient]);
+    privateChannel.listen("MessageCreated", handleMessageCreated);
 
-  useEffect(() => {
-    if (!echo || !id || !user) return;
-    const presenceChannel = echo.join(`ticket.${id}`)
+    echo.join(`ticket.${id}`)
       .here((users: PresenceUser[]) => {
-        setViewingAgents(users.filter((u) => u.id !== user.id));
+        const unique = Array.from(new Map(users.map((u) => [u.id, u])).values());
+        setViewingAgents(unique.filter((u) => u.id !== user.id));
       })
       .joining((joiningUser: PresenceUser) => {
         if (joiningUser.id !== user.id) {
@@ -133,8 +131,9 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
       .leaving((leavingUser: PresenceUser) => {
         setViewingAgents((prev) => prev.filter((u) => u.id !== leavingUser.id));
       });
-    return () => { presenceChannel.unsubscribe(); };
-  }, [id, user]);
+
+    return () => { echo.leave(`ticket.${id}`); };
+  }, [id, user, queryClient]);
 
   const updateMutation = useMutation({
     mutationFn: (data: Parameters<typeof updateTicket>[1]) => updateTicket(id, data),

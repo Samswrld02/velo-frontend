@@ -22,10 +22,19 @@ const MAX_AVATARS = 3;
 function getInitials(name: string): string {
   return name
     .split(" ")
-    .map((part) => part[0])
-    .join("")
     .slice(0, 2)
-    .toUpperCase();
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
+
+function buildBannerText(agents: PresenceUser[]): string {
+  if (agents.length === 1) {
+    return `${agents[0].name} bekijkt dit ticket ook.`;
+  }
+  if (agents.length === 2) {
+    return `${agents[0].name} en ${agents[1].name} bekijken dit ticket ook.`;
+  }
+  return `${agents[0].name} en ${agents.length - 1} anderen bekijken dit ticket ook.`;
 }
 
 export function AgentPresenceBanner({ agents }: AgentPresenceBannerProps) {
@@ -34,24 +43,20 @@ export function AgentPresenceBanner({ agents }: AgentPresenceBannerProps) {
   const visible = agents.slice(0, MAX_AVATARS);
   const overflow = agents.length - MAX_AVATARS;
 
-  const names = agents.map((a) => a.name);
-  const label =
-    names.length === 1
-      ? `${names[0]} bekijkt dit ticket`
-      : `${names.slice(0, -1).join(", ")} en ${names[names.length - 1]} bekijken dit ticket`;
-
   return (
     <div className="ticket-detail__presence-banner" role="status" aria-live="polite">
-      <Eye className="ticket-detail__presence-banner-icon" />
+      <Eye className="ticket-detail__presence-banner-icon" aria-hidden="true" />
       <AvatarGroup>
         {visible.map((agent) => (
-          <Avatar key={agent.id} size="sm">
+          <Avatar key={agent.id} size="sm" title={agent.name}>
             <AvatarFallback>{getInitials(agent.name)}</AvatarFallback>
           </Avatar>
         ))}
         {overflow > 0 && <AvatarGroupCount>+{overflow}</AvatarGroupCount>}
       </AvatarGroup>
-      <span className="ticket-detail__presence-banner-text">{label}</span>
+      <span className="ticket-detail__presence-banner-text">
+        {buildBannerText(agents)}
+      </span>
     </div>
   );
 }
