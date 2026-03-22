@@ -18,6 +18,7 @@ import { toast } from "sonner";
 
 import echo from "@/lib/echo";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
 import type { TicketNotepadEntry } from "@/api/types";
 import {
   getTicket,
@@ -79,6 +80,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const [trelloOpen, setTrelloOpen] = useState(false);
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
   const [viewingAgents, setViewingAgents] = useState<PresenceUser[]>([]);
+
+  const collabUser = user ? { id: user.id, name: user.name } : null;
+  const replyCollab = useCollaborativeEditor(id, "reply", collabUser);
+  const noteCollab = useCollaborativeEditor(id, "note", collabUser);
 
   const { data: ticket, isLoading: isLoadingTicket, isError: isTicketError, error: ticketError } = useQuery({
     queryKey: ["ticket", id],
@@ -143,13 +148,13 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
   const replyMutation = useMutation({
     mutationFn: (body: string) => sendReply(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); toast.success("Antwoord verzonden"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); },
     onError: () => { toast.error("Kon antwoord niet verzenden"); },
   });
 
   const noteMutation = useMutation({
     mutationFn: (body: string) => createInternalNote(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); toast.success("Interne notitie toegevoegd"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); noteCollab?.clearAndDelete(); toast.success("Interne notitie toegevoegd"); },
     onError: () => { toast.error("Kon notitie niet toevoegen"); },
   });
 
@@ -344,7 +349,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                   </div>
 
                   <TabsContent value="reply" className="stack stack--gap-3 ticket-detail__card-body">
-                    <RichTextEditor content={replyBody} onChange={handleReplyChange} placeholder="Typ je antwoord..." />
+                    <RichTextEditor content={replyBody} onChange={handleReplyChange} placeholder="Typ je antwoord..." ydoc={replyCollab?.ydoc} awareness={replyCollab?.awareness} />
                     {user?.email_signature && <div className="ticket-detail__signature">{user.email_signature}</div>}
                     <div className="ticket-detail__submit-row">
                       <Button size="sm" onClick={handleSendReply} disabled={replyMutation.isPending || !replyBody.trim() || replyBody.trim() === "<p></p>"} className="ticket-detail__send-btn">
@@ -355,7 +360,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
                   <TabsContent value="note" className="stack stack--gap-3 ticket-detail__card-body">
                     <div className="ticket-detail__note-warning">Interne notities zijn alleen zichtbaar voor medewerkers.</div>
-                    <RichTextEditor content={noteBody} onChange={handleNoteChange} placeholder="Typ je interne notitie..." />
+                    <RichTextEditor content={noteBody} onChange={handleNoteChange} placeholder="Typ je interne notitie..." ydoc={noteCollab?.ydoc} awareness={noteCollab?.awareness} />
                     <div className="ticket-detail__submit-row">
                       <Button size="sm" variant="secondary" onClick={handleSendNote} disabled={noteMutation.isPending || !noteBody.trim() || noteBody.trim() === "<p></p>"} className="ticket-detail__send-btn">
                         <StickyNote /> Notitie toevoegen

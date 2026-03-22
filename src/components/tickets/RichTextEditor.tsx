@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
+import Collaboration from "@tiptap/extension-collaboration";
+import CollaborationCursor from "@tiptap/extension-collaboration-cursor";
 import { cn } from "@/lib/utils";
 import {
   Bold,
@@ -15,12 +17,18 @@ import {
   Code,
   Link as LinkIcon,
 } from "lucide-react";
+import type * as Y from "yjs";
+import type { Awareness } from "y-prosemirror";
 
 interface RichTextEditorProps {
   content: string;
   onChange: (html: string) => void;
   placeholder?: string;
   editable?: boolean;
+  /** Yjs document fragment for collaborative editing. When provided, enables collaboration mode. */
+  ydoc?: Y.Doc;
+  /** Yjs awareness instance for cursor synchronization. */
+  awareness?: Awareness;
 }
 
 export function RichTextEditor({
@@ -28,6 +36,8 @@ export function RichTextEditor({
   onChange,
   placeholder = "Typ je bericht...",
   editable = true,
+  ydoc,
+  awareness,
 }: RichTextEditorProps) {
   const handleUpdate = useCallback(
     ({ editor }: { editor: { getHTML: () => string } }) => {
@@ -36,13 +46,34 @@ export function RichTextEditor({
     [onChange],
   );
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit,
+  const collaborative = !!ydoc;
+
+  const extensions = useMemo(() => {
+    const base = [
+      // Disable built-in history in collaboration mode — Yjs handles undo/redo
+      StarterKit.configure(collaborative ? { history: false } : {}),
       Link.configure({ openOnClick: false }),
       Placeholder.configure({ placeholder }),
-    ],
-    content,
+    ];
+
+    if (ydoc) {
+      base.push(
+        Collaboration.configure({ document: ydoc }),
+      );
+      if (awareness) {
+        base.push(
+          CollaborationCursor.configure({ provider: { awareness } }),
+        );
+      }
+    }
+
+    return base;
+  }, [collaborative, ydoc, awareness, placeholder]);
+
+  const editor = useEditor({
+    extensions,
+    // In collaboration mode, content comes from Yjs, not the prop
+    content: collaborative ? undefined : content,
     editable,
     immediatelyRender: false,
     onUpdate: handleUpdate,
@@ -51,12 +82,13 @@ export function RichTextEditor({
   // Tiptap's useEditor only reads `content` as the initial value — it does not
   // react to subsequent prop changes. Clear the editor when the parent resets
   // the content to empty (e.g. after sending a reply).
+  // In collaboration mode, clearing is handled by YjsEchoProvider.clearAndDelete().
   useEffect(() => {
-    if (!editor) return;
+    if (!editor || collaborative) return;
     if (content === "" || content === "<p></p>") {
       editor.commands.clearContent(true);
     }
-  }, [editor, content]);
+  }, [editor, content, collaborative]);
 
   const handleBold = useCallback(() => {
     editor?.chain().focus().toggleBold().run();
