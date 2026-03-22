@@ -13,7 +13,7 @@ import {
   getTickets,
   getTags,
   getOpenTicketCount,
-  exportTicketsAsCsv,
+  exportTickets,
 } from "@/api/tickets";
 import { getProfiles, updateProfile } from "@/api/profiles";
 import { useAuth } from "@/contexts/AuthContext";
@@ -235,13 +235,13 @@ export default function TicketsPage() {
   const handleExport = useCallback(async () => {
     setExporting(true);
     try {
-      const exportParams = { ...ticketParams, per_page: 100, page: 1 };
-      const result = await getTickets(exportParams);
-      if (result.data.length === 0) { toast.error("Geen tickets om te exporteren."); return; }
-      if (result.meta?.total > 100) { toast.warning(`Export beperkt tot 100 van ${result.meta.total} tickets.`); }
-      const orgName = currentOrganization?.name?.replace(/\s+/g, "-") || "org";
-      exportTicketsAsCsv(result.data, `${orgName}-tickets-export.csv`);
-    } catch { toast.error("Export mislukt. Probeer het opnieuw."); } finally { setExporting(false); }
+      const orgName = currentOrganization?.name?.replace(/\s+/g, "-") ?? "org";
+      await exportTickets(ticketParams, `${orgName}-tickets-export.csv`);
+    } catch {
+      toast.error("Export mislukt. Probeer het opnieuw.");
+    } finally {
+      setExporting(false);
+    }
   }, [ticketParams, currentOrganization?.name]);
 
   return (
