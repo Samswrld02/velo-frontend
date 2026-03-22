@@ -141,21 +141,18 @@ export class YjsEchoProvider {
    * Called when a reply/note is sent successfully.
    */
   async clearAndDelete(): Promise<void> {
-    // Clear the Yjs document
+    // Clear the Yjs document — handleDocUpdate broadcasts the delta automatically
     this.doc.transact(() => {
-      for (const [key, value] of this.doc.share) {
-        if (value instanceof Y.XmlFragment) {
-          value.delete(0, value.length);
-        }
-      }
+      const fragment = this.doc.getXmlFragment("default");
+      fragment.delete(0, fragment.length);
     });
 
-    // Broadcast the cleared state
-    const update = Y.encodeStateAsUpdate(this.doc);
-    this.channel.whisper("yjs-update", {
-      type: this.editorType,
-      update: this.uint8ArrayToBase64(update),
-    });
+    // Cancel the debounced save that handleDocUpdate just scheduled,
+    // so the cleared state doesn't get re-persisted after we delete it.
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
 
     // Delete persisted state
     try {
@@ -169,18 +166,24 @@ export class YjsEchoProvider {
    * Clean up listeners and timers.
    */
   destroy(): void {
-    this.destroyed = true;
+    // Stop reacting to new local updates
+    this.doc.off("update", this.handleDocUpdate);
+    this.awareness.off("update", this.handleAwarenessUpdate);
 
+    // Cancel any pending debounced save
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
       this.saveTimer = null;
     }
 
-    // Persist final state before destroying
+    // Persist final state (fire-and-forget) — must happen before setting destroyed
     this.persistState();
+    this.destroyed = true;
 
-    this.doc.off("update", this.handleDocUpdate);
-    this.awareness.off("update", this.handleAwarenessUpdate);
+    // Tear down whisper listeners
+    this.channel.stopListeningForWhisper("yjs-update");
+    this.channel.stopListeningForWhisper("yjs-awareness");
+
     this.awareness.destroy();
   }
 

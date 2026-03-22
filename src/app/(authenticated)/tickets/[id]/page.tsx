@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import echo from "@/lib/echo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
+import type { PresenceChannel } from "laravel-echo";
 import type { TicketNotepadEntry } from "@/api/types";
 import {
   getTicket,
@@ -80,10 +81,11 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const [trelloOpen, setTrelloOpen] = useState(false);
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
   const [viewingAgents, setViewingAgents] = useState<PresenceUser[]>([]);
+  const [presenceChannel, setPresenceChannel] = useState<PresenceChannel | null>(null);
 
   const collabUser = user ? { id: user.id, name: user.name } : null;
-  const replyCollab = useCollaborativeEditor(id, "reply", collabUser);
-  const noteCollab = useCollaborativeEditor(id, "note", collabUser);
+  const replyCollab = useCollaborativeEditor(id, "reply", collabUser, presenceChannel);
+  const noteCollab = useCollaborativeEditor(id, "note", collabUser, presenceChannel);
 
   const { data: ticket, isLoading: isLoadingTicket, isError: isTicketError, error: ticketError } = useQuery({
     queryKey: ["ticket", id],
@@ -123,7 +125,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     }
     privateChannel.listen("MessageCreated", handleMessageCreated);
 
-    echo.join(`ticket.${id}`)
+    const channel = echo.join(`ticket.${id}`) as unknown as PresenceChannel;
+    setPresenceChannel(channel);
+
+    channel
       .here((users: PresenceUser[]) => {
         const unique = Array.from(new Map(users.map((u) => [u.id, u])).values());
         setViewingAgents(unique.filter((u) => u.id !== user.id));
@@ -137,7 +142,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
         setViewingAgents((prev) => prev.filter((u) => u.id !== leavingUser.id));
       });
 
-    return () => { echo.leave(`ticket.${id}`); };
+    return () => {
+      setPresenceChannel(null);
+      echo.leave(`ticket.${id}`);
+    };
   }, [id, user, queryClient]);
 
   const updateMutation = useMutation({
