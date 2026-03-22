@@ -301,6 +301,10 @@
     font-size: var(--text-sm);
     color: var(--color-muted-foreground);
   }
+
+  &__empty-cta {
+    margin-top: var(--space-4);
+  }
 }
 
 // =============================================================================

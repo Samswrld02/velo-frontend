@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Plus, LayoutDashboard, Kanban, CalendarDays } from "lucide-react";
+import { Plus, LayoutDashboard, Kanban, CalendarDays, Workflow } from "lucide-react";
 import { useCrmPipeline } from "@/hooks/useCrmPipeline";
 import { useCrmActivities } from "@/hooks/useCrmActivities";
 import { useCrmHealthScores } from "@/hooks/useCrmHealthScores";
@@ -67,6 +67,7 @@ export default function CrmPage() {
     createDeal,
     updateDeal,
     deleteDeal,
+    createNewPipeline,
     selectPipeline,
   } = useCrmPipeline();
 
@@ -132,6 +133,10 @@ export default function CrmPage() {
     setActivityDialogOpen(true);
   }, []);
 
+  const handleCreatePipeline = useCallback(() => {
+    createNewPipeline({ name: "Mijn pipeline", is_default: true });
+  }, [createNewPipeline]);
+
   return (
     <div className="crm-page">
       <div className="crm-page__header">
@@ -193,7 +198,15 @@ export default function CrmPage() {
             <PipelineSkeleton />
           ) : stages.length === 0 ? (
             <div className="crm-page__empty">
-              Geen pipeline gevonden. Maak eerst een pipeline aan.
+              <Workflow className="crm-page__empty-icon" />
+              <h3 className="crm-page__empty-title">Geen pipeline gevonden</h3>
+              <p className="crm-page__empty-text">
+                Maak een pipeline aan om je deals te beheren.
+              </p>
+              <Button size="sm" onClick={handleCreatePipeline}>
+                <Plus />
+                Pipeline aanmaken
+              </Button>
             </div>
           ) : (
             <DndContext sensors={sensors} onDragEnd={handleDragEnd}>

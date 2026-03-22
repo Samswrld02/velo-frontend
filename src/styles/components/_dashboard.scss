@@ -382,6 +382,10 @@
     color: var(--color-muted-foreground);
   }
 
+  &__empty-cta {
+    margin-top: var(--space-3);
+  }
+
   // --- Loading skeletons ---
   &__skel-title {
     height: 2.25rem;
