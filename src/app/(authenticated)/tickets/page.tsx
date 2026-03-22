@@ -2,18 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import echo from "@/lib/echo";
 import { toast } from "sonner";
 import { Download, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { TicketList } from "@/components/tickets/TicketList";
 import { TicketFilters } from "@/components/tickets/TicketFilters";
 import { NewTicketSheet } from "@/components/tickets/NewTicketSheet";
+import { BulkActionBar } from "@/components/tickets/BulkActionBar";
+import { MergeTicketsDialog } from "@/components/tickets/MergeTicketsDialog";
 import {
   getTickets,
   getTags,
   getOpenTicketCount,
   exportTicketsAsCsv,
+  bulkUpdateTickets,
+  mergeTickets,
 } from "@/api/tickets";
 import { getProfiles, updateProfile } from "@/api/profiles";
 import { useAuth } from "@/contexts/AuthContext";
@@ -50,6 +54,8 @@ export default function TicketsPage() {
   const [page, setPage] = useState(1);
   const [showNewTicket, setShowNewTicket] = useState(false);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [showMergeDialog, setShowMergeDialog] = useState(false);
 
   const initializedOrgIdRef = useRef<string | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -153,6 +159,11 @@ export default function TicketsPage() {
     [tags],
   );
 
+  const tagOptions = useMemo(
+    () => tags.map((t) => ({ name: t.name, color: t.color })),
+    [tags],
+  );
+
   const inboxIds = useMemo(() => inboxes.map((i) => i.id), [inboxes]);
 
   const { data: openCounts = {} } = useQuery({
@@ -223,12 +234,135 @@ export default function TicketsPage() {
   const tickets = ticketsData?.data ?? [];
   const meta = ticketsData?.meta;
 
+  // Clear selection on page/inbox/filter change
+  useEffect(() => {
+    setSelectedIds(new Set());
+  }, [page, selectedInboxId, statusFilter, priorityFilter, assigneeFilter, debouncedSearch]);
+
   const handleInboxChange = useCallback((inboxId: string) => { setSelectedInboxId(inboxId); setPage(1); setPreferencesLoaded(false); }, []);
   const handleStatusChange = useCallback((statuses: string[]) => { setStatusFilter(statuses); setPage(1); }, []);
   const handlePriorityChange = useCallback((priorities: string[]) => { setPriorityFilter(priorities); setPage(1); }, []);
   const handleAssigneeChange = useCallback((value: string) => { setAssigneeFilter(value); setPage(1); }, []);
   const handleSearchChange = useCallback((value: string) => { setSearchInput(value); setPage(1); }, []);
   const handleTicketSelect = useCallback((ticket: Ticket) => { router.push(`/tickets/${ticket.id}`); }, [router]);
+
+  const handleToggleSelect = useCallback((ticketId: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(ticketId)) {
+        next.delete(ticketId);
+      } else {
+        next.add(ticketId);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleAll = useCallback(() => {
+    setSelectedIds((prev) => {
+      const allSelected = tickets.every((t) => prev.has(t.id));
+      if (allSelected) {
+        return new Set();
+      }
+      return new Set(tickets.map((t) => t.id));
+    });
+  }, [tickets]);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedIds(new Set());
+  }, []);
+
+  // Bulk mutations
+  const invalidateTickets = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ["tickets"] });
+    queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
+  }, [queryClient]);
+
+  const bulkMutation = useMutation({
+    mutationFn: bulkUpdateTickets,
+    onSuccess: (data) => {
+      toast.success(data.message);
+      setSelectedIds(new Set());
+      invalidateTickets();
+    },
+    onError: () => {
+      toast.error("Bulk actie mislukt. Probeer het opnieuw.");
+    },
+  });
+
+  const mergeMutation = useMutation({
+    mutationFn: mergeTickets,
+    onSuccess: (data) => {
+      toast.success(data.message);
+      setSelectedIds(new Set());
+      setShowMergeDialog(false);
+      invalidateTickets();
+    },
+    onError: () => {
+      toast.error("Samenvoegen mislukt. Probeer het opnieuw.");
+    },
+  });
+
+  const selectedIdsArray = useMemo(() => Array.from(selectedIds), [selectedIds]);
+
+  const handleBulkStatusChange = useCallback(
+    (status: string) => {
+      bulkMutation.mutate({ ticket_ids: selectedIdsArray, action: "status", status });
+    },
+    [bulkMutation, selectedIdsArray],
+  );
+
+  const handleBulkPriorityChange = useCallback(
+    (priority: string) => {
+      bulkMutation.mutate({ ticket_ids: selectedIdsArray, action: "priority", priority });
+    },
+    [bulkMutation, selectedIdsArray],
+  );
+
+  const handleBulkAssign = useCallback(
+    (assigneeId: string) => {
+      bulkMutation.mutate({ ticket_ids: selectedIdsArray, action: "assign", assignee_id: assigneeId });
+    },
+    [bulkMutation, selectedIdsArray],
+  );
+
+  const handleBulkUnassign = useCallback(() => {
+    bulkMutation.mutate({ ticket_ids: selectedIdsArray, action: "unassign" });
+  }, [bulkMutation, selectedIdsArray]);
+
+  const handleBulkAddTags = useCallback(
+    (addTags: string[]) => {
+      bulkMutation.mutate({ ticket_ids: selectedIdsArray, action: "add_tags", tags: addTags });
+    },
+    [bulkMutation, selectedIdsArray],
+  );
+
+  const handleBulkRemoveTags = useCallback(
+    (removeTags: string[]) => {
+      bulkMutation.mutate({ ticket_ids: selectedIdsArray, action: "remove_tags", tags: removeTags });
+    },
+    [bulkMutation, selectedIdsArray],
+  );
+
+  const handleOpenMerge = useCallback(() => {
+    setShowMergeDialog(true);
+  }, []);
+
+  const handleCloseMerge = useCallback(() => {
+    setShowMergeDialog(false);
+  }, []);
+
+  const handleConfirmMerge = useCallback(
+    (targetTicketId: string, sourceTicketIds: string[]) => {
+      mergeMutation.mutate({ target_ticket_id: targetTicketId, source_ticket_ids: sourceTicketIds });
+    },
+    [mergeMutation],
+  );
+
+  const selectedTickets = useMemo(
+    () => tickets.filter((t) => selectedIds.has(t.id)),
+    [tickets, selectedIds],
+  );
 
   const [exporting, setExporting] = useState(false);
 
@@ -243,6 +377,8 @@ export default function TicketsPage() {
       exportTicketsAsCsv(result.data, `${orgName}-tickets-export.csv`);
     } catch { toast.error("Export mislukt. Probeer het opnieuw."); } finally { setExporting(false); }
   }, [ticketParams, currentOrganization?.name]);
+
+  const isBulkBusy = bulkMutation.isPending || mergeMutation.isPending;
 
   return (
     <div className="tickets-page">
@@ -310,11 +446,31 @@ export default function TicketsPage() {
 
       {/* Ticket Table Container */}
       <div className="tickets-page__table-container">
+        {selectedIds.size > 0 && (
+          <BulkActionBar
+            selectedCount={selectedIds.size}
+            onStatusChange={handleBulkStatusChange}
+            onPriorityChange={handleBulkPriorityChange}
+            onAssign={handleBulkAssign}
+            onUnassign={handleBulkUnassign}
+            onAddTags={handleBulkAddTags}
+            onRemoveTags={handleBulkRemoveTags}
+            onMerge={handleOpenMerge}
+            onClearSelection={handleClearSelection}
+            assigneeOptions={assigneeOptions}
+            tags={tagOptions}
+            disabled={isBulkBusy}
+          />
+        )}
+
         <TicketList
           tickets={tickets}
           tagColorMap={tagColorMap}
           loading={ticketsLoading && !ticketsData}
+          selectedIds={selectedIds}
           onSelect={handleTicketSelect}
+          onToggleSelect={handleToggleSelect}
+          onToggleAll={handleToggleAll}
         />
 
         {/* Pagination */}
@@ -368,6 +524,14 @@ export default function TicketsPage() {
         onClose={() => setShowNewTicket(false)}
         inboxes={inboxes}
         defaultInboxId={selectedInboxId}
+      />
+
+      <MergeTicketsDialog
+        open={showMergeDialog}
+        onClose={handleCloseMerge}
+        tickets={selectedTickets}
+        onConfirm={handleConfirmMerge}
+        loading={mergeMutation.isPending}
       />
     </div>
   );

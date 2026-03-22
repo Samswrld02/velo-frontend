@@ -1,10 +1,12 @@
 "use client";
 
+import { useCallback } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { nl } from "date-fns/locale";
 import { StatusBadge } from "./StatusBadge";
 import { PriorityBadge } from "./PriorityBadge";
 import { MessageSquare } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn, getInitials } from "@/lib/utils";
 import type { Ticket } from "@/api/types";
 
@@ -13,7 +15,10 @@ interface TicketListProps {
   tagColorMap: Record<string, string>;
   loading?: boolean;
   selectedTicketId?: string;
+  selectedIds: Set<string>;
   onSelect: (ticket: Ticket) => void;
+  onToggleSelect: (ticketId: string) => void;
+  onToggleAll: () => void;
 }
 
 const PRIORITY_BORDER: Record<string, string> = {
@@ -26,6 +31,7 @@ const PRIORITY_BORDER: Record<string, string> = {
 function TicketSkeleton() {
   return (
     <tr className="ticket-row ticket-row--skeleton">
+      <td className="ticket-row__cell ticket-row__cell--checkbox"><div className="ticket-row__skel ticket-row__skel--id" /></td>
       <td className="ticket-row__cell"><div className="ticket-row__skel ticket-row__skel--id" /></td>
       <td className="ticket-row__cell"><div className="ticket-row__skel ticket-row__skel--subject" /></td>
       <td className="ticket-row__cell"><div className="ticket-row__skel ticket-row__skel--badge" /></td>
@@ -36,19 +42,119 @@ function TicketSkeleton() {
   );
 }
 
+function TicketRow({
+  ticket,
+  isSelected,
+  isChecked,
+  onSelect,
+  onToggleSelect,
+}: {
+  ticket: Ticket;
+  isSelected: boolean;
+  isChecked: boolean;
+  onSelect: (ticket: Ticket) => void;
+  onToggleSelect: (ticketId: string) => void;
+}) {
+  const assignee = ticket.assignees?.[0];
+
+  const handleCheckboxClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onToggleSelect(ticket.id);
+    },
+    [onToggleSelect, ticket.id],
+  );
+
+  const handleRowClick = useCallback(() => {
+    onSelect(ticket);
+  }, [onSelect, ticket]);
+
+  return (
+    <tr
+      className={cn(
+        "ticket-row",
+        PRIORITY_BORDER[ticket.priority] ?? "ticket-row--border-low",
+        !ticket.is_read && "ticket-row--unread",
+        isSelected && "ticket-row--selected",
+        isChecked && "ticket-row--selected",
+      )}
+      onClick={handleRowClick}
+    >
+      <td
+        className="ticket-row__cell ticket-row__cell--checkbox"
+        onClick={handleCheckboxClick}
+      >
+        <Checkbox checked={isChecked} />
+      </td>
+      <td className="ticket-row__cell ticket-row__cell--id">
+        <span className="ticket-row__number">#{ticket.ticket_number}</span>
+      </td>
+      <td className="ticket-row__cell ticket-row__cell--subject">
+        <span className="ticket-row__subject">{ticket.subject}</span>
+        {ticket.requester && (
+          <span className="ticket-row__requester">
+            {ticket.requester.name} &bull; {ticket.requester.email}
+          </span>
+        )}
+      </td>
+      <td className="ticket-row__cell">
+        <StatusBadge status={ticket.status} />
+      </td>
+      <td className="ticket-row__cell">
+        <PriorityBadge priority={ticket.priority} />
+      </td>
+      <td className="ticket-row__cell">
+        {assignee ? (
+          <div className="ticket-row__assignee">
+            <div className="ticket-row__assignee-avatar">
+              <span>{getInitials(assignee.name)}</span>
+            </div>
+            <span className="ticket-row__assignee-name">{assignee.name}</span>
+          </div>
+        ) : (
+          <span className="ticket-row__unassigned">Niet toegewezen</span>
+        )}
+      </td>
+      <td className="ticket-row__cell ticket-row__cell--right">
+        <span className="ticket-row__time">
+          {formatDistanceToNow(new Date(ticket.updated_at ?? ticket.created_at), {
+            addSuffix: true,
+            locale: nl,
+          })}
+        </span>
+      </td>
+    </tr>
+  );
+}
+
 export function TicketList({
   tickets,
   tagColorMap,
   loading,
   selectedTicketId,
+  selectedIds,
   onSelect,
+  onToggleSelect,
+  onToggleAll,
 }: TicketListProps) {
+  const allSelected = tickets.length > 0 && tickets.every((t) => selectedIds.has(t.id));
+  const someSelected = tickets.some((t) => selectedIds.has(t.id));
+
+  const handleHeaderCheckboxClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onToggleAll();
+    },
+    [onToggleAll],
+  );
+
   if (loading) {
     return (
       <div className="ticket-table__scroll">
         <table className="ticket-table">
           <thead>
             <tr className="ticket-table__head-row">
+              <th className="ticket-table__th ticket-table__th--checkbox" />
               <th className="ticket-table__th">Ticket ID</th>
               <th className="ticket-table__th">Onderwerp</th>
               <th className="ticket-table__th">Status</th>
@@ -85,6 +191,14 @@ export function TicketList({
       <table className="ticket-table">
         <thead>
           <tr className="ticket-table__head-row">
+            <th
+              className="ticket-table__th ticket-table__th--checkbox"
+              onClick={handleHeaderCheckboxClick}
+            >
+              <Checkbox
+                checked={allSelected ? true : someSelected ? "mixed" : false}
+              />
+            </th>
             <th className="ticket-table__th">Ticket ID</th>
             <th className="ticket-table__th">Onderwerp</th>
             <th className="ticket-table__th">Status</th>
@@ -94,59 +208,16 @@ export function TicketList({
           </tr>
         </thead>
         <tbody>
-          {tickets.map((ticket) => {
-            const assignee = ticket.assignees?.[0];
-            return (
-              <tr
-                key={ticket.id}
-                className={cn(
-                  "ticket-row",
-                  PRIORITY_BORDER[ticket.priority] ?? "ticket-row--border-low",
-                  !ticket.is_read && "ticket-row--unread",
-                  selectedTicketId === ticket.id && "ticket-row--selected",
-                )}
-                onClick={() => onSelect(ticket)}
-              >
-                <td className="ticket-row__cell ticket-row__cell--id">
-                  <span className="ticket-row__number">#{ticket.ticket_number}</span>
-                </td>
-                <td className="ticket-row__cell ticket-row__cell--subject">
-                  <span className="ticket-row__subject">{ticket.subject}</span>
-                  {ticket.requester && (
-                    <span className="ticket-row__requester">
-                      {ticket.requester.name} &bull; {ticket.requester.email}
-                    </span>
-                  )}
-                </td>
-                <td className="ticket-row__cell">
-                  <StatusBadge status={ticket.status} />
-                </td>
-                <td className="ticket-row__cell">
-                  <PriorityBadge priority={ticket.priority} />
-                </td>
-                <td className="ticket-row__cell">
-                  {assignee ? (
-                    <div className="ticket-row__assignee">
-                      <div className="ticket-row__assignee-avatar">
-                        <span>{getInitials(assignee.name)}</span>
-                      </div>
-                      <span className="ticket-row__assignee-name">{assignee.name}</span>
-                    </div>
-                  ) : (
-                    <span className="ticket-row__unassigned">Niet toegewezen</span>
-                  )}
-                </td>
-                <td className="ticket-row__cell ticket-row__cell--right">
-                  <span className="ticket-row__time">
-                    {formatDistanceToNow(new Date(ticket.updated_at ?? ticket.created_at), {
-                      addSuffix: true,
-                      locale: nl,
-                    })}
-                  </span>
-                </td>
-              </tr>
-            );
-          })}
+          {tickets.map((ticket) => (
+            <TicketRow
+              key={ticket.id}
+              ticket={ticket}
+              isSelected={selectedTicketId === ticket.id}
+              isChecked={selectedIds.has(ticket.id)}
+              onSelect={onSelect}
+              onToggleSelect={onToggleSelect}
+            />
+          ))}
         </tbody>
       </table>
     </div>
