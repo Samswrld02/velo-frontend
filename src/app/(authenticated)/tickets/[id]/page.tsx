@@ -206,13 +206,13 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
   const addAssigneeMutation = useMutation({
     mutationFn: (userId: string) => addTicketAssignee(id, userId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] }); announcePolite("Medewerker toegewezen"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] }); announcePolite("Medewerker toegevoegd aan ticket"); },
     onError: () => { toast.error("Kon medewerker niet toewijzen"); },
   });
 
   const removeAssigneeMutation = useMutation({
     mutationFn: (assigneeId: string) => removeTicketAssignee(id, assigneeId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] }); announcePolite("Medewerker verwijderd"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] }); announcePolite("Medewerker verwijderd van ticket"); },
     onError: () => { toast.error("Kon medewerker niet verwijderen"); },
   });
 
