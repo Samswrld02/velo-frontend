@@ -87,6 +87,18 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const [viewingAgents, setViewingAgents] = useState<PresenceUser[]>([]);
   const [presenceChannel, setPresenceChannel] = useState<PresenceChannel | null>(null);
   const replyEditorRef = useRef<RichTextEditorHandle | null>(null);
+  const [politeAnnouncement, setPoliteAnnouncement] = useState("");
+  const [assertiveAnnouncement, setAssertiveAnnouncement] = useState("");
+
+  const announcePolite = useCallback((message: string) => {
+    setPoliteAnnouncement("");
+    requestAnimationFrame(() => setPoliteAnnouncement(message));
+  }, []);
+
+  const announceAssertive = useCallback((message: string) => {
+    setAssertiveAnnouncement("");
+    requestAnimationFrame(() => setAssertiveAnnouncement(message));
+  }, []);
 
   const collabUser = user ? { id: user.id, name: user.name } : null;
   const replyCollab = useCollaborativeEditor(id, "reply", collabUser, presenceChannel);
@@ -127,6 +139,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     function handleMessageCreated() {
       queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
+      announcePolite("Nieuw bericht ontvangen");
     }
     privateChannel.listen("MessageCreated", handleMessageCreated);
 
@@ -151,7 +164,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
       setPresenceChannel(null);
       echo.leave(`ticket.${id}`);
     };
-  }, [id, user, queryClient]);
+  }, [id, user, queryClient, announcePolite]);
 
   const updateMutation = useMutation({
     mutationFn: (data: Parameters<typeof updateTicket>[1]) => updateTicket(id, data),
@@ -161,31 +174,31 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
   const replyMutation = useMutation({
     mutationFn: (body: string) => sendReply(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); announcePolite("Antwoord verzonden"); },
     onError: () => { toast.error("Kon antwoord niet verzenden"); },
   });
 
   const noteMutation = useMutation({
     mutationFn: (body: string) => createInternalNote(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); noteCollab?.clearAndDelete(); toast.success("Interne notitie toegevoegd"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); noteCollab?.clearAndDelete(); toast.success("Interne notitie toegevoegd"); announcePolite("Interne notitie toegevoegd"); },
     onError: () => { toast.error("Kon notitie niet toevoegen"); },
   });
 
   const deleteMessageMutation = useMutation({
     mutationFn: (messageId: string) => deleteMessage(id, messageId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); toast.success("Bericht verwijderd"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); toast.success("Bericht verwijderd"); announceAssertive("Bericht verwijderd"); },
     onError: () => { toast.error("Kon bericht niet verwijderen"); },
   });
 
   const addAssigneeMutation = useMutation({
     mutationFn: (userId: string) => addTicketAssignee(id, userId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] }); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] }); announcePolite("Medewerker toegewezen"); },
     onError: () => { toast.error("Kon medewerker niet toewijzen"); },
   });
 
   const removeAssigneeMutation = useMutation({
     mutationFn: (assigneeId: string) => removeTicketAssignee(id, assigneeId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] }); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] }); announcePolite("Medewerker verwijderd"); },
     onError: () => { toast.error("Kon medewerker niet verwijderen"); },
   });
 
@@ -226,10 +239,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     noteMutation.mutate(body);
   }, [noteBody, noteMutation]);
 
-  const handleStatusChange = useCallback((value: string | null) => { if (value) updateMutation.mutate({ status: value }); }, [updateMutation]);
-  const handlePriorityChange = useCallback((value: string | null) => { if (value) updateMutation.mutate({ priority: value }); }, [updateMutation]);
-  const handleTypeChange = useCallback((value: string | null) => { if (value) updateMutation.mutate({ type: value }); }, [updateMutation]);
-  const handleChannelChange = useCallback((value: string | null) => { if (value) updateMutation.mutate({ channel: value }); }, [updateMutation]);
+  const handleStatusChange = useCallback((value: string | null) => { if (value) { updateMutation.mutate({ status: value }); announcePolite(`Status gewijzigd naar ${STATUS_LABELS[value] ?? value}`); } }, [updateMutation, announcePolite]);
+  const handlePriorityChange = useCallback((value: string | null) => { if (value) { updateMutation.mutate({ priority: value }); announcePolite(`Prioriteit gewijzigd naar ${PRIORITY_LABELS[value] ?? value}`); } }, [updateMutation, announcePolite]);
+  const handleTypeChange = useCallback((value: string | null) => { if (value) { updateMutation.mutate({ type: value }); announcePolite(`Type gewijzigd naar ${TICKET_TYPE_LABELS[value] ?? value}`); } }, [updateMutation, announcePolite]);
+  const handleChannelChange = useCallback((value: string | null) => { if (value) { updateMutation.mutate({ channel: value }); announcePolite(`Kanaal gewijzigd naar ${CHANNEL_LABELS[value] ?? value}`); } }, [updateMutation, announcePolite]);
   const handleTagsChange = useCallback((tags: string[]) => { updateMutation.mutate({ tags }); }, [updateMutation]);
   const handleAddAssignee = useCallback((userId: string) => { addAssigneeMutation.mutate(userId); }, [addAssigneeMutation]);
   const handleRemoveAssignee = useCallback((assigneeId: string) => { removeAssigneeMutation.mutate(assigneeId); }, [removeAssigneeMutation]);
@@ -544,6 +557,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
       </div>
 
       <TrelloModal ticket={ticket} open={trelloOpen} onOpenChange={handleTrelloOpenChange} messageId={trelloMessageId} messages={messages} />
+
+      {/* Screen reader live regions */}
+      <div className="visually-hidden" aria-live="polite" aria-atomic="true">{politeAnnouncement}</div>
+      <div className="visually-hidden" aria-live="assertive" aria-atomic="true">{assertiveAnnouncement}</div>
     </div>
   );
 }
