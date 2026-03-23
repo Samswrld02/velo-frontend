@@ -89,16 +89,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const replyEditorRef = useRef<RichTextEditorHandle | null>(null);
   const justSentRef = useRef(false);
   const [politeAnnouncement, setPoliteAnnouncement] = useState("");
-  const [assertiveAnnouncement, setAssertiveAnnouncement] = useState("");
 
   const announcePolite = useCallback((message: string) => {
     setPoliteAnnouncement("");
     requestAnimationFrame(() => setPoliteAnnouncement(message));
-  }, []);
-
-  const announceAssertive = useCallback((message: string) => {
-    setAssertiveAnnouncement("");
-    requestAnimationFrame(() => setAssertiveAnnouncement(message));
   }, []);
 
   const collabUser = user ? { id: user.id, name: user.name } : null;
@@ -140,7 +134,9 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     function handleMessageCreated() {
       queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
-      if (!justSentRef.current) {
+      if (justSentRef.current) {
+        justSentRef.current = false;
+      } else {
         announcePolite("Nieuw bericht ontvangen");
       }
     }
@@ -177,13 +173,13 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
   const replyMutation = useMutation({
     mutationFn: (body: string) => sendReply(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); justSentRef.current = true; setTimeout(() => { justSentRef.current = false; }, 2000); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); justSentRef.current = true; },
     onError: () => { toast.error("Kon antwoord niet verzenden"); },
   });
 
   const noteMutation = useMutation({
     mutationFn: (body: string) => createInternalNote(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); noteCollab?.clearAndDelete(); toast.success("Interne notitie toegevoegd"); justSentRef.current = true; setTimeout(() => { justSentRef.current = false; }, 2000); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); noteCollab?.clearAndDelete(); toast.success("Interne notitie toegevoegd"); justSentRef.current = true; },
     onError: () => { toast.error("Kon notitie niet toevoegen"); },
   });
 
@@ -346,7 +342,6 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
       {/* Screen reader live regions — placed early in DOM per W3C guidance */}
       <div className="visually-hidden" aria-live="polite" aria-atomic="true">{politeAnnouncement}</div>
-      <div className="visually-hidden" aria-live="assertive" aria-atomic="true">{assertiveAnnouncement}</div>
 
       <div className="ticket-detail__grid">
         {/* Main content */}
