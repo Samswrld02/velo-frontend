@@ -115,14 +115,14 @@ export function GlobalSearch() {
           router.push(`/tickets/${result.item.id}`);
           break;
         case "contact":
-          router.push(`/contacts`);
+          router.push(`/contacts?search=${encodeURIComponent(debouncedQuery)}`);
           break;
         case "user":
           router.push(`/admin/users`);
           break;
       }
     },
-    [router],
+    [router, debouncedQuery],
   );
 
   const handleInputChange = useCallback(
@@ -192,6 +192,7 @@ export function GlobalSearch() {
   const renderTicketResult = (ticket: Ticket, idx: number) => (
     <li
       key={ticket.id}
+      id={`global-search-option-${idx}`}
       role="option"
       aria-selected={activeIndex === idx}
       className={`app-header__search-result ${activeIndex === idx ? "app-header__search-result--active" : ""}`}
@@ -210,6 +211,7 @@ export function GlobalSearch() {
   const renderContactResult = (contact: Contact, idx: number) => (
     <li
       key={contact.id}
+      id={`global-search-option-${idx}`}
       role="option"
       aria-selected={activeIndex === idx}
       className={`app-header__search-result ${activeIndex === idx ? "app-header__search-result--active" : ""}`}
@@ -230,6 +232,7 @@ export function GlobalSearch() {
   const renderUserResult = (user: User, idx: number) => (
     <li
       key={user.id}
+      id={`global-search-option-${idx}`}
       role="option"
       aria-selected={activeIndex === idx}
       className={`app-header__search-result ${activeIndex === idx ? "app-header__search-result--active" : ""}`}
@@ -242,18 +245,27 @@ export function GlobalSearch() {
   );
 
   const showDropdown = open && hasQuery;
-  let flatIndex = 0;
+  const ticketOffset = 0;
+  const contactOffset = tickets.length;
+  const userOffset = tickets.length + contacts.length;
 
   return (
     <div className="app-header__search-wrapper">
-      <div className="app-header__search" role="combobox" aria-expanded={showDropdown} aria-haspopup="listbox">
+      <div className="app-header__search">
         <Search className="app-header__search-icon" />
         <input
           ref={inputRef}
           type="text"
+          role="combobox"
           className="app-header__search-input"
           placeholder="Zoek tickets, contacten of gebruikers..."
           aria-label="Zoeken"
+          aria-expanded={showDropdown}
+          aria-haspopup="listbox"
+          aria-controls="global-search-listbox"
+          aria-activedescendant={
+            activeIndex >= 0 ? `global-search-option-${activeIndex}` : undefined
+          }
           value={query}
           onChange={handleInputChange}
           onFocus={handleInputFocus}
@@ -269,6 +281,7 @@ export function GlobalSearch() {
         <div
           ref={dropdownRef}
           className="app-header__search-dropdown"
+          id="global-search-listbox"
           role="listbox"
           aria-label="Zoekresultaten"
         >
@@ -282,10 +295,9 @@ export function GlobalSearch() {
             <div className="app-header__search-section">
               <div className="app-header__search-section-label">Tickets</div>
               <ul>
-                {tickets.map((ticket) => {
-                  const idx = flatIndex++;
-                  return renderTicketResult(ticket, idx);
-                })}
+                {tickets.map((ticket, i) =>
+                  renderTicketResult(ticket, ticketOffset + i),
+                )}
               </ul>
             </div>
           )}
@@ -294,10 +306,9 @@ export function GlobalSearch() {
             <div className="app-header__search-section">
               <div className="app-header__search-section-label">Contacten</div>
               <ul>
-                {contacts.map((contact) => {
-                  const idx = flatIndex++;
-                  return renderContactResult(contact, idx);
-                })}
+                {contacts.map((contact, i) =>
+                  renderContactResult(contact, contactOffset + i),
+                )}
               </ul>
             </div>
           )}
@@ -306,10 +317,9 @@ export function GlobalSearch() {
             <div className="app-header__search-section">
               <div className="app-header__search-section-label">Gebruikers</div>
               <ul>
-                {users.map((user) => {
-                  const idx = flatIndex++;
-                  return renderUserResult(user, idx);
-                })}
+                {users.map((user, i) =>
+                  renderUserResult(user, userOffset + i),
+                )}
               </ul>
             </div>
           )}
