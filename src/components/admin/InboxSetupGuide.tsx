@@ -13,7 +13,7 @@ export function InboxSetupGuide({ inbox }: InboxSetupGuideProps) {
         <h4 className="setup-guide__title">Gmail Setup</h4>
         <ol className="setup-guide__steps">
           <li>
-            Koppel het Gmail-account via de synchronisatieknop hieronder.
+            Klik op &apos;Verbinden&apos; om het Gmail-account te koppelen via Google OAuth.
           </li>
           <li>Verleen toegang tot je Gmail-inbox wanneer daarom gevraagd wordt.</li>
           <li>

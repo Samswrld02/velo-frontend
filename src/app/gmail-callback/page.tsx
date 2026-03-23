@@ -13,7 +13,11 @@ function GmailCallbackContent() {
   );
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleBackToIntegrations = useCallback(() => router.push("/integrations"), [router]);
+  const returnTo = typeof window !== "undefined"
+    ? sessionStorage.getItem("gmailCallbackReturnTo") ?? "/integrations"
+    : "/integrations";
+
+  const handleBack = useCallback(() => router.push(returnTo), [router, returnTo]);
 
   const exchange = useCallback(async () => {
     const code = searchParams.get("code");
@@ -37,14 +41,15 @@ function GmailCallbackContent() {
         redirect_uri: `${window.location.origin}/gmail-callback`,
       });
       setStatus("success");
-      setTimeout(() => router.push("/integrations"), 2000);
+      sessionStorage.removeItem("gmailCallbackReturnTo");
+      setTimeout(() => router.push(returnTo), 2000);
     } catch {
       setStatus("error");
       setErrorMessage(
         "Verbinding met Gmail mislukt. Probeer het opnieuw.",
       );
     }
-  }, [searchParams, router]);
+  }, [searchParams, router, returnTo]);
 
   useEffect(() => {
     exchange();
@@ -75,10 +80,10 @@ function GmailCallbackContent() {
             <XCircle className="gmail-callback__icon gmail-callback__icon--error" />
             <p className="gmail-callback__title gmail-callback__title--error">{errorMessage}</p>
             <button
-              onClick={handleBackToIntegrations}
+              onClick={handleBack}
               className="gmail-callback__link"
             >
-              Terug naar integraties
+              Terug
             </button>
           </>
         )}
