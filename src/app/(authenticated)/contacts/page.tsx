@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ChangeEvent, type MouseEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
   ChevronLeft,
@@ -34,9 +35,11 @@ import { cn } from "@/lib/utils";
 export default function ContactsPage() {
   const { currentOrganization } = useOrganization();
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
 
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const initialSearch = searchParams.get("search") ?? "";
+  const [search, setSearch] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [page, setPage] = useState(1);
   const [showFlagged, setShowFlagged] = useState(false);
 
