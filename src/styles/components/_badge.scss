@@ -112,13 +112,13 @@
 
   &--status-in_progress {
     background: var(--color-status-in-progress-bg);
-    color: var(--color-status-in-progress);
+    color: var(--color-status-in-progress-text);
     border-color: var(--color-status-in-progress);
   }
 
   &--status-on_hold {
     background: var(--color-status-on-hold-bg);
-    color: var(--color-status-on-hold);
+    color: var(--color-status-on-hold-text);
     border-color: var(--color-status-on-hold);
   }
 
@@ -130,14 +130,14 @@
 
   &--status-closed {
     background: var(--color-status-closed-bg);
-    color: var(--color-status-closed);
+    color: var(--color-status-closed-text);
     border-color: var(--color-status-closed);
   }
 
   // --- Priority modifiers ---
   &--priority-low {
     background: var(--color-priority-low-bg);
-    color: var(--color-priority-low);
+    color: var(--color-priority-low-text);
     border-color: var(--color-priority-low);
   }
 
