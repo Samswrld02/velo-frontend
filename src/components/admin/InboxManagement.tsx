@@ -8,6 +8,7 @@ import {
   Pencil,
   Trash2,
   RefreshCw,
+  Link2,
   UserPlus,
   UserMinus,
   ChevronDown,
@@ -254,6 +255,35 @@ export function InboxManagement() {
     [syncMutation],
   );
 
+  const handleConnectGmail = useCallback((inboxId: string) => {
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      toast.error("Google Client ID is niet geconfigureerd.");
+      return;
+    }
+
+    sessionStorage.setItem("gmailCallbackReturnTo", "/admin");
+
+    const redirectUri = `${window.location.origin}/gmail-callback`;
+    const scope = [
+      "https://www.googleapis.com/auth/gmail.readonly",
+      "https://www.googleapis.com/auth/gmail.send",
+      "https://www.googleapis.com/auth/gmail.modify",
+    ].join(" ");
+
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: "code",
+      scope,
+      access_type: "offline",
+      prompt: "consent",
+      state: inboxId,
+    });
+
+    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+  }, []);
+
   const handleUsersOpen = useCallback((inboxId: string) => {
     setUsersInboxId(inboxId);
     setAddUserEmail("");
@@ -388,7 +418,17 @@ export function InboxManagement() {
                   </p>
                 </div>
                 <div className="row row--gap-1 row--center">
-                  {inbox.connection_type === "gmail" && (
+                  {inbox.connection_type === "gmail" && !inbox.gmail_connected && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Gmail verbinden"
+                      onClick={() => handleConnectGmail(inbox.id)}
+                    >
+                      <Link2 className="icon icon--sm" />
+                    </Button>
+                  )}
+                  {inbox.connection_type === "gmail" && inbox.gmail_connected && (
                     <Button
                       variant="ghost"
                       size="icon-sm"
