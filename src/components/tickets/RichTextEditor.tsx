@@ -20,11 +20,17 @@ import {
 import type * as Y from "yjs";
 import type { Awareness } from "y-protocols/awareness";
 
+export interface RichTextEditorHandle {
+  setContent: (html: string) => void;
+}
+
 interface RichTextEditorProps {
   content: string;
   onChange: (html: string) => void;
   placeholder?: string;
   editable?: boolean;
+  /** Callback to receive the editor handle for imperative content updates. */
+  onReady?: (handle: RichTextEditorHandle) => void;
   /** Yjs document fragment for collaborative editing. When provided, enables collaboration mode. */
   ydoc?: Y.Doc;
   /** Yjs awareness instance for cursor synchronization. */
@@ -36,6 +42,7 @@ export function RichTextEditor({
   onChange,
   placeholder = "Typ je bericht...",
   editable = true,
+  onReady,
   ydoc,
   awareness,
 }: RichTextEditorProps) {
@@ -89,6 +96,17 @@ export function RichTextEditor({
       editor.commands.clearContent(true);
     }
   }, [editor, content, collaborative]);
+
+  // Expose an imperative handle so parents can set content (e.g. AI suggestions)
+  // without remounting the editor.
+  useEffect(() => {
+    if (!editor || !onReady) return;
+    onReady({
+      setContent: (html: string) => {
+        editor.commands.setContent(html);
+      },
+    });
+  }, [editor, onReady]);
 
   const handleBold = useCallback(() => {
     editor?.chain().focus().toggleBold().run();

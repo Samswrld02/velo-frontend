@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useCallback, useEffect } from "react";
+import { use, useState, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
@@ -52,6 +52,8 @@ import { PriorityBadge } from "@/components/tickets/PriorityBadge";
 import { SlaDeadlineBadge } from "@/components/tickets/SlaDeadlineBadge";
 import { EmailThread } from "@/components/tickets/EmailThread";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
+import type { RichTextEditorHandle } from "@/components/tickets/RichTextEditor";
+import { ReplySuggestions } from "@/components/tickets/ReplySuggestions";
 import { AssigneeSelector } from "@/components/tickets/AssigneeSelector";
 import { TagSelector } from "@/components/tickets/TagSelector";
 import { TicketNotepad } from "@/components/tickets/TicketNotepad";
@@ -84,6 +86,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
   const [viewingAgents, setViewingAgents] = useState<PresenceUser[]>([]);
   const [presenceChannel, setPresenceChannel] = useState<PresenceChannel | null>(null);
+  const replyEditorRef = useRef<RichTextEditorHandle | null>(null);
 
   const collabUser = user ? { id: user.id, name: user.name } : null;
   const replyCollab = useCollaborativeEditor(id, "reply", collabUser, presenceChannel);
@@ -260,6 +263,11 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const handleTrelloOpenChange = useCallback((open: boolean) => { setTrelloOpen(open); if (!open) setTrelloMessageId(undefined); }, []);
   const handleReplyChange = useCallback((html: string) => { setReplyBody(html); }, []);
   const handleNoteChange = useCallback((html: string) => { setNoteBody(html); }, []);
+  const handleReplyEditorReady = useCallback((handle: RichTextEditorHandle) => { replyEditorRef.current = handle; }, []);
+  const handleInsertSuggestion = useCallback((html: string) => {
+    setReplyBody(html);
+    replyEditorRef.current?.setContent(html);
+  }, []);
   const handleComposerTabChange = useCallback((value: string | null) => { if (value) setComposerTab(value); }, []);
   const handleMainTabChange = useCallback((value: string | null) => { if (value) setMainTab(value); }, []);
 
@@ -348,6 +356,11 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                 )}
               </div>
 
+              {/* AI Reply Suggestions */}
+              {composerTab === "reply" && (
+                <ReplySuggestions ticketId={id} onInsert={handleInsertSuggestion} />
+              )}
+
               {/* Composer */}
               <div className="ticket-detail__card">
                 <Tabs value={composerTab} onValueChange={handleComposerTabChange}>
@@ -359,7 +372,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                   </div>
 
                   <TabsContent value="reply" className="stack stack--gap-3 ticket-detail__card-body">
-                    <RichTextEditor content={replyBody} onChange={handleReplyChange} placeholder="Typ je antwoord..." ydoc={replyCollab?.ydoc} awareness={replyCollab?.awareness} />
+                    <RichTextEditor content={replyBody} onChange={handleReplyChange} placeholder="Typ je antwoord..." onReady={handleReplyEditorReady} ydoc={replyCollab?.ydoc} awareness={replyCollab?.awareness} />
                     {user?.email_signature && <div className="ticket-detail__signature">{user.email_signature}</div>}
                     <div className="ticket-detail__submit-row">
                       <Button size="sm" onClick={handleSendReply} disabled={replyMutation.isPending || !replyBody.trim() || replyBody.trim() === "<p></p>"} className="ticket-detail__send-btn">

@@ -36,3 +36,15 @@ export async function deleteMessage(
 ): Promise<void> {
   await api.delete(`/tickets/${ticketId}/messages/${messageId}`);
 }
+
+export interface SuggestedReply {
+  label: string;
+  body: string;
+}
+
+export async function getTicketSuggestions(
+  ticketId: string,
+): Promise<SuggestedReply[]> {
+  const { data } = await api.post(`/tickets/${ticketId}/suggest-replies`);
+  return data.suggestions ?? [];
+}
