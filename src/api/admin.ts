@@ -26,10 +26,19 @@ export interface UpdateUserInput {
 export async function getAdminUsers(
   page = 1,
   perPage?: number,
+  search?: string,
 ): Promise<PaginatedResponse<User>> {
-  const response = await api.get<PaginatedResponse<User>>("/admin/users", {
-    params: { page, ...(perPage ? { per_page: perPage } : {}) },
-  });
+  const searchParams = new URLSearchParams();
+  searchParams.append("page", page.toString());
+  if (perPage) {
+    searchParams.append("per_page", perPage.toString());
+  }
+  if (search) {
+    searchParams.append("filter[search]", search);
+  }
+  const response = await api.get<PaginatedResponse<User>>(
+    `/admin/users?${searchParams.toString()}`,
+  );
   return response.data;
 }
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { Search, Bell, LayoutGrid, Plus } from "lucide-react"
+import { Bell, LayoutGrid, Plus } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { getInitials } from "@/lib/utils"
+import { GlobalSearch } from "@/components/layout/GlobalSearch"
 
 interface HeaderProps {
   onCreateTicket?: () => void
@@ -16,16 +17,7 @@ export function Header({ onCreateTicket }: HeaderProps) {
   return (
     <header className="app-header">
       {/* Search */}
-      <div className="app-header__search-wrapper">
-        <div className="app-header__search">
-          <Search className="app-header__search-icon" />
-          <input
-            type="text"
-            className="app-header__search-input"
-            placeholder="Zoek tickets, gebruikers of logs..."
-          />
-        </div>
-      </div>
+      <GlobalSearch />
 
       {/* Actions */}
       <div className="app-header__actions">
