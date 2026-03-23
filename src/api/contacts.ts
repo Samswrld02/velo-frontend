@@ -50,3 +50,8 @@ export async function updateContact(
 export async function deleteContact(id: string): Promise<void> {
   await api.delete(`/contacts/${id}`);
 }
+
+export async function restoreContact(id: string): Promise<Contact> {
+  const response = await api.post(`/contacts/${id}/restore`);
+  return response.data;
+}

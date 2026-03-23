@@ -6,6 +6,7 @@ export interface User {
   active: boolean;
   email_signature: string | null;
   preferences: Record<string, unknown> | null;
+  deleted_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -51,6 +52,7 @@ export interface Ticket {
   sla_breached: boolean;
   is_read: boolean;
   gmail_thread_id: string | null;
+  deleted_at: string | null;
   created_at: string;
   updated_at: string;
   requester?: Contact;
@@ -88,6 +90,7 @@ export interface Contact {
   trello_board_id: string | null;
   trello_board_name: string | null;
   trello_board_url: string | null;
+  deleted_at: string | null;
   created_at: string;
   updated_at: string;
 }

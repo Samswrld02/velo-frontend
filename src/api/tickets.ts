@@ -108,6 +108,11 @@ export async function deleteTicket(id: string): Promise<void> {
   await api.delete(`/tickets/${id}`);
 }
 
+export async function restoreTicket(id: string): Promise<Ticket> {
+  const response = await api.post(`/tickets/${id}/restore`);
+  return response.data;
+}
+
 /**
  * Get count of open (new + in_progress) tickets for a single inbox.
  * Uses per_page=1 and reads meta.total from the paginator for efficiency.
