@@ -24,6 +24,9 @@ export function GlobalSearch() {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const resultRefs = useRef<Map<number, HTMLLIElement>>(new Map());
+
+  const [isMac, setIsMac] = useState(true);
 
   // Debounce search input
   useEffect(() => {
@@ -60,6 +63,18 @@ export function GlobalSearch() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Detect macOS for shortcut badge
+  useEffect(() => {
+    setIsMac(navigator.platform.toUpperCase().includes("MAC"));
+  }, []);
+
+  // Scroll active result into view
+  useEffect(() => {
+    if (activeIndex >= 0) {
+      resultRefs.current.get(activeIndex)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex]);
 
   const hasQuery = debouncedQuery.length >= 2;
 
@@ -188,10 +203,22 @@ export function GlobalSearch() {
     [navigateToResult],
   );
 
+  const setResultRef = useCallback(
+    (idx: number, el: HTMLLIElement | null) => {
+      if (el) {
+        resultRefs.current.set(idx, el);
+      } else {
+        resultRefs.current.delete(idx);
+      }
+    },
+    [],
+  );
+
   // Render helpers
   const renderTicketResult = (ticket: Ticket, idx: number) => (
     <li
       key={ticket.id}
+      ref={(el) => setResultRef(idx, el)}
       id={`global-search-option-${idx}`}
       role="option"
       aria-selected={activeIndex === idx}
@@ -211,6 +238,7 @@ export function GlobalSearch() {
   const renderContactResult = (contact: Contact, idx: number) => (
     <li
       key={contact.id}
+      ref={(el) => setResultRef(idx, el)}
       id={`global-search-option-${idx}`}
       role="option"
       aria-selected={activeIndex === idx}
@@ -232,6 +260,7 @@ export function GlobalSearch() {
   const renderUserResult = (user: User, idx: number) => (
     <li
       key={user.id}
+      ref={(el) => setResultRef(idx, el)}
       id={`global-search-option-${idx}`}
       role="option"
       aria-selected={activeIndex === idx}
@@ -274,7 +303,7 @@ export function GlobalSearch() {
         {isLoading && hasQuery && (
           <Loader2 className="app-header__search-spinner" />
         )}
-        <kbd className="app-header__search-shortcut">⌘K</kbd>
+        <kbd className="app-header__search-shortcut">{isMac ? "⌘K" : "Ctrl+K"}</kbd>
       </div>
 
       {showDropdown && (

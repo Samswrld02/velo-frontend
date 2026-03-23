@@ -76,13 +76,9 @@ export async function getAdminOrganizations(
   page = 1,
   perPage?: number,
 ): Promise<PaginatedResponse<Organization>> {
-  const searchParams = new URLSearchParams();
-  searchParams.append("page", page.toString());
-  if (perPage) {
-    searchParams.append("per_page", perPage.toString());
-  }
   const response = await api.get<PaginatedResponse<Organization>>(
-    `/admin/organizations?${searchParams.toString()}`,
+    "/admin/organizations",
+    { params: { page, ...(perPage ? { per_page: perPage } : {}) } },
   );
   return response.data;
 }
