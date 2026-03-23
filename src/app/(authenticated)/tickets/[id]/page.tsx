@@ -88,11 +88,18 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const [presenceChannel, setPresenceChannel] = useState<PresenceChannel | null>(null);
   const replyEditorRef = useRef<RichTextEditorHandle | null>(null);
   const justSentRef = useRef(false);
+  const justSentTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [politeAnnouncement, setPoliteAnnouncement] = useState("");
+  const [assertiveAnnouncement, setAssertiveAnnouncement] = useState("");
 
   const announcePolite = useCallback((message: string) => {
     setPoliteAnnouncement("");
     requestAnimationFrame(() => setPoliteAnnouncement(message));
+  }, []);
+
+  const announceAssertive = useCallback((message: string) => {
+    setAssertiveAnnouncement("");
+    requestAnimationFrame(() => setAssertiveAnnouncement(message));
   }, []);
 
   const collabUser = user ? { id: user.id, name: user.name } : null;
@@ -136,6 +143,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
       if (justSentRef.current) {
         justSentRef.current = false;
+        if (justSentTimeoutRef.current) {
+          clearTimeout(justSentTimeoutRef.current);
+          justSentTimeoutRef.current = null;
+        }
       } else {
         announcePolite("Nieuw bericht ontvangen");
       }
@@ -162,6 +173,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     return () => {
       setPresenceChannel(null);
       echo.leave(`ticket.${id}`);
+      if (justSentTimeoutRef.current) {
+        clearTimeout(justSentTimeoutRef.current);
+        justSentTimeoutRef.current = null;
+      }
     };
   }, [id, user, queryClient, announcePolite]);
 
@@ -173,19 +188,19 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
   const replyMutation = useMutation({
     mutationFn: (body: string) => sendReply(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); justSentRef.current = true; },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); justSentRef.current = true; justSentTimeoutRef.current = setTimeout(() => { justSentRef.current = false; justSentTimeoutRef.current = null; }, 10_000); },
     onError: () => { toast.error("Kon antwoord niet verzenden"); },
   });
 
   const noteMutation = useMutation({
     mutationFn: (body: string) => createInternalNote(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); noteCollab?.clearAndDelete(); toast.success("Interne notitie toegevoegd"); justSentRef.current = true; },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setNoteBody(""); noteCollab?.clearAndDelete(); toast.success("Interne notitie toegevoegd"); justSentRef.current = true; justSentTimeoutRef.current = setTimeout(() => { justSentRef.current = false; justSentTimeoutRef.current = null; }, 10_000); },
     onError: () => { toast.error("Kon notitie niet toevoegen"); },
   });
 
   const deleteMessageMutation = useMutation({
     mutationFn: (messageId: string) => deleteMessage(id, messageId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); toast.success("Bericht verwijderd"); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); toast.success("Bericht verwijderd"); announceAssertive("Bericht verwijderd"); },
     onError: () => { toast.error("Kon bericht niet verwijderen"); },
   });
 
@@ -342,6 +357,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
       {/* Screen reader live regions — placed early in DOM per W3C guidance */}
       <div className="visually-hidden" aria-live="polite" aria-atomic="true">{politeAnnouncement}</div>
+      <div className="visually-hidden" aria-live="assertive" aria-atomic="true">{assertiveAnnouncement}</div>
 
       <div className="ticket-detail__grid">
         {/* Main content */}
