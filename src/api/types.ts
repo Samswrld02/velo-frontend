@@ -386,6 +386,22 @@ export interface DashboardActivity {
   created_at: string;
 }
 
+export interface MyDashboardWeeklyTrendPoint {
+  date: string;
+  assigned: number;
+  resolved: number;
+}
+
+export interface MyDashboardStats {
+  assigned_count: number;
+  resolved_count: number;
+  assigned_this_week: number;
+  resolved_this_week: number;
+  resolution_rate: number | null;
+  avg_response_time_hours: number | null;
+  weekly_trend: MyDashboardWeeklyTrendPoint[];
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   meta: {

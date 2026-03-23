@@ -4,6 +4,7 @@ import type {
   DashboardTrendPoint,
   DashboardAgentStat,
   DashboardActivity,
+  MyDashboardStats,
 } from "./types";
 
 export async function getDashboardStats(): Promise<DashboardStats> {
@@ -27,5 +28,10 @@ export async function getDashboardActivityFeed(): Promise<DashboardActivity[]> {
   const { data } = await api.get<DashboardActivity[]>(
     "/dashboard/activity-feed",
   );
+  return data;
+}
+
+export async function getMyDashboardStats(): Promise<MyDashboardStats> {
+  const { data } = await api.get<MyDashboardStats>("/dashboard/my-stats");
   return data;
 }
