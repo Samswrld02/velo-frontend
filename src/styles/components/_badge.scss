@@ -95,7 +95,7 @@
 
   &--active {
     background: var(--color-status-resolved-bg);
-    color: var(--color-status-resolved-text);
+    color: var(--color-status-resolved);
   }
 
   &--inactive {
@@ -106,7 +106,7 @@
   // --- Status modifiers ---
   &--status-new {
     background: var(--color-status-new-bg);
-    color: var(--color-status-new-text);
+    color: var(--color-status-new);
     border-color: var(--color-status-new);
   }
 
@@ -124,7 +124,7 @@
 
   &--status-resolved {
     background: var(--color-status-resolved-bg);
-    color: var(--color-status-resolved-text);
+    color: var(--color-status-resolved);
     border-color: var(--color-status-resolved);
   }
 
