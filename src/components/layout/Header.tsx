@@ -18,7 +18,7 @@ export function Header({ onCreateTicket }: HeaderProps) {
       {/* Search */}
       <div className="app-header__search-wrapper">
         <div className="app-header__search">
-          <Search className="app-header__search-icon" />
+          <Search className="app-header__search-icon" aria-hidden="true" />
           <input
             type="text"
             className="app-header__search-input"
@@ -30,11 +30,11 @@ export function Header({ onCreateTicket }: HeaderProps) {
       {/* Actions */}
       <div className="app-header__actions">
         <div className="app-header__icon-group">
-          <button className="app-header__icon-btn">
-            <Bell />
+          <button className="app-header__icon-btn" aria-label="Notificaties">
+            <Bell aria-hidden="true" />
           </button>
-          <button className="app-header__icon-btn">
-            <LayoutGrid />
+          <button className="app-header__icon-btn" aria-label="App-menu">
+            <LayoutGrid aria-hidden="true" />
           </button>
         </div>
 
@@ -45,11 +45,11 @@ export function Header({ onCreateTicket }: HeaderProps) {
           </button>
         )}
 
-        <div className="app-header__avatar">
-          <Avatar size="sm">
+        <button className="app-header__avatar" aria-label="Gebruikersprofiel">
+          <Avatar size="sm" aria-hidden="true">
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
-        </div>
+        </button>
       </div>
     </header>
   )

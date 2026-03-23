@@ -32,6 +32,9 @@ export default function RootLayout({
   return (
     <html lang="nl" className={`dark ${inter.variable} ${manrope.variable}`}>
       <body>
+        <a href="#main-content" className="skip-to-content">
+          Sla navigatie over
+        </a>
         <QueryProvider>
           <AuthProvider>
             <OrganizationProvider>
