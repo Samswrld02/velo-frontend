@@ -317,27 +317,6 @@ export interface CrmActivity {
   updated_at: string;
 }
 
-export interface CronJob {
-  id: string;
-  name: string;
-  function_name: string;
-  interval_minutes: number;
-  is_active: boolean;
-  last_run_at: string | null;
-  next_run_at: string | null;
-}
-
-export interface CronExecutionLog {
-  id: string;
-  job_id: string;
-  started_at: string;
-  completed_at: string | null;
-  status: "running" | "success" | "failed";
-  records_processed: number | null;
-  error_message: string | null;
-  execution_time_ms: number | null;
-}
-
 export interface ActivityLog {
   id: string;
   action: string;
