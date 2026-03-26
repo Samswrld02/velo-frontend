@@ -5,6 +5,7 @@ import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { Card } from "@/components/ui/card";
 import { AlertTriangle, Calendar, User } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { CrmDeal } from "@/api/types";
 
 interface DealCardProps {
@@ -38,9 +39,10 @@ export function DealCard({ deal, onDealClick }: DealCardProps) {
       {...listeners}
       {...attributes}
       onClick={handleClick}
-      className={`deal-card${
-        deal.is_rotting ? " deal-card--rotting" : ""
-      }${isDragging ? " deal-card--dragging" : ""}`}
+      className={cn("deal-card", {
+        "deal-card--rotting": deal.is_rotting,
+        "deal-card--dragging": isDragging,
+      })}
     >
       <div className="deal-card__header">
         <p className="deal-card__title">
