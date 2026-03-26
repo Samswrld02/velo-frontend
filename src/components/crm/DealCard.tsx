@@ -51,6 +51,13 @@ export function DealCard({ deal, onDealClick }: DealCardProps) {
         )}
       </div>
 
+      {deal.is_rotting && deal.days_since_activity != null && (
+        <div className="deal-card__cooling-badge">
+          <AlertTriangle className="icon icon--xs" />
+          <span>Deal koelt af — laatste activiteit {deal.days_since_activity} dagen geleden</span>
+        </div>
+      )}
+
       {deal.contact?.name && (
         <div className="deal-card__contact">
           <User className="icon icon--xs" />

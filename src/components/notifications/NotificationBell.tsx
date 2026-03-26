@@ -30,6 +30,7 @@ const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   new_reply: "Nieuw antwoord",
   sla_breached: "SLA geschonden",
   sla_warning: "SLA dreigt te verlopen",
+  deal_rot: "Deal koelt af",
 };
 
 export function NotificationBell() {
@@ -180,7 +181,9 @@ export function NotificationBell() {
       if (!notification.is_read) {
         markReadMutation.mutate(notification.id);
       }
-      if (notification.ticket_id) {
+      if (notification.type === "deal_rot") {
+        router.push("/crm");
+      } else if (notification.ticket_id) {
         router.push(`/tickets/${notification.ticket_id}`);
       }
     },
@@ -281,7 +284,7 @@ export function NotificationBell() {
                   </div>
                   {notification.subject && (
                     <p className="notification-item__subject">
-                      {notification.ticket_number
+                      {notification.type !== "deal_rot" && notification.ticket_number
                         ? `#${notification.ticket_number} — `
                         : ""}
                       {notification.subject}
