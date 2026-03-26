@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, X, Check } from "lucide-react";
+import { Search, X, Check, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface AssigneeOption {
@@ -35,6 +35,8 @@ interface TicketFiltersProps {
   onAssigneeFilterChange: (value: string) => void;
   assigneeOptions: AssigneeOption[];
   currentUserId: string | null;
+  myQueueActive: boolean;
+  onMyQueueToggle: () => void;
 }
 
 const statusOptions = [
@@ -63,6 +65,8 @@ export function TicketFilters({
   onAssigneeFilterChange,
   assigneeOptions,
   currentUserId,
+  myQueueActive,
+  onMyQueueToggle,
 }: TicketFiltersProps) {
   const handleStatusToggle = useCallback(
     (status: string) => {
@@ -98,6 +102,19 @@ export function TicketFilters({
 
   return (
     <div className="ticket-filters">
+      <button
+        type="button"
+        className={cn(
+          "ticket-filters__queue-toggle",
+          myQueueActive && "ticket-filters__queue-toggle--active",
+        )}
+        onClick={onMyQueueToggle}
+        title={myQueueActive ? "Alle tickets tonen" : "Mijn wachtrij tonen"}
+      >
+        <User className="icon icon--sm" />
+        <span>{myQueueActive ? "Mijn wachtrij" : "Alle tickets"}</span>
+      </button>
+
       <div className="ticket-filters__search">
         <Search className="ticket-filters__search-icon icon icon--sm" />
         <Input
@@ -108,11 +125,12 @@ export function TicketFilters({
         />
       </div>
 
-      <Select value={assigneeFilter} onValueChange={(val) => { if (val !== null) onAssigneeFilterChange(val); }}>
+      <Select value={assigneeFilter} onValueChange={(val) => { if (val !== null) onAssigneeFilterChange(val); }} disabled={myQueueActive}>
         <SelectTrigger
           className={cn(
             "ticket-filters__assignee-select",
             isFiltered && "ticket-filters__assignee-select--active",
+            myQueueActive && "ticket-filters__assignee-select--disabled",
           )}
         >
           <div className="row row--gap-2">
