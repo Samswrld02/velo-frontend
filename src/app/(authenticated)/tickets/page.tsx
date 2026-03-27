@@ -59,6 +59,7 @@ export default function TicketsPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showMergeDialog, setShowMergeDialog] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [myQueueActive, setMyQueueActive] = useState(true);
 
   const initializedOrgIdRef = useRef<string | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -196,19 +197,24 @@ export default function TicketsPage() {
     [profiles],
   );
 
+  const effectiveAssigneeId = myQueueActive && user?.id ? user.id : undefined;
+  const effectiveSort = myQueueActive ? "-sla_deadline" : "-created_at";
+
   const ticketParams = useMemo(() => {
-    const params: Parameters<typeof getTickets>[0] = { sort: "-created_at", page, per_page: 25 };
+    const params: Parameters<typeof getTickets>[0] = { sort: effectiveSort, page, per_page: 25 };
     if (selectedInboxId && selectedInboxId !== "all") params.inbox_id = selectedInboxId;
     if (statusFilter.length > 0) params.status = statusFilter;
     if (priorityFilter.length > 0) params.priority = priorityFilter;
     if (debouncedSearch) params.search = debouncedSearch;
-    if (assigneeFilter === "mine" && user?.id) {
+    if (effectiveAssigneeId) {
+      params.assignee_id = effectiveAssigneeId;
+    } else if (assigneeFilter === "mine" && user?.id) {
       params.assignee_id = user.id;
     } else if (assigneeFilter !== "all" && assigneeFilter !== "mine") {
       params.assignee_id = assigneeFilter;
     }
     return params;
-  }, [selectedInboxId, statusFilter, priorityFilter, debouncedSearch, assigneeFilter, user?.id, page]);
+  }, [selectedInboxId, statusFilter, priorityFilter, debouncedSearch, assigneeFilter, user?.id, page, effectiveAssigneeId, effectiveSort]);
 
   const { data: ticketsData, isLoading: ticketsLoading, error: ticketsError } = useQuery({
     queryKey: ["tickets", ticketParams],
@@ -247,9 +253,14 @@ export default function TicketsPage() {
   const handlePriorityChange = useCallback((priorities: string[]) => { setPriorityFilter(priorities); setPage(1); }, []);
   const handleAssigneeChange = useCallback((value: string) => { setAssigneeFilter(value); setPage(1); }, []);
   const handleSearchChange = useCallback((value: string) => { setSearchInput(value); setPage(1); }, []);
-  const hasActiveFilters = debouncedSearch !== "" || statusFilter.length > 0 || priorityFilter.length > 0 || assigneeFilter !== "all";
+  const hasActiveFilters = debouncedSearch !== "" || statusFilter.length > 0 || priorityFilter.length > 0 || assigneeFilter !== "all" || myQueueActive;
 
   const handleCreateTicket = useCallback(() => { setShowNewTicket(true); }, []);
+
+  const handleMyQueueToggle = useCallback(() => {
+    setMyQueueActive((prev) => !prev);
+    setPage(1);
+  }, []);
 
   const handleClearFilters = useCallback(() => {
     setSearchInput("");
@@ -257,6 +268,7 @@ export default function TicketsPage() {
     setStatusFilter([]);
     setPriorityFilter([]);
     setAssigneeFilter("all");
+    setMyQueueActive(false);
     setPage(1);
   }, []);
 
@@ -441,6 +453,8 @@ export default function TicketsPage() {
             onAssigneeFilterChange={handleAssigneeChange}
             assigneeOptions={assigneeOptions}
             currentUserId={user?.id ?? null}
+            myQueueActive={myQueueActive}
+            onMyQueueToggle={handleMyQueueToggle}
           />
           <button
             className="tickets-page__action-btn"
