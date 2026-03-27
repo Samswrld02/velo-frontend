@@ -226,7 +226,8 @@ export function TicketList({
               onClick={handleHeaderCheckboxClick}
             >
               <Checkbox
-                checked={allSelected ? true : someSelected ? "mixed" : false}
+                checked={allSelected || someSelected}
+                indeterminate={someSelected && !allSelected}
               />
             </th>
             <th className="ticket-table__th">Ticket ID</th>

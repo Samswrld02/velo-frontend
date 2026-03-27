@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo } from "react";
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, EditorContent, type AnyExtension } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -56,9 +56,9 @@ export function RichTextEditor({
   const collaborative = !!ydoc;
 
   const extensions = useMemo(() => {
-    const base = [
+    const base: AnyExtension[] = [
       // Disable built-in history in collaboration mode — Yjs handles undo/redo
-      StarterKit.configure(collaborative ? { history: false } : {}),
+      StarterKit.configure(collaborative ? { undoRedo: false } : {}),
       Link.configure({ openOnClick: false }),
       Placeholder.configure({ placeholder }),
     ];

@@ -172,7 +172,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
     return () => {
       setPresenceChannel(null);
-      echo.leave(`ticket.${id}`);
+      echo?.leave(`ticket.${id}`);
       if (justSentTimeoutRef.current) {
         clearTimeout(justSentTimeoutRef.current);
         justSentTimeoutRef.current = null;

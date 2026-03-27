@@ -34,7 +34,7 @@ export default function SettingsPage() {
   const searchParams = useSearchParams()
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const tab = searchParams.get("tab")
-    return (tab && TAB_PARAM_MAP[tab]) ?? "profiel"
+    return (tab ? TAB_PARAM_MAP[tab] : undefined) ?? "profiel"
   })
 
   // Profile form state
