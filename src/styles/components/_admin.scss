@@ -565,5 +565,56 @@
     &:last-child {
       border-bottom: none;
     }
+
+    &--selectable {
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      text-align: left;
+
+      &:hover {
+        background: var(--color-muted);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__name {
+    font-weight: 500;
+  }
+
+  &__email {
+    font-size: var(--text-xs);
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-1);
+    justify-content: center;
+  }
+}
+
+.input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  &__icon {
+    position: absolute;
+    left: var(--space-2);
+    pointer-events: none;
+    color: var(--color-muted-foreground);
+  }
+
+  .input {
+    padding-left: var(--space-7);
   }
 }

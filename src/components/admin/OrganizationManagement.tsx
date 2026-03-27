@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo, type ChangeEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Upload, UserPlus, UserMinus } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, UserPlus, UserMinus, Search, Loader2 } from "lucide-react";
 import {
   getAdminOrganizations,
   createAdminOrganization,
@@ -53,7 +53,9 @@ export function OrganizationManagement() {
   const [editOrg, setEditOrg] = useState<Organization | null>(null);
   const [deleteOrg, setDeleteOrg] = useState<Organization | null>(null);
   const [usersOrg, setUsersOrg] = useState<Organization | null>(null);
-  const [addUserEmail, setAddUserEmail] = useState("");
+  const [userSearch, setUserSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [logoOrgId, setLogoOrgId] = useState<string | null>(null);
 
@@ -77,12 +79,12 @@ export function OrganizationManagement() {
     staleTime: 60_000,
   });
 
-  // Fetch all users to allow adding users by email lookup
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", 1],
-    queryFn: () => getAdminUsers(1),
-    staleTime: 60_000,
-    enabled: usersOrg !== null,
+  // Search users by name/email with debounced server query
+  const { data: searchResults, isFetching: isSearching } = useQuery({
+    queryKey: ["admin", "users", "search", debouncedSearch],
+    queryFn: () => getAdminUsers(1, 25, debouncedSearch),
+    staleTime: 30_000,
+    enabled: usersOrg !== null && debouncedSearch.length >= 2,
   });
 
   // Fetch org-specific members
@@ -92,6 +94,16 @@ export function OrganizationManagement() {
     staleTime: 60_000,
     enabled: usersOrg !== null,
   });
+
+  const orgMemberIds = useMemo(
+    () => new Set((orgMembers ?? []).map((u: User) => u.id)),
+    [orgMembers],
+  );
+
+  const filteredSearchResults = useMemo(() => {
+    if (!searchResults?.data) return [];
+    return searchResults.data.filter((u) => !orgMemberIds.has(u.id));
+  }, [searchResults, orgMemberIds]);
 
   const createMutation = useMutation({
     mutationFn: (input: AdminOrgInput) => createAdminOrganization(input),
@@ -152,7 +164,8 @@ export function OrganizationManagement() {
       if (usersOrg) {
         queryClient.invalidateQueries({ queryKey: ["admin", "organizations", usersOrg.id, "users"] });
       }
-      setAddUserEmail("");
+      setUserSearch("");
+      setDebouncedSearch("");
     },
     onError: () => {
       toast.error("Kon gebruiker niet toevoegen.");
@@ -260,25 +273,33 @@ export function OrganizationManagement() {
 
   const handleUsersOpen = useCallback((org: Organization) => {
     setUsersOrg(org);
-    setAddUserEmail("");
+    setUserSearch("");
+    setDebouncedSearch("");
   }, []);
 
   const handleUsersClose = useCallback((open: boolean) => {
     if (!open) setUsersOrg(null);
   }, []);
 
-  const handleAddUser = useCallback(() => {
-    if (!usersOrg || !addUserEmail.trim()) return;
-    const allUsers = usersData?.data ?? [];
-    const matchedUser = allUsers.find(
-      (u) => u.email.toLowerCase() === addUserEmail.trim().toLowerCase(),
-    );
-    if (!matchedUser) {
-      toast.error("Gebruiker niet gevonden.");
-      return;
-    }
-    addUserMutation.mutate({ orgId: usersOrg.id, userId: matchedUser.id });
-  }, [usersOrg, addUserEmail, usersData, addUserMutation]);
+  const handleUserSearchChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setUserSearch(value);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        setDebouncedSearch(value.trim());
+      }, 300);
+    },
+    [],
+  );
+
+  const handleSelectUser = useCallback(
+    (userId: string) => {
+      if (!usersOrg) return;
+      addUserMutation.mutate({ orgId: usersOrg.id, userId });
+    },
+    [usersOrg, addUserMutation],
+  );
 
   const handleRemoveUser = useCallback(
     (userId: string) => {
@@ -338,11 +359,6 @@ export function OrganizationManagement() {
     (e: React.ChangeEvent<HTMLInputElement>) => setEditExternalRef(e.target.value),
     [],
   );
-  const handleAddUserEmailChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setAddUserEmail(e.target.value),
-    [],
-  );
-
   const orgs = data?.data ?? [];
   const meta = data?.meta;
 
@@ -614,47 +630,79 @@ export function OrganizationManagement() {
             </DialogTitle>
           </DialogHeader>
           <div className="stack stack--gap-4 dialog-body">
-            <div className="row row--gap-2">
-              <Input
-                placeholder="Email van gebruiker..."
-                value={addUserEmail}
-                onChange={handleAddUserEmailChange}
-              />
-              <Button
-                size="sm"
-                onClick={handleAddUser}
-                disabled={addUserMutation.isPending || !addUserEmail.trim()}
-              >
-                <UserPlus className="icon icon--sm" />
-                Toevoegen
-              </Button>
-            </div>
-            <div className="text-muted">
-              Voer het e-mailadres in van een bestaande gebruiker om deze aan de
-              organisatie toe te voegen.
-            </div>
-            {orgMembers && orgMembers.length > 0 && (
-              <div className="user-list user-list--scrollable">
-                {orgMembers.map((user: User) => (
-                  <div
-                    key={user.id}
-                    className="user-list__item"
-                  >
-                    <span>
-                      {user.name} ({user.email})
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Verwijderen uit organisatie"
-                      onClick={() => handleRemoveUser(user.id)}
-                      disabled={removeUserMutation.isPending}
-                    >
-                      <UserMinus className="icon icon--sm" />
-                    </Button>
-                  </div>
-                ))}
+            <div className="stack stack--gap-2">
+              <div className="input-group">
+                <Search className="icon icon--sm input-group__icon" />
+                <Input
+                  placeholder="Zoek op naam of e-mail..."
+                  value={userSearch}
+                  onChange={handleUserSearchChange}
+                />
               </div>
+              {debouncedSearch.length >= 2 && (
+                <div className="user-list user-list--scrollable">
+                  {isSearching ? (
+                    <div className="user-list__empty">
+                      <Loader2 className="icon icon--sm icon--spin" />
+                      <span className="text-muted">Zoeken...</span>
+                    </div>
+                  ) : filteredSearchResults.length === 0 ? (
+                    <p className="user-list__empty text-muted">
+                      Geen gebruikers gevonden.
+                    </p>
+                  ) : (
+                    filteredSearchResults.map((user) => (
+                      <button
+                        key={user.id}
+                        type="button"
+                        className="user-list__item user-list__item--selectable"
+                        onClick={() => handleSelectUser(user.id)}
+                        disabled={addUserMutation.isPending}
+                      >
+                        <div>
+                          <div className="user-list__name">{user.name}</div>
+                          <div className="user-list__email text-muted">{user.email}</div>
+                        </div>
+                        <UserPlus className="icon icon--sm text-muted" />
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+              {debouncedSearch.length < 2 && userSearch.length > 0 && (
+                <p className="text-muted">Typ minimaal 2 tekens om te zoeken.</p>
+              )}
+            </div>
+
+            {orgMembers && orgMembers.length > 0 && (
+              <>
+                <hr className="separator" />
+                <div className="stack stack--gap-2">
+                  <h4 className="text-muted">Huidige leden</h4>
+                  <div className="user-list user-list--scrollable">
+                    {orgMembers.map((user: User) => (
+                      <div
+                        key={user.id}
+                        className="user-list__item"
+                      >
+                        <div>
+                          <div className="user-list__name">{user.name}</div>
+                          <div className="user-list__email text-muted">{user.email}</div>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          title="Verwijderen uit organisatie"
+                          onClick={() => handleRemoveUser(user.id)}
+                          disabled={removeUserMutation.isPending}
+                        >
+                          <UserMinus className="icon icon--sm" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
             )}
           </div>
         </DialogContent>
