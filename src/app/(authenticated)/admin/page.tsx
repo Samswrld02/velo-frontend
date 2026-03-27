@@ -11,10 +11,8 @@ import {
   MessageSquare,
   LayoutGrid,
   Clock,
-  Timer,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { CronMonitor } from "@/components/admin/CronMonitor";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { OrganizationManagement } from "@/components/admin/OrganizationManagement";
 import { InboxManagement } from "@/components/admin/InboxManagement";
@@ -41,7 +39,6 @@ const NAV_ITEMS: NavItem[] = [
   { value: "discord", label: "Discord", icon: MessageSquare },
   { value: "trello", label: "Trello", icon: LayoutGrid },
   { value: "sla", label: "SLA", icon: Clock },
-  { value: "cron", label: "Cronjobs", icon: Timer },
 ];
 
 type SectionValue = (typeof NAV_ITEMS)[number]["value"];
@@ -66,8 +63,6 @@ function SectionContent({ value }: { value: SectionValue }) {
       return <TrelloCommandsManager />;
     case "sla":
       return <SlaPolicyManager />;
-    case "cron":
-      return <CronMonitor />;
   }
 }
 
