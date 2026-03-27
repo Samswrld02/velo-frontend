@@ -337,6 +337,9 @@ export interface DashboardStats {
   avg_resolution_time_hours: number | null;
   this_week_count: number;
   sla_breached_count: number;
+  sla_breaching_soon_count: number;
+  sla_compliance_rate: number | null;
+  sla_projected_compliance_rate: number | null;
 }
 
 export interface DashboardTrendPoint {

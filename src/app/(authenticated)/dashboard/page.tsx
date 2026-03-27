@@ -257,6 +257,14 @@ export default function DashboardPage() {
     ? ((stats?.sla_breached_count ?? 0) / totalTickets * 100).toFixed(1)
     : "0.0";
 
+  const slaBreachingSoon = stats?.sla_breaching_soon_count ?? 0;
+  const slaComplianceRate = stats?.sla_compliance_rate;
+  const slaProjectedRate = stats?.sla_projected_compliance_rate;
+  const complianceDrop = slaComplianceRate != null && slaProjectedRate != null
+    ? Math.round((slaComplianceRate - slaProjectedRate) * 10) / 10
+    : null;
+  const showLossAversion = slaBreachingSoon > 0 && complianceDrop != null && complianceDrop > 0;
+
   return (
     <div className="dash-page">
       <div className="dash">
@@ -267,6 +275,26 @@ export default function DashboardPage() {
             Overzicht van alle tickets en statistieken
           </p>
         </div>
+
+        {/* Loss-Aversion SLA Warning */}
+        {showLossAversion && (
+          <section className="dash__loss-aversion">
+            <div className="dash__loss-aversion-icon">
+              <AlertTriangle className="dash__loss-aversion-icon-svg" />
+            </div>
+            <div className="dash__loss-aversion-body">
+              <h3 className="dash__loss-aversion-title">
+                {slaBreachingSoon} {slaBreachingSoon === 1 ? "ticket dreigt" : "tickets dreigen"} de SLA te overschrijden
+              </h3>
+              <p className="dash__loss-aversion-desc">
+                Zonder actie daalt je SLA-nalevingspercentage van{" "}
+                <strong>{slaComplianceRate}%</strong> naar{" "}
+                <strong>{slaProjectedRate}%</strong>{" "}
+                (−{complianceDrop} procentpunt) binnen 2 uur.
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* Bento Grid */}
         <div className="dash__grid">
