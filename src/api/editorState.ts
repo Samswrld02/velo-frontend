@@ -20,7 +20,7 @@ export async function updateEditorState(
   type: "reply" | "note",
   state: string,
 ): Promise<EditorStateResponse> {
-  const { data } = await api.put(
+  const { data } = await api.patch(
     `/tickets/${ticketId}/editor-state/${type}`,
     { state },
   );
