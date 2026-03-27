@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useCallback, useEffect } from "react"
+import { useSearchParams } from "next/navigation"
 import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { User, Mail, Bell, Shield } from "lucide-react"
@@ -16,6 +17,12 @@ import { getInitials } from "@/lib/utils"
 
 type Tab = "profiel" | "handtekening" | "meldingen"
 
+const TAB_PARAM_MAP: Record<string, Tab> = {
+  notifications: "meldingen",
+  profile: "profiel",
+  signature: "handtekening",
+}
+
 const NAV_ITEMS: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: "profiel", label: "Profiel", icon: User },
   { key: "handtekening", label: "E-mailhandtekening", icon: Mail },
@@ -24,7 +31,11 @@ const NAV_ITEMS: { key: Tab; label: string; icon: React.ElementType }[] = [
 
 export default function SettingsPage() {
   const { user, isAdmin, setUser } = useAuth()
-  const [activeTab, setActiveTab] = useState<Tab>("profiel")
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    const tab = searchParams.get("tab")
+    return (tab && TAB_PARAM_MAP[tab]) ?? "profiel"
+  })
 
   // Profile form state
   const [name, setName] = useState(user?.name ?? "")
@@ -45,6 +56,9 @@ export default function SettingsPage() {
   const [notifClosed, setNotifClosed] = useState(
     () => (user?.preferences?.notifications as Record<string, boolean> | undefined)?.ticket_closed ?? true,
   )
+  const [notifSlaWarning, setNotifSlaWarning] = useState(
+    () => (user?.preferences?.notifications as Record<string, boolean> | undefined)?.sla_warning ?? true,
+  )
 
   // Sync local state when user data changes
   useEffect(() => {
@@ -56,6 +70,7 @@ export default function SettingsPage() {
       setNotifReply(notifs?.ticket_reply ?? true)
       setNotifAssigned(notifs?.ticket_assigned ?? true)
       setNotifClosed(notifs?.ticket_closed ?? true)
+      setNotifSlaWarning(notifs?.sla_warning ?? true)
     }
   }, [user])
 
@@ -89,10 +104,11 @@ export default function SettingsPage() {
           ticket_reply: notifReply,
           ticket_assigned: notifAssigned,
           ticket_closed: notifClosed,
+          sla_warning: notifSlaWarning,
         },
       },
     })
-  }, [notifNewTicket, notifReply, notifAssigned, notifClosed, user?.preferences, profileMutation])
+  }, [notifNewTicket, notifReply, notifAssigned, notifClosed, notifSlaWarning, user?.preferences, profileMutation])
 
   const handleSignatureChange = useCallback((html: string) => {
     setSignature(html)
@@ -284,6 +300,19 @@ export default function SettingsPage() {
                     <Switch
                       checked={notifClosed}
                       onCheckedChange={setNotifClosed}
+                    />
+                  </div>
+
+                  <div className="settings__pref-row">
+                    <div className="settings__pref-info">
+                      <span className="settings__pref-label">SLA-waarschuwing</span>
+                      <span className="settings__pref-description">
+                        Ontvang een melding wanneer een ticket de SLA-deadline nadert.
+                      </span>
+                    </div>
+                    <Switch
+                      checked={notifSlaWarning}
+                      onCheckedChange={setNotifSlaWarning}
                     />
                   </div>
 
