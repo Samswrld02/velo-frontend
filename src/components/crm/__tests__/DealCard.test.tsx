@@ -72,7 +72,7 @@ describe("DealCard", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("does not show cooling badge when days_since_activity is null", () => {
+  it("shows fallback cooling badge when days_since_activity is null", () => {
     const rottingNoDays: CrmDeal = {
       ...baseDeal,
       is_rotting: true,
@@ -82,8 +82,8 @@ describe("DealCard", () => {
     render(<DealCard deal={rottingNoDays} onDealClick={vi.fn()} />);
 
     expect(
-      screen.queryByText(/Deal koelt af/),
-    ).not.toBeInTheDocument();
+      screen.getByText("Deal koelt af — geen recente activiteit"),
+    ).toBeInTheDocument();
   });
 
   it("applies rotting modifier class when deal is rotting", () => {
