@@ -21,10 +21,10 @@ function GmailCallbackContent() {
 
   const exchange = useCallback(async () => {
     const code = searchParams.get("code");
-    const state = searchParams.get("state"); // inbox_id
+    const rawState = searchParams.get("state");
     const error = searchParams.get("error");
 
-    if (error || !code || !state) {
+    if (error || !code || !rawState) {
       setStatus("error");
       setErrorMessage(
         error
@@ -34,10 +34,16 @@ function GmailCallbackContent() {
       return;
     }
 
+    // state is "inboxId:orgId" — restore the org context for the API call
+    const [inboxId, orgId] = rawState.split(":");
+    if (orgId) {
+      localStorage.setItem("currentOrganizationId", orgId);
+    }
+
     try {
       await api.post("/gmail/oauth/exchange", {
         code,
-        inbox_id: state,
+        inbox_id: inboxId,
         redirect_uri: `${window.location.origin}/gmail-callback`,
       });
       setStatus("success");

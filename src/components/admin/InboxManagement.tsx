@@ -278,7 +278,7 @@ export function InboxManagement() {
       scope,
       access_type: "offline",
       prompt: "consent",
-      state: inboxId,
+      state: `${inboxId}:${localStorage.getItem("currentOrganizationId") ?? ""}`,
     });
 
     window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;

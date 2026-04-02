@@ -64,7 +64,7 @@ export default function IntegrationsPage() {
         ].join(" "),
         access_type: "offline",
         prompt: "consent",
-        state: inbox.id,
+        state: `${inbox.id}:${localStorage.getItem("currentOrganizationId") ?? ""}`,
       });
 
       window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params}`;
