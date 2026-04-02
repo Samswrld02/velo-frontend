@@ -39,6 +39,38 @@
   color: var(--color-muted-foreground);
 }
 
+// --- App Shell Skeleton ---
+.app-shell__skel-sidebar {
+  border-right: 1px solid var(--color-border-subtle);
+  background: var(--glass-bg-subtle);
+  padding: var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.app-shell__skel-logo       { height: 2rem; width: 70%; }
+.app-shell__skel-nav-item   { height: 2.25rem; width: 100%; }
+
+.app-shell__skel-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.app-shell__skel-search     { height: 2rem; width: 14rem; }
+.app-shell__skel-avatar     { height: 2rem; width: 2rem; border-radius: var(--radius-full); }
+
+.app-shell__skel-content-row {
+  height: 4rem;
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+
 // --- Global accent glows (fixed, decorative) ---
 .app-shell::after,
 .app-shell::before {
