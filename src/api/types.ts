@@ -19,7 +19,7 @@ export interface Organization {
   phone: string | null;
   address: string | null;
   logo_url: string | null;
-  brand_colors: { primary: string; secondary: string };
+  brand_colors: { primary: string; secondary?: string | null } | null;
   discord_critical_role_id: string | null;
   default_email_template_id: string | null;
   has_trello_token: boolean;

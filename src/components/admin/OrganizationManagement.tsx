@@ -65,6 +65,7 @@ export function OrganizationManagement() {
   const [createPhone, setCreatePhone] = useState("");
   const [createAddress, setCreateAddress] = useState("");
   const [createExternalRef, setCreateExternalRef] = useState("");
+  const [createBrandColor, setCreateBrandColor] = useState("");
 
   // Edit form
   const [editName, setEditName] = useState("");
@@ -72,6 +73,7 @@ export function OrganizationManagement() {
   const [editPhone, setEditPhone] = useState("");
   const [editAddress, setEditAddress] = useState("");
   const [editExternalRef, setEditExternalRef] = useState("");
+  const [editBrandColor, setEditBrandColor] = useState("");
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "organizations", page],
@@ -193,6 +195,7 @@ export function OrganizationManagement() {
     setCreatePhone("");
     setCreateAddress("");
     setCreateExternalRef("");
+    setCreateBrandColor("");
   }, []);
 
   const handleCreateOpen = useCallback(() => {
@@ -211,8 +214,9 @@ export function OrganizationManagement() {
       phone: createPhone || null,
       address: createAddress || null,
       external_ref: createExternalRef || null,
+      brand_colors: createBrandColor ? { primary: createBrandColor } : undefined,
     });
-  }, [createMutation, createName, createEmail, createPhone, createAddress, createExternalRef]);
+  }, [createMutation, createName, createEmail, createPhone, createAddress, createExternalRef, createBrandColor]);
 
   const handleEditOpen = useCallback((org: Organization) => {
     setEditName(org.name);
@@ -220,6 +224,7 @@ export function OrganizationManagement() {
     setEditPhone(org.phone ?? "");
     setEditAddress(org.address ?? "");
     setEditExternalRef(org.external_ref ?? "");
+    setEditBrandColor(org.brand_colors?.primary ?? "");
     setEditOrg(org);
   }, []);
 
@@ -237,9 +242,10 @@ export function OrganizationManagement() {
         phone: editPhone || null,
         address: editAddress || null,
         external_ref: editExternalRef || null,
+        brand_colors: editBrandColor ? { primary: editBrandColor } : undefined,
       },
     });
-  }, [updateMutation, editOrg, editName, editEmail, editPhone, editAddress, editExternalRef]);
+  }, [updateMutation, editOrg, editName, editEmail, editPhone, editAddress, editExternalRef, editBrandColor]);
 
   const handleDeleteOpen = useCallback((org: Organization) => {
     setDeleteOrg(org);
@@ -339,6 +345,10 @@ export function OrganizationManagement() {
     (e: React.ChangeEvent<HTMLInputElement>) => setCreateExternalRef(e.target.value),
     [],
   );
+  const handleCreateBrandColorChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => setCreateBrandColor(e.target.value),
+    [],
+  );
   const handleEditNameChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => setEditName(e.target.value),
     [],
@@ -357,6 +367,10 @@ export function OrganizationManagement() {
   );
   const handleEditExternalRefChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => setEditExternalRef(e.target.value),
+    [],
+  );
+  const handleEditBrandColorChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => setEditBrandColor(e.target.value),
     [],
   );
   const orgs = data?.data ?? [];
@@ -549,6 +563,22 @@ export function OrganizationManagement() {
                 onChange={handleCreateExternalRefChange}
               />
             </div>
+            <div className="form-field">
+              <Label htmlFor="org-create-brand-color">Merkkleur</Label>
+              <div className="row row--gap-2 row--center">
+                <input
+                  type="color"
+                  value={createBrandColor || "#4e45e4"}
+                  onChange={handleCreateBrandColorChange}
+                />
+                <Input
+                  id="org-create-brand-color"
+                  value={createBrandColor}
+                  onChange={handleCreateBrandColorChange}
+                  placeholder="#4e45e4"
+                />
+              </div>
+            </div>
           </div>
           <DialogFooter>
             <Button
@@ -608,6 +638,22 @@ export function OrganizationManagement() {
                 value={editExternalRef}
                 onChange={handleEditExternalRefChange}
               />
+            </div>
+            <div className="form-field">
+              <Label htmlFor="org-edit-brand-color">Merkkleur</Label>
+              <div className="row row--gap-2 row--center">
+                <input
+                  type="color"
+                  value={editBrandColor || "#4e45e4"}
+                  onChange={handleEditBrandColorChange}
+                />
+                <Input
+                  id="org-edit-brand-color"
+                  value={editBrandColor}
+                  onChange={handleEditBrandColorChange}
+                  placeholder="#4e45e4"
+                />
+              </div>
             </div>
           </div>
           <DialogFooter>

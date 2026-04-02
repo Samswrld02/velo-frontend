@@ -70,7 +70,7 @@ export interface AdminOrgInput {
   phone?: string | null;
   address?: string | null;
   external_ref?: string | null;
-  brand_colors?: { primary: string; secondary: string };
+  brand_colors?: { primary: string; secondary?: string };
   default_email_template_id?: string | null;
   discord_critical_role_id?: string | null;
 }
