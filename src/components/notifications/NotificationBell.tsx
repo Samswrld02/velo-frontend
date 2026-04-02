@@ -23,6 +23,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 
 const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   new_ticket: "Nieuw ticket",
@@ -32,7 +33,7 @@ const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   sla_warning: "SLA dreigt te verlopen",
 };
 
-export function NotificationBell() {
+export function NotificationBell({ className }: { className?: string }) {
   const { currentOrganization } = useOrganization();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -214,7 +215,7 @@ export function NotificationBell() {
           <button
             type="button"
             aria-label="Meldingen"
-            className="notification-bell"
+            className={cn("notification-bell", className)}
             onClick={handleTriggerClick}
           />
         }

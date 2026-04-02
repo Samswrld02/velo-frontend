@@ -166,6 +166,10 @@
     padding: var(--space-4) var(--space-2) 0;
     border-top: 1px solid var(--color-border-subtle);
     margin-top: var(--space-2);
+
+    .notification-bell {
+      width: 100%;
+    }
   }
 
   // --- User ---
