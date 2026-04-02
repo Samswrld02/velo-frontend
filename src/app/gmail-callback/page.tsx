@@ -43,10 +43,13 @@ function GmailCallbackContent() {
       setStatus("success");
       sessionStorage.removeItem("gmailCallbackReturnTo");
       setTimeout(() => router.push(returnTo), 2000);
-    } catch {
+    } catch (err: unknown) {
       setStatus("error");
+      const axiosMsg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message;
       setErrorMessage(
-        "Verbinding met Gmail mislukt. Probeer het opnieuw.",
+        axiosMsg ?? "Verbinding met Gmail mislukt. Probeer het opnieuw.",
       );
     }
   }, [searchParams, router, returnTo]);
