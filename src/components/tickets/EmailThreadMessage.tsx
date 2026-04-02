@@ -23,6 +23,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { TicketMessage, User, Contact } from "@/api/types";
@@ -77,6 +87,7 @@ export function EmailThreadMessage({
   onDelete,
 }: EmailThreadMessageProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const authorName = useMemo(() => getAuthorName(message), [message]);
   const authorEmail = useMemo(() => getAuthorEmail(message), [message]);
@@ -96,14 +107,23 @@ export function EmailThreadMessage({
   }, [onTrelloClick]);
 
   const handleDelete = useCallback(() => {
+    setShowDeleteConfirm(true);
+  }, []);
+
+  const handleDeleteConfirm = useCallback(() => {
     onDelete?.(message.id);
   }, [onDelete, message.id]);
+
+  const handleDeleteClose = useCallback((open: boolean) => {
+    if (!open) setShowDeleteConfirm(false);
+  }, []);
 
   const handleStopPropagation = useCallback((e: MouseEvent) => {
     e.stopPropagation();
   }, []);
 
   return (
+    <>
     <div
       className={cn(
         "email-message",
@@ -215,5 +235,24 @@ export function EmailThreadMessage({
         </div>
       )}
     </div>
+
+    <AlertDialog open={showDeleteConfirm} onOpenChange={handleDeleteClose}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Bericht verwijderen</AlertDialogTitle>
+          <AlertDialogDescription>
+            Weet je zeker dat je dit bericht wilt verwijderen? Dit kan niet
+            ongedaan worden gemaakt.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Annuleren</AlertDialogCancel>
+          <AlertDialogAction onClick={handleDeleteConfirm}>
+            Verwijderen
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
