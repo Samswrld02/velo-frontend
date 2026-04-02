@@ -49,18 +49,18 @@ function TestConsumer() {
   );
 }
 
-// Wrap with AuthProvider-like context that injects user
-const mockUser = { id: "user-1", name: "Test", email: "t@t.com", is_admin: false, email_signature: null, preferences: null, created_at: "", updated_at: "" };
+// Hoisted so vi.mock callback can access it (vi.mock is hoisted above const declarations)
+const { authState } = vi.hoisted(() => ({
+  authState: {
+    user: { id: "user-1", name: "Test", email: "t@t.com", is_admin: false, email_signature: null, preferences: null, created_at: "", updated_at: "" } as Record<string, unknown> | null,
+  },
+}));
 
 // We need to mock useAuth instead of using the real AuthProvider
-vi.mock("@/contexts/AuthContext", () => {
-  let currentUser: typeof mockUser | null = mockUser;
-  return {
-    useAuth: () => ({ user: currentUser, isAdmin: false, loading: false, login: vi.fn(), logout: vi.fn() }),
-    AuthProvider: ({ children }: { children: React.ReactNode }) => children,
-    __setUser: (u: typeof mockUser | null) => { currentUser = u; },
-  };
-});
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ user: authState.user, isAdmin: false, loading: false, login: vi.fn(), logout: vi.fn() }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 describe("hexToHSL", () => {
   it("converts black (#000000)", () => {
@@ -110,14 +110,14 @@ describe("OrganizationProvider", () => {
   beforeEach(() => {
     localStorage.clear();
     mockGetOrganizations.mockReset();
+    document.documentElement.style.removeProperty("--color-primary");
     // Reset user to logged in
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { __setUser } = require("@/contexts/AuthContext");
-    __setUser(mockUser);
+    authState.user = { id: "user-1", name: "Test", email: "t@t.com", is_admin: false, email_signature: null, preferences: null, created_at: "", updated_at: "" };
   });
 
   afterEach(() => {
     localStorage.clear();
+    document.documentElement.style.removeProperty("--color-primary");
   });
 
   it("shows loading state then resolves with organizations", async () => {
@@ -187,10 +187,8 @@ describe("OrganizationProvider", () => {
     });
 
     // Simulate logout by setting user to null
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { __setUser } = require("@/contexts/AuthContext");
     await act(async () => {
-      __setUser(null);
+      authState.user = null;
     });
 
     rerender(
@@ -237,5 +235,109 @@ describe("OrganizationProvider", () => {
       "useOrganization must be used within OrganizationProvider",
     );
     spy.mockRestore();
+  });
+
+  it("applies --color-primary from org brand_colors on mount", async () => {
+    const org = makeOrg({ brand_colors: { primary: "#e63946", secondary: "#1A1F2C" } });
+    mockGetOrganizations.mockResolvedValue([org]);
+
+    render(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading").textContent).toBe("false");
+    });
+    expect(
+      document.documentElement.style.getPropertyValue("--color-primary"),
+    ).toBe("#e63946");
+  });
+
+  it("updates --color-primary when switching organizations", async () => {
+    const org1 = makeOrg({ id: "org-1", name: "Red Org", brand_colors: { primary: "#e63946", secondary: "#000000" } });
+    const org2 = makeOrg({ id: "org-2", name: "Green Org", brand_colors: { primary: "#2a9d8f", secondary: "#000000" } });
+    mockGetOrganizations.mockResolvedValue([org1, org2]);
+
+    function SwitchConsumer() {
+      const { currentOrganization, organizations, setCurrentOrganization, loading } = useOrganization();
+      return (
+        <div>
+          <span data-testid="loading">{String(loading)}</span>
+          <span data-testid="current-org">{currentOrganization?.name ?? "none"}</span>
+          {organizations.map((org) => (
+            <button key={org.id} data-testid={`switch-${org.id}`} onClick={() => setCurrentOrganization(org)}>
+              {org.name}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    render(
+      <OrganizationProvider>
+        <SwitchConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading").textContent).toBe("false");
+    });
+    expect(document.documentElement.style.getPropertyValue("--color-primary")).toBe("#e63946");
+
+    await act(async () => {
+      screen.getByTestId("switch-org-2").click();
+    });
+
+    expect(document.documentElement.style.getPropertyValue("--color-primary")).toBe("#2a9d8f");
+  });
+
+  it("removes --color-primary on logout", async () => {
+    const org = makeOrg({ brand_colors: { primary: "#e63946", secondary: "#1A1F2C" } });
+    mockGetOrganizations.mockResolvedValue([org]);
+
+    const { rerender } = render(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("current-org").textContent).toBe("Test Org");
+    });
+    expect(document.documentElement.style.getPropertyValue("--color-primary")).toBe("#e63946");
+
+    // Simulate logout
+    await act(async () => {
+      authState.user = null;
+    });
+
+    rerender(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("current-org").textContent).toBe("none");
+    });
+    expect(document.documentElement.style.getPropertyValue("--color-primary")).toBe("");
+  });
+
+  it("does not set --color-primary when org has no brand_colors", async () => {
+    const org = makeOrg({ brand_colors: null as unknown as Organization["brand_colors"] });
+    mockGetOrganizations.mockResolvedValue([org]);
+
+    render(
+      <OrganizationProvider>
+        <TestConsumer />
+      </OrganizationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("loading").textContent).toBe("false");
+    });
+    expect(document.documentElement.style.getPropertyValue("--color-primary")).toBe("");
   });
 });

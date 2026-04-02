@@ -27,12 +27,13 @@
   --color-surface-variant: #e8e8f2;
 
   // Primary — Indigo (darker for white-base contrast)
+  // --color-primary is overridden at runtime by OrganizationContext for org accent colors
   --color-primary: #4e45e4;
-  --color-primary-hover: #3d35d0;
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 86%, black);
   --color-primary-foreground: #ffffff;
-  --color-primary-muted: rgba(78, 69, 228, 0.08);
-  --color-primary-dim: #645efb;
-  --color-primary-container: #e8e6ff;
+  --color-primary-muted: color-mix(in srgb, var(--color-primary) 8%, white);
+  --color-primary-dim: color-mix(in srgb, var(--color-primary) 80%, white);
+  --color-primary-container: color-mix(in srgb, var(--color-primary) 12%, white);
   --color-on-primary: #ffffff;
 
   // Secondary — Blue-violet
@@ -67,7 +68,7 @@
   --color-border: rgba(0, 0, 0, 0.10);
   --color-border-subtle: rgba(0, 0, 0, 0.05);
   --color-input: #e8e8f2;
-  --color-ring: rgba(78, 69, 228, 0.3);
+  --color-ring: color-mix(in srgb, var(--color-primary) 30%, transparent);
   --color-outline: #9090b0;
   --color-outline-variant: #c8c8e0;
 
@@ -201,7 +202,7 @@
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
   --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.18);
-  --shadow-glow: 0 0 20px rgba(78, 69, 228, 0.12);
+  --shadow-glow: 0 0 20px color-mix(in srgb, var(--color-primary) 12%, transparent);
   --shadow-glow-error: 0 0 8px rgba(211, 47, 74, 0.15);
 
   // ---------------------------------------------------------------------------
@@ -232,13 +233,13 @@
   --color-input-surface-focus: rgba(0, 0, 0, 0.05);
   --color-input-placeholder: rgba(0, 0, 0, 0.35);
 
-  // Primary opacity variants
-  --color-primary-bg-subtle: rgba(78, 69, 228, 0.04);
-  --color-primary-bg: rgba(78, 69, 228, 0.08);
+  // Primary opacity variants — derived from --color-primary
+  --color-primary-bg-subtle: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  --color-primary-bg: color-mix(in srgb, var(--color-primary) 8%, transparent);
 
-  // Primary border states
-  --color-primary-border: rgba(78, 69, 228, 0.15);
-  --color-primary-border-active: rgba(78, 69, 228, 0.25);
+  // Primary border states — derived from --color-primary
+  --color-primary-border: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  --color-primary-border-active: color-mix(in srgb, var(--color-primary) 25%, transparent);
 
   // Secondary muted
   --color-secondary-muted: rgba(61, 56, 192, 0.1);
@@ -311,6 +312,6 @@
   --gradient-ambient-2: none;
   --gradient-ambient-3: none;
 
-  // Signature gradient for CTAs
-  --gradient-primary: linear-gradient(135deg, #4e45e4, #3230b8);
+  // Signature gradient for CTAs — derived from --color-primary
+  --gradient-primary: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 85%, black));
 }
