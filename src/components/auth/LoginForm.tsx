@@ -88,9 +88,9 @@ export function LoginForm() {
             type="button"
             className="login-form__toggle-password"
             onClick={() => setShowPassword(!showPassword)}
-            tabIndex={-1}
+            aria-label={showPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
           >
-            {showPassword ? <Eye /> : <EyeOff />}
+            {showPassword ? <Eye aria-hidden={true} /> : <EyeOff aria-hidden={true} />}
           </button>
         </div>
       </div>
