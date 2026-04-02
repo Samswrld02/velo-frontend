@@ -74,14 +74,11 @@ export function OrganizationProvider({
   const [loading, setLoading] = useState(true);
 
   const applyBrandColors = useCallback((org: Organization) => {
-    if (org.brand_colors) {
-      const root = document.documentElement;
-      const primaryHSL = hexToHSL(org.brand_colors.primary);
-
-      root.style.setProperty("--primary", primaryHSL);
-      root.style.setProperty("--ring", primaryHSL);
-      root.style.setProperty("--sidebar-primary", primaryHSL);
-      root.style.setProperty("--sidebar-ring", primaryHSL);
+    if (org.brand_colors?.primary) {
+      document.documentElement.style.setProperty(
+        "--color-primary",
+        org.brand_colors.primary,
+      );
     }
   }, []);
 
@@ -90,6 +87,7 @@ export function OrganizationProvider({
       setOrganizations([]);
       setCurrentOrganizationState(null);
       localStorage.removeItem("currentOrganizationId");
+      document.documentElement.style.removeProperty("--color-primary");
       setLoading(false);
       return;
     }
