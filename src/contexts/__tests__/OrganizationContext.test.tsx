@@ -326,7 +326,7 @@ describe("OrganizationProvider", () => {
   });
 
   it("does not set --color-primary when org has no brand_colors", async () => {
-    const org = makeOrg({ brand_colors: null as unknown as Organization["brand_colors"] });
+    const org = makeOrg({ brand_colors: null });
     mockGetOrganizations.mockResolvedValue([org]);
 
     render(
