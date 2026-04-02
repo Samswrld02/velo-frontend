@@ -1,124 +1,124 @@
 // =============================================================================
 // Design Tokens — CSS Custom Properties
-// Deep Indigo Atmospheric / Executive Dashboard Design System
+// Clean White Base / Professional Helpdesk Design System
 // =============================================================================
 
 :root {
   // ---------------------------------------------------------------------------
-  // Color Palette — Deep Indigo (Dark-first)
-  // Based on Stitch "Command Center" design system
+  // Color Palette — White Base (Light-first)
+  // Clean, professional foundation for accent color system
   // ---------------------------------------------------------------------------
 
-  // Core surfaces — "Deep Sea" foundation
-  --color-background: #0e0945;
-  --color-foreground: #e6e2ff;
-  --color-surface: #0a0538;
-  --color-surface-dim: #05031a;
-  --color-surface-raised: #0e0841;
-  --color-surface-overlay: rgba(38, 32, 108, 0.6);
+  // Core surfaces — White foundation
+  --color-background: #ffffff;
+  --color-foreground: #1a1527;
+  --color-surface: #f8f8fc;
+  --color-surface-dim: #f0f0f8;
+  --color-surface-raised: #ffffff;
+  --color-surface-overlay: rgba(255, 255, 255, 0.85);
 
   // Extended surface hierarchy (tonal layering)
-  --color-surface-container-lowest: #000000;
-  --color-surface-container-low: #110b4f;
-  --color-surface-container: #140f4c;
-  --color-surface-container-high: #1a1456;
-  --color-surface-container-highest: #201a61;
-  --color-surface-bright: #26206c;
-  --color-surface-variant: #201a61;
+  --color-surface-container-lowest: #ebebf5;
+  --color-surface-container-low: #f2f2fa;
+  --color-surface-container: #f5f5fd;
+  --color-surface-container-high: #ededf8;
+  --color-surface-container-highest: #e6e6f4;
+  --color-surface-bright: #ffffff;
+  --color-surface-variant: #e8e8f2;
 
-  // Primary — Lavender / Indigo
-  --color-primary: #a7a5ff;
-  --color-primary-hover: #9795ff;
-  --color-primary-foreground: #000000;
-  --color-primary-muted: rgba(167, 165, 255, 0.15);
+  // Primary — Indigo (darker for white-base contrast)
+  --color-primary: #4e45e4;
+  --color-primary-hover: #3d35d0;
+  --color-primary-foreground: #ffffff;
+  --color-primary-muted: rgba(78, 69, 228, 0.08);
   --color-primary-dim: #645efb;
-  --color-primary-container: #9795ff;
-  --color-on-primary: #1c00a0;
+  --color-primary-container: #e8e6ff;
+  --color-on-primary: #ffffff;
 
   // Secondary — Blue-violet
-  --color-secondary: #9093ff;
-  --color-secondary-hover: #6063ee;
-  --color-secondary-foreground: #080079;
-  --color-secondary-container: #2f2ebe;
-  --color-on-secondary-container: #ccccff;
+  --color-secondary: #3d38c0;
+  --color-secondary-hover: #2e2a9a;
+  --color-secondary-foreground: #ffffff;
+  --color-secondary-container: #e0e0ff;
+  --color-on-secondary-container: #1a1566;
 
   // Tertiary — Purple
-  --color-tertiary: #ac8aff;
-  --color-tertiary-hover: #8455ef;
-  --color-tertiary-container: #8f60fa;
+  --color-tertiary: #7c5cc7;
+  --color-tertiary-hover: #6a48b8;
+  --color-tertiary-container: #ede4ff;
   --color-on-tertiary-fixed: #1f0052;
 
   // Muted / Accent
-  --color-muted: #140f4c;
-  --color-muted-foreground: #a9a5de;
-  --color-accent: #201a61;
-  --color-accent-foreground: #e6e2ff;
+  --color-muted: #f0f0f8;
+  --color-muted-foreground: #6b6b8a;
+  --color-accent: #e8e8f2;
+  --color-accent-foreground: #1a1527;
 
   // Destructive / Error
-  --color-destructive: #ff6e84;
-  --color-destructive-hover: #d73357;
-  --color-destructive-foreground: #490013;
-  --color-destructive-muted: rgba(255, 110, 132, 0.15);
-  --color-destructive-border: rgba(255, 110, 132, 0.4);
-  --color-error-container: #a70138;
-  --color-on-error-container: #ffb2b9;
+  --color-destructive: #d32f4a;
+  --color-destructive-hover: #b8263f;
+  --color-destructive-foreground: #ffffff;
+  --color-destructive-muted: rgba(211, 47, 74, 0.08);
+  --color-destructive-border: rgba(211, 47, 74, 0.25);
+  --color-error-container: #fce8ec;
+  --color-on-error-container: #b0003a;
 
-  // Borders & Outlines — "No-Line" rule: tonal, not structural
-  --color-border: rgba(69, 66, 116, 0.25);
-  --color-border-subtle: rgba(69, 66, 116, 0.10);
-  --color-input: #201a61;
-  --color-ring: rgba(167, 165, 255, 0.4);
-  --color-outline: #7370a5;
-  --color-outline-variant: #454274;
+  // Borders & Outlines — Neutral, visible on white
+  --color-border: rgba(0, 0, 0, 0.10);
+  --color-border-subtle: rgba(0, 0, 0, 0.05);
+  --color-input: #e8e8f2;
+  --color-ring: rgba(78, 69, 228, 0.3);
+  --color-outline: #9090b0;
+  --color-outline-variant: #c8c8e0;
 
   // Popover / Card
-  --color-popover: #201a61;
-  --color-popover-foreground: #e6e2ff;
-  --color-card: #140f4c;
-  --color-card-foreground: #e6e2ff;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1a1527;
+  --color-card: #ffffff;
+  --color-card-foreground: #1a1527;
 
   // Inverse (for contrast elements)
-  --color-inverse-surface: #fcf8ff;
-  --color-inverse-on-surface: #524f82;
-  --color-inverse-primary: #4e45e4;
+  --color-inverse-surface: #1a1527;
+  --color-inverse-on-surface: #e6e2ff;
+  --color-inverse-primary: #a7a5ff;
 
-  // Status colors
-  --color-status-new: #a70138;
-  --color-status-new-text: #ffb2b9;
-  --color-status-in-progress: #201a61;
-  --color-status-in-progress-text: #a9a5de;
-  --color-status-resolved: #2f2ebe;
-  --color-status-resolved-text: #ccccff;
-  --color-status-on-hold: #7c5e10;
-  --color-status-on-hold-text: #ffd580;
-  --color-status-closed: #1a1456;
-  --color-status-closed-text: #a9a5de;
+  // Status colors — darker text tokens for white-base WCAG AA (~6:1 headroom)
+  --color-status-new: #fce8ec;
+  --color-status-new-text: #b0003a;
+  --color-status-in-progress: #e8e6ff;
+  --color-status-in-progress-text: #3d35d0;
+  --color-status-resolved: #e0e0ff;
+  --color-status-resolved-text: #3030c0;
+  --color-status-on-hold: #fef3e0;
+  --color-status-on-hold-text: #7a5200;
+  --color-status-closed: #f0f0f8;
+  --color-status-closed-text: #5a5a80;
 
-  --color-status-new-bg: rgba(167, 1, 56, 0.2);
-  --color-status-new-bg-dim: rgba(167, 1, 56, 0.1);
-  --color-status-in-progress-bg: rgba(32, 26, 97, 0.6);
-  --color-status-on-hold-bg: rgba(124, 94, 16, 0.2);
-  --color-status-resolved-bg: rgba(47, 46, 190, 0.2);
-  --color-status-resolved-bg-dim: rgba(47, 46, 190, 0.1);
-  --color-status-closed-bg: rgba(26, 20, 86, 0.4);
+  --color-status-new-bg: rgba(176, 0, 58, 0.08);
+  --color-status-new-bg-dim: rgba(176, 0, 58, 0.04);
+  --color-status-in-progress-bg: rgba(78, 69, 228, 0.08);
+  --color-status-on-hold-bg: rgba(122, 82, 0, 0.08);
+  --color-status-resolved-bg: rgba(48, 48, 192, 0.08);
+  --color-status-resolved-bg-dim: rgba(48, 48, 192, 0.04);
+  --color-status-closed-bg: rgba(90, 90, 128, 0.08);
 
   // Priority colors
-  --color-priority-low: #6b67a1;
-  --color-priority-low-text: #b0adce;
-  --color-priority-normal: #a9a5de;
-  --color-priority-high: #ac8aff;
-  --color-priority-critical: #ff6e84;
+  --color-priority-low: #9090b0;
+  --color-priority-low-text: #5a5880;
+  --color-priority-normal: #6b6b8a;
+  --color-priority-high: #7c5cc7;
+  --color-priority-critical: #d32f4a;
 
-  --color-priority-low-bg: rgba(169, 165, 222, 0.1);
-  --color-priority-normal-bg: rgba(169, 165, 222, 0.15);
-  --color-priority-high-bg: rgba(172, 138, 255, 0.15);
-  --color-priority-critical-bg: rgba(255, 110, 132, 0.15);
+  --color-priority-low-bg: rgba(90, 88, 128, 0.08);
+  --color-priority-normal-bg: rgba(107, 107, 138, 0.08);
+  --color-priority-high-bg: rgba(124, 92, 199, 0.08);
+  --color-priority-critical-bg: rgba(211, 47, 74, 0.08);
 
   // Chart colors
-  --color-chart-1: #a7a5ff;
-  --color-chart-2: #9093ff;
-  --color-chart-3: #ac8aff;
-  --color-chart-4: #ff6e84;
+  --color-chart-1: #4e45e4;
+  --color-chart-2: #3d38c0;
+  --color-chart-3: #7c5cc7;
+  --color-chart-4: #d32f4a;
   --color-chart-5: #645efb;
 
   // ---------------------------------------------------------------------------
@@ -193,82 +193,82 @@
   --radius-full: 9999px;
 
   // ---------------------------------------------------------------------------
-  // Shadows — Ambient indigo, not black
+  // Shadows — Neutral black, not indigo-tinted
   // ---------------------------------------------------------------------------
-  --shadow-xs: 0 1px 2px rgba(20, 0, 126, 0.08);
-  --shadow-sm: 0 1px 3px rgba(20, 0, 126, 0.12), 0 1px 2px rgba(20, 0, 126, 0.08);
-  --shadow-md: 0 4px 6px -1px rgba(20, 0, 126, 0.12), 0 2px 4px -2px rgba(20, 0, 126, 0.08);
-  --shadow-lg: 0 10px 15px -3px rgba(20, 0, 126, 0.15), 0 4px 6px -4px rgba(20, 0, 126, 0.08);
-  --shadow-xl: 0 20px 25px -5px rgba(20, 0, 126, 0.2), 0 8px 10px -6px rgba(20, 0, 126, 0.08);
-  --shadow-2xl: 0 25px 50px -12px rgba(10, 5, 56, 0.5);
-  --shadow-glow: 0 0 20px rgba(167, 165, 255, 0.2);
-  --shadow-glow-error: 0 0 8px rgba(167, 1, 56, 0.2);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.18);
+  --shadow-glow: 0 0 20px rgba(78, 69, 228, 0.12);
+  --shadow-glow-error: 0 0 8px rgba(211, 47, 74, 0.15);
 
   // ---------------------------------------------------------------------------
-  // Glassmorphism — Atmospheric depth
+  // Glassmorphism — Frosted white on light base
   // ---------------------------------------------------------------------------
-  --glass-bg: rgba(20, 15, 76, 0.6);
-  --glass-bg-heavy: rgba(10, 5, 56, 0.85);
-  --glass-border: rgba(69, 66, 116, 0.10);
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-bg-heavy: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(0, 0, 0, 0.08);
   --glass-blur: 12px;
   --glass-blur-heavy: 24px;
 
-  // Glass border — white overlay (subtle structural border)
-  --glass-border-white: rgba(255, 255, 255, 0.05);
+  // Glass border — dark overlay (subtle structural border on white)
+  --glass-border-white: rgba(0, 0, 0, 0.06);
 
-  // White overlay variants (ascending opacity)
-  --glass-bg-white-faint: rgba(255, 255, 255, 0.02);
-  --glass-bg-white-subtle: rgba(255, 255, 255, 0.03);
-  --glass-bg-white-dim: rgba(255, 255, 255, 0.04);
-  --glass-bg-white: rgba(255, 255, 255, 0.08);
-  --glass-highlight: rgba(255, 255, 255, 0.15);
+  // Dark overlay variants (ascending opacity) — replaces white overlays
+  --glass-bg-white-faint: rgba(0, 0, 0, 0.01);
+  --glass-bg-white-subtle: rgba(0, 0, 0, 0.02);
+  --glass-bg-white-dim: rgba(0, 0, 0, 0.03);
+  --glass-bg-white: rgba(0, 0, 0, 0.05);
+  --glass-highlight: rgba(0, 0, 0, 0.06);
 
   // Glass surfaces — tonal cell/row backgrounds
-  --glass-bg-light: rgba(20, 15, 76, 0.4);
-  --glass-bg-dim: rgba(20, 15, 76, 0.2);
+  --glass-bg-light: rgba(248, 248, 252, 0.8);
+  --glass-bg-dim: rgba(248, 248, 252, 0.6);
 
   // Input surfaces
-  --color-input-surface: rgba(32, 26, 97, 0.4);
-  --color-input-surface-focus: rgba(32, 26, 97, 0.6);
-  --color-input-placeholder: rgba(169, 165, 222, 0.5);
+  --color-input-surface: rgba(0, 0, 0, 0.03);
+  --color-input-surface-focus: rgba(0, 0, 0, 0.05);
+  --color-input-placeholder: rgba(0, 0, 0, 0.35);
 
   // Primary opacity variants
-  --color-primary-bg-subtle: rgba(167, 165, 255, 0.05);
-  --color-primary-bg: rgba(167, 165, 255, 0.1);
+  --color-primary-bg-subtle: rgba(78, 69, 228, 0.04);
+  --color-primary-bg: rgba(78, 69, 228, 0.08);
 
   // Primary border states
-  --color-primary-border: rgba(167, 165, 255, 0.2);
-  --color-primary-border-active: rgba(167, 165, 255, 0.3);
+  --color-primary-border: rgba(78, 69, 228, 0.15);
+  --color-primary-border-active: rgba(78, 69, 228, 0.25);
 
   // Secondary muted
-  --color-secondary-muted: rgba(144, 147, 255, 0.2);
+  --color-secondary-muted: rgba(61, 56, 192, 0.1);
 
   // Tertiary opacity variants
-  --color-tertiary-bg-subtle: rgba(172, 138, 255, 0.06);
-  --color-tertiary-bg: rgba(172, 138, 255, 0.1);
-  --color-tertiary-border: rgba(172, 138, 255, 0.2);
-  --color-tertiary-hover-muted: rgba(132, 85, 239, 0.2);
+  --color-tertiary-bg-subtle: rgba(124, 92, 199, 0.04);
+  --color-tertiary-bg: rgba(124, 92, 199, 0.08);
+  --color-tertiary-border: rgba(124, 92, 199, 0.15);
+  --color-tertiary-hover-muted: rgba(106, 72, 184, 0.1);
 
   // Tertiary container
-  --color-tertiary-container-bg: rgba(143, 96, 250, 0.1);
-  --color-tertiary-container-border: rgba(143, 96, 250, 0.2);
+  --color-tertiary-container-bg: rgba(124, 92, 199, 0.08);
+  --color-tertiary-container-border: rgba(124, 92, 199, 0.15);
 
   // Table header text
-  --color-th: rgba(169, 165, 222, 0.7);
+  --color-th: rgba(0, 0, 0, 0.5);
 
   // Row/cell hover
-  --color-row-hover: rgba(38, 32, 108, 0.3);
-  --color-cell-hover: rgba(26, 20, 86, 0.6);
+  --color-row-hover: rgba(0, 0, 0, 0.03);
+  --color-cell-hover: rgba(0, 0, 0, 0.04);
 
   // Surface scrim (subtle darkening)
-  --color-surface-scrim: rgba(0, 0, 0, 0.1);
+  --color-surface-scrim: rgba(0, 0, 0, 0.06);
 
   // Accent / outline muted
-  --color-accent-bg: rgba(32, 26, 97, 0.3);
-  --color-outline-variant-muted: rgba(69, 66, 116, 0.2);
+  --color-accent-bg: rgba(0, 0, 0, 0.03);
+  --color-outline-variant-muted: rgba(0, 0, 0, 0.06);
 
   // Overlays
-  --overlay-bg: rgba(0, 0, 0, 0.4);
+  --overlay-bg: rgba(0, 0, 0, 0.35);
   --overlay-bg-heavy: rgba(0, 0, 0, 0.5);
 
   // ---------------------------------------------------------------------------
@@ -305,12 +305,12 @@
   --content-max-width: 1440px;
 
   // ---------------------------------------------------------------------------
-  // Ambient Gradients — Primary glows at 5% opacity
+  // Gradients — Neutral on white base
   // ---------------------------------------------------------------------------
-  --gradient-ambient-1: radial-gradient(ellipse at 100% 0%, rgba(167, 165, 255, 0.05) 0%, transparent 50%);
-  --gradient-ambient-2: radial-gradient(ellipse at 0% 100%, rgba(172, 138, 255, 0.05) 0%, transparent 50%);
+  --gradient-ambient-1: none;
+  --gradient-ambient-2: none;
   --gradient-ambient-3: none;
 
   // Signature gradient for CTAs
-  --gradient-primary: linear-gradient(135deg, #a7a5ff, #645efb);
+  --gradient-primary: linear-gradient(135deg, #4e45e4, #3230b8);
 }
