@@ -59,6 +59,25 @@ import {
 import { CONNECTION_TYPE_LABELS } from "@/lib/labels";
 import { InboxSetupGuide } from "./InboxSetupGuide";
 
+function InboxListSkeleton() {
+  return (
+    <div className="stack stack--gap-2">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i} className="inbox-item inbox-item--skeleton">
+          <div className="inbox-item__header">
+            <div className="inbox-item__skel inbox-item__skel--icon" />
+            <div className="inbox-item__info">
+              <div className="inbox-item__skel inbox-item__skel--name" />
+              <div className="inbox-item__skel inbox-item__skel--email" />
+            </div>
+            <div className="inbox-item__skel inbox-item__skel--actions" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function InboxManagement() {
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
@@ -384,7 +403,7 @@ export function InboxManagement() {
       )}
 
       {isLoading ? (
-        <p className="text-muted">Laden...</p>
+        <InboxListSkeleton />
       ) : !inboxes || inboxes.length === 0 ? (
         <p className="text-muted">
           Geen inboxen gevonden.

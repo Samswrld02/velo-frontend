@@ -7,6 +7,30 @@ import { Sidebar } from "@/components/layout/Sidebar"
 import { Header } from "@/components/layout/Header"
 import { NotificationNudge } from "@/components/notifications/NotificationNudge"
 
+function AppShellSkeleton() {
+  return (
+    <div className="app-shell">
+      <div className="app-shell__skel-sidebar">
+        <div className="skeleton app-shell__skel-logo" />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="skeleton app-shell__skel-nav-item" />
+        ))}
+      </div>
+      <div className="app-shell__main">
+        <div className="app-shell__skel-header">
+          <div className="skeleton app-shell__skel-search" />
+          <div className="skeleton app-shell__skel-avatar" />
+        </div>
+        <main className="app-shell__content">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="skeleton app-shell__skel-content-row" />
+          ))}
+        </main>
+      </div>
+    </div>
+  )
+}
+
 export default function AuthenticatedLayout({
   children,
 }: {
@@ -21,13 +45,7 @@ export default function AuthenticatedLayout({
     }
   }, [user, loading, router])
 
-  if (loading) {
-    return (
-      <div className="app-shell__loading">
-        <p>Laden...</p>
-      </div>
-    )
-  }
+  if (loading) return <AppShellSkeleton />
 
   if (!user) return null
 
