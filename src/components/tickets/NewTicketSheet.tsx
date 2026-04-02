@@ -226,6 +226,7 @@ export function NewTicketSheet({
               type="text"
               className="new-ticket-sheet__input"
               placeholder="Zoek contact..."
+              aria-label="Zoek contact op naam of e-mail"
               value={contactSearch}
               onChange={handleContactSearchChange}
             />
