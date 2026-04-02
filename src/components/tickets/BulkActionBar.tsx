@@ -15,6 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { ConfirmBulkActionDialog } from "@/components/tickets/ConfirmBulkActionDialog";
 
 interface BulkActionBarProps {
   selectedCount: number;
@@ -60,6 +61,21 @@ export function BulkActionBar({
   tags,
   disabled,
 }: BulkActionBarProps) {
+  const [showUnassignConfirm, setShowUnassignConfirm] = useState(false);
+
+  const handleUnassignRequest = useCallback(() => {
+    setShowUnassignConfirm(true);
+  }, []);
+
+  const handleUnassignConfirm = useCallback(() => {
+    onUnassign();
+    setShowUnassignConfirm(false);
+  }, [onUnassign]);
+
+  const handleUnassignClose = useCallback(() => {
+    setShowUnassignConfirm(false);
+  }, []);
+
   if (selectedCount === 0) return null;
 
   return (
@@ -69,12 +85,16 @@ export function BulkActionBar({
       </span>
       <div className="bulk-action-bar__separator" />
       <div className="bulk-action-bar__actions">
-        <StatusPopover onSelect={onStatusChange} disabled={disabled} />
+        <StatusPopover
+          onSelect={onStatusChange}
+          disabled={disabled}
+          selectedCount={selectedCount}
+        />
         <PriorityPopover onSelect={onPriorityChange} disabled={disabled} />
         <AssignPopover options={assigneeOptions} onSelect={onAssign} disabled={disabled} />
         <button
           className="bulk-action-bar__btn"
-          onClick={onUnassign}
+          onClick={handleUnassignRequest}
           disabled={disabled}
         >
           <UserMinus />
@@ -96,6 +116,16 @@ export function BulkActionBar({
         <X />
         Wissen
       </button>
+
+      <ConfirmBulkActionDialog
+        open={showUnassignConfirm}
+        onClose={handleUnassignClose}
+        onConfirm={handleUnassignConfirm}
+        title="Toewijzing opheffen"
+        description={`De toewijzing van ${selectedCount} ticket(s) wordt opgeheven.`}
+        loading={disabled}
+        confirmLabel="Opheffen"
+      />
     </div>
   );
 }
@@ -103,44 +133,73 @@ export function BulkActionBar({
 function StatusPopover({
   onSelect,
   disabled,
+  selectedCount,
 }: {
   onSelect: (status: string) => void;
   disabled?: boolean;
+  selectedCount: number;
 }) {
   const [open, setOpen] = useState(false);
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const handleSelect = useCallback(
     (value: string) => {
+      if (value === "closed") {
+        setOpen(false);
+        setShowCloseConfirm(true);
+        return;
+      }
       onSelect(value);
       setOpen(false);
     },
     [onSelect],
   );
 
+  const handleCloseConfirm = useCallback(() => {
+    onSelect("closed");
+    setShowCloseConfirm(false);
+  }, [onSelect]);
+
+  const handleCloseCancel = useCallback(() => {
+    setShowCloseConfirm(false);
+  }, []);
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={<button className="bulk-action-bar__btn" disabled={disabled} />}
-      >
-        <CheckCircle />
-        Status
-      </PopoverTrigger>
-      <PopoverContent className="ticket-filters__popover">
-        <div className="ticket-filters__popover-list">
-          <span className="ticket-filters__popover-title">Status wijzigen</span>
-          {STATUS_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              className="ticket-filters__popover-label"
-              onClick={() => handleSelect(opt.value)}
-              style={{ display: "block", width: "100%", textAlign: "left", padding: "4px 0", background: "none", border: "none", cursor: "pointer" }}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          render={<button className="bulk-action-bar__btn" disabled={disabled} />}
+        >
+          <CheckCircle />
+          Status
+        </PopoverTrigger>
+        <PopoverContent className="ticket-filters__popover">
+          <div className="ticket-filters__popover-list">
+            <span className="ticket-filters__popover-title">Status wijzigen</span>
+            {STATUS_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                className="ticket-filters__popover-label"
+                onClick={() => handleSelect(opt.value)}
+                style={{ display: "block", width: "100%", textAlign: "left", padding: "4px 0", background: "none", border: "none", cursor: "pointer" }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      <ConfirmBulkActionDialog
+        open={showCloseConfirm}
+        onClose={handleCloseCancel}
+        onConfirm={handleCloseConfirm}
+        title="Tickets sluiten"
+        description={`${selectedCount} ticket(s) worden gesloten. Gesloten tickets worden meegenomen in rapportages.`}
+        loading={disabled}
+        confirmLabel="Sluiten"
+      />
+    </>
   );
 }
 
