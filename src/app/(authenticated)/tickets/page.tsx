@@ -23,9 +23,12 @@ import { undoBulkOperation } from "@/api/bulkOperations";
 import { getProfiles, updateProfile } from "@/api/profiles";
 import {
   getSavedViews,
+  getSharedViews,
   createSavedView,
   updateSavedView,
   deleteSavedView,
+  shareSavedView,
+  unshareSavedView,
 } from "@/api/savedViews";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
@@ -251,6 +254,27 @@ export default function TicketsPage() {
     },
   });
 
+  // Shared Views
+  const { data: sharedViews = [] } = useQuery({
+    queryKey: ["shared-views", orgId],
+    queryFn: getSharedViews,
+    enabled: !!currentOrganization,
+    staleTime: 30_000,
+  });
+
+  const shareViewMutation = useMutation({
+    mutationFn: ({ id, share }: { id: string; share: boolean }) =>
+      share ? shareSavedView(id) : unshareSavedView(id),
+    onSuccess: (_, { share }) => {
+      queryClient.invalidateQueries({ queryKey: ["saved-views", orgId] });
+      queryClient.invalidateQueries({ queryKey: ["shared-views", orgId] });
+      toast.success(share ? "Weergave gedeeld met team" : "Delen gestopt");
+    },
+    onError: () => {
+      toast.error("Delen mislukt. Probeer het opnieuw.");
+    },
+  });
+
   const currentFilterConfig = useMemo<SavedViewFilterConfig>(() => ({
     ...(selectedInboxId !== "all" ? { inbox_id: selectedInboxId } : {}),
     ...(statusFilter.length > 0 ? { status: statusFilter } : {}),
@@ -318,6 +342,13 @@ export default function TicketsPage() {
       });
     },
     [updateSavedViewMutation, selectedInboxId],
+  );
+
+  const handleShareView = useCallback(
+    (id: string, share: boolean) => {
+      shareViewMutation.mutate({ id, share });
+    },
+    [shareViewMutation],
   );
 
   // Auto-apply default saved view on inbox switch
@@ -590,11 +621,13 @@ export default function TicketsPage() {
             myQueueActive={myQueueActive}
             onMyQueueToggle={handleMyQueueToggle}
             savedViews={savedViews}
+            sharedViews={sharedViews}
             onSaveView={() => setShowSaveViewDialog(true)}
             onApplyView={handleApplySavedView}
             onDeleteView={handleDeleteView}
             onRenameView={handleRenameView}
             onSetDefault={handleSetDefault}
+            onShareView={handleShareView}
             activeInboxId={selectedInboxId}
           />
           <button
