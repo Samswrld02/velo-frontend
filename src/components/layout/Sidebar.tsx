@@ -10,8 +10,6 @@ import {
   Ticket,
   Users,
   Settings,
-  Bell,
-  HelpCircle,
   ChevronsUpDown,
   Shield,
   LogOut,
@@ -32,6 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn, getInitials } from "@/lib/utils"
+import { NotificationBell } from "@/components/notifications/NotificationBell"
 import type { Organization } from "@/api/types"
 
 const NAV_LINKS = [
@@ -64,19 +63,6 @@ const NAV_LINKS = [
     label: "Integrations",
     icon: Link2,
     match: (p: string) => p === "/integrations",
-  },
-] as const
-
-const FOOTER_LINKS = [
-  {
-    href: "#",
-    label: "Notificaties",
-    icon: Bell,
-  },
-  {
-    href: "#",
-    label: "Ondersteuning",
-    icon: HelpCircle,
   },
 ] as const
 
@@ -196,14 +182,9 @@ export function Sidebar() {
       {/* Spacer */}
       <div className="sidebar__spacer" />
 
-      {/* Footer Links */}
+      {/* Footer */}
       <div className="sidebar__footer">
-        {FOOTER_LINKS.map(({ href, label, icon: Icon }) => (
-          <Link key={label} href={href} className="sidebar__item">
-            <Icon />
-            <span>{label}</span>
-          </Link>
-        ))}
+        <NotificationBell className="sidebar__item" />
 
         {/* User */}
         <DropdownMenu>
