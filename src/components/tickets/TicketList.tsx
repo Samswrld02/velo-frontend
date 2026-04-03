@@ -61,13 +61,13 @@ function TicketRow({
 }) {
   const assignee = ticket.assignees?.[0];
 
-  const handleCheckboxClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      onToggleSelect(ticket.id);
-    },
-    [onToggleSelect, ticket.id],
-  );
+  const handleCheckedChange = useCallback(() => {
+    onToggleSelect(ticket.id);
+  }, [onToggleSelect, ticket.id]);
+
+  const handleCheckboxClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+  }, []);
 
   const handleRowClick = useCallback(() => {
     onSelect(ticket);
@@ -84,11 +84,12 @@ function TicketRow({
       )}
       onClick={handleRowClick}
     >
-      <td
-        className="ticket-row__cell ticket-row__cell--checkbox"
-        onClick={handleCheckboxClick}
-      >
-        <Checkbox checked={isChecked} />
+      <td className="ticket-row__cell ticket-row__cell--checkbox">
+        <Checkbox
+          checked={isChecked}
+          onCheckedChange={handleCheckedChange}
+          onClick={handleCheckboxClick}
+        />
       </td>
       <td className="ticket-row__cell ticket-row__cell--id">
         <span className="ticket-row__number">#{ticket.ticket_number}</span>
@@ -146,14 +147,6 @@ export function TicketList({
 }: TicketListProps) {
   const allSelected = tickets.length > 0 && tickets.every((t) => selectedIds.has(t.id));
   const someSelected = tickets.some((t) => selectedIds.has(t.id));
-
-  const handleHeaderCheckboxClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      onToggleAll();
-    },
-    [onToggleAll],
-  );
 
   if (loading) {
     return (
@@ -221,13 +214,11 @@ export function TicketList({
       <table className="ticket-table">
         <thead>
           <tr className="ticket-table__head-row">
-            <th
-              className="ticket-table__th ticket-table__th--checkbox"
-              onClick={handleHeaderCheckboxClick}
-            >
+            <th className="ticket-table__th ticket-table__th--checkbox">
               <Checkbox
                 checked={allSelected || someSelected}
                 indeterminate={someSelected && !allSelected}
+                onCheckedChange={onToggleAll}
               />
             </th>
             <th className="ticket-table__th">Ticket ID</th>
