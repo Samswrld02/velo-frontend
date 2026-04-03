@@ -53,6 +53,33 @@ import {
 } from "@/components/ui/alert-dialog";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 
+function UserTableSkeleton() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Naam</TableHead>
+          <TableHead>Email</TableHead>
+          <TableHead>Rol</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="table__head--right">Acties</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <TableRow key={i} className="table__row--skeleton">
+            <TableCell><div className="table__skel table__skel--name" /></TableCell>
+            <TableCell><div className="table__skel table__skel--email" /></TableCell>
+            <TableCell><div className="table__skel table__skel--badge" /></TableCell>
+            <TableCell><div className="table__skel table__skel--badge" /></TableCell>
+            <TableCell className="table__cell--right"><div className="table__skel table__skel--actions" /></TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 export function UserManagement() {
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
@@ -264,7 +291,7 @@ export function UserManagement() {
       )}
 
       {isLoading ? (
-        <p className="text-muted">Laden...</p>
+        <UserTableSkeleton />
       ) : users.length === 0 ? (
         <p className="text-muted">
           Geen gebruikers gevonden.
