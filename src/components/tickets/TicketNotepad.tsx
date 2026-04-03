@@ -26,15 +26,28 @@ import {
   Code,
   ImageIcon,
   Upload,
+  Download,
 } from "lucide-react";
 import type { TicketNotepadEntry } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+const SUPPORTED_LANGUAGES = [
+  "plaintext",
+  "javascript",
+  "typescript",
+  "python",
+  "html",
+  "css",
+  "json",
+  "sql",
+  "bash",
+] as const;
+
 interface TicketNotepadProps {
   entries: TicketNotepadEntry[];
   onAdd: (entryType: "text" | "code" | "file" | "image", file?: File) => void;
-  onUpdate: (entryId: string, content: string) => void;
+  onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
   onDelete: (entryId: string) => void;
   onReorder: (entryIds: string[]) => void;
 }
@@ -58,7 +71,7 @@ function NotepadEntryIcon({
 
 interface SortableEntryProps {
   entry: TicketNotepadEntry;
-  onUpdate: (entryId: string, content: string) => void;
+  onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
   onDelete: (entryId: string) => void;
 }
 
@@ -83,7 +96,7 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
   const handleBlur = useCallback(() => {
     setEditing(false);
     if (value !== (entry.content ?? "")) {
-      onUpdate(entry.id, value);
+      onUpdate(entry.id, { content: value });
     }
   }, [value, entry.id, entry.content, onUpdate]);
 
@@ -114,6 +127,13 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
     [entry.content],
   );
 
+  const handleLanguageChange = useCallback(
+    (e: ChangeEvent<HTMLSelectElement>) => {
+      onUpdate(entry.id, { language: e.target.value });
+    },
+    [entry.id, onUpdate],
+  );
+
   return (
     <div
       ref={setNodeRef}
@@ -121,6 +141,7 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
       className={cn(
         "notepad-entry",
         isDragging && "notepad-entry--dragging",
+        `notepad-entry--${entry.entry_type}`,
       )}
     >
       <button
@@ -135,9 +156,22 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
       <div className="notepad-entry__body">
         <div className="notepad-entry__type-row">
           <NotepadEntryIcon entryType={entry.entry_type} />
-          <span className="notepad-entry__type-label text-muted">
-            {entry.entry_type}
+          <span className="notepad-entry__type-label">
+            {entry.entry_type === "text" ? "Tekst" : entry.entry_type === "file" ? "Bestand" : entry.entry_type === "image" ? "Afbeelding" : "Code"}
           </span>
+          {entry.entry_type === "code" && (
+            <select
+              className="notepad-entry__language-select"
+              value={entry.language ?? "plaintext"}
+              onChange={handleLanguageChange}
+            >
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <option key={lang} value={lang}>
+                  {lang}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         {editing ? (
@@ -154,16 +188,20 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
             rows={Math.max(3, (value.match(/\n/g) ?? []).length + 1)}
           />
         ) : (
-          <div
-            onClick={handleStartEditing}
-            className={cn(
-              "notepad-entry__display",
-              entry.entry_type === "code" && "notepad-entry__display--code",
-              !entry.content && "notepad-entry__display--empty",
+          <>
+            {(entry.entry_type === "text" || entry.entry_type === "code") && (
+              <div
+                onClick={handleStartEditing}
+                className={cn(
+                  "notepad-entry__display",
+                  entry.entry_type === "code" && "notepad-entry__display--code",
+                  !entry.content && "notepad-entry__display--empty",
+                )}
+              >
+                {entry.content || "Klik om te bewerken..."}
+              </div>
             )}
-          >
-            {entry.content || "Klik om te bewerken..."}
-          </div>
+          </>
         )}
 
         {entry.entry_type === "image" && entry.file_url && (
@@ -181,7 +219,11 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
             rel="noopener noreferrer"
             className="notepad-entry__file-link"
           >
-            {entry.file_name ?? "Bestand downloaden"}
+            <Download className="icon icon--sm notepad-entry__file-icon" />
+            <span className="notepad-entry__file-name">
+              {entry.file_name ?? "Bestand"}
+            </span>
+            <span className="notepad-entry__file-download-label">Downloaden</span>
           </a>
         )}
       </div>

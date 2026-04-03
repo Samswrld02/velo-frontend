@@ -222,7 +222,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   });
 
   const updateNotepadMutation = useMutation({
-    mutationFn: ({ entryId, content }: { entryId: string; content: string }) => updateNotepadEntry(id, entryId, { content }),
+    mutationFn: ({ entryId, ...data }: { entryId: string; content?: string; language?: string }) => updateNotepadEntry(id, entryId, data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-notepad", id] }); },
   });
 
@@ -269,11 +269,14 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
       formData.append("file", file);
       addNotepadMutation.mutate(formData);
     } else {
-      addNotepadMutation.mutate({ entry_type: entryType });
+      addNotepadMutation.mutate({
+        entry_type: entryType,
+        ...(entryType === "code" ? { language: "plaintext" } : {}),
+      });
     }
   }, [addNotepadMutation]);
 
-  const handleNotepadUpdate = useCallback((entryId: string, content: string) => { updateNotepadMutation.mutate({ entryId, content }); }, [updateNotepadMutation]);
+  const handleNotepadUpdate = useCallback((entryId: string, data: { content?: string; language?: string }) => { updateNotepadMutation.mutate({ entryId, ...data }); }, [updateNotepadMutation]);
   const handleNotepadDelete = useCallback((entryId: string) => { deleteNotepadMutation.mutate(entryId); }, [deleteNotepadMutation]);
 
   const handleNotepadReorder = useCallback((entryIds: string[]) => {
