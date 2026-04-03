@@ -84,4 +84,30 @@
     font-family: var(--font-mono);
     font-size: var(--text-xs);
   }
+
+  // Skeleton loading rows
+  &__row--skeleton {
+    pointer-events: none;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+
+  &__skel {
+    border-radius: var(--radius-sm);
+    background: linear-gradient(
+      90deg,
+      var(--color-muted) 25%,
+      var(--color-surface-raised) 50%,
+      var(--color-muted) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite linear;
+
+    &--name    { width: 8rem;   height: 1rem; }
+    &--email   { width: 12rem;  height: 1rem; }
+    &--badge   { width: 4.5rem; height: 1.25rem; border-radius: var(--radius-full); }
+    &--actions { width: 4rem;   height: 1rem; margin-left: auto; }
+  }
 }
