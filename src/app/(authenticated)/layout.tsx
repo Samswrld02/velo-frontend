@@ -54,7 +54,9 @@ export default function AuthenticatedLayout({
       <Sidebar />
       <div className="app-shell__main">
         <Header />
-        <NotificationNudge />
+        <div className="app-shell__banner">
+          <NotificationNudge />
+        </div>
         <main className="app-shell__content">{children}</main>
       </div>
     </div>

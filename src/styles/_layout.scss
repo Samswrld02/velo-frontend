@@ -24,9 +24,14 @@
   overflow: hidden;
 }
 
+.app-shell__banner {
+  flex-shrink: 0;
+  margin-top: var(--header-height);
+}
+
 .app-shell__content {
   flex: 1;
-  padding: calc(var(--header-height) + var(--space-12)) var(--space-16) var(--space-12);
+  padding: var(--space-12) var(--space-16) var(--space-12);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
