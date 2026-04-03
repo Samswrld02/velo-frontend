@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
@@ -68,9 +69,9 @@ export function LoginForm() {
           <label htmlFor="password" className="login-form__label">
             Wachtwoord
           </label>
-          <a href="#" className="login-form__forgot">
+          <Link href="/forgot-password" className="login-form__forgot">
             Wachtwoord vergeten?
-          </a>
+          </Link>
         </div>
         <div className="login-form__input-wrapper">
           <Lock className="login-form__input-icon" />

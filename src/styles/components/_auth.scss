@@ -374,3 +374,271 @@
   }
 }
 
+// =============================================================================
+// Shared auth form base styles (forgot-password & reset-password)
+// =============================================================================
+
+%auth-form-base {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+%auth-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+%auth-form-label {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  color: var(--color-muted-foreground);
+  margin-left: var(--space-1);
+}
+
+%auth-form-input-wrapper {
+  position: relative;
+}
+
+%auth-form-input-icon {
+  position: absolute;
+  left: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-muted-foreground);
+  pointer-events: none;
+  z-index: 1;
+  @include transition(color);
+}
+
+%auth-form-input {
+  display: block;
+  width: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-4) 3rem;
+  background: var(--color-input-surface);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+  @include transition((box-shadow, background-color));
+
+  &::placeholder {
+    color: var(--color-input-placeholder);
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-ring);
+    background: var(--color-input-surface-focus);
+  }
+}
+
+%auth-form-submit {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  background: var(--gradient-primary);
+  box-shadow: inset 0 1px 0 0 var(--glass-highlight);
+  color: var(--color-on-primary);
+  font-family: var(--font-headline);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  @include transition((transform, box-shadow));
+
+  &:hover:not(:disabled) {
+    transform: scale(1.02);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+%auth-form-field-error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  margin-left: var(--space-1);
+}
+
+// =============================================================================
+// Forgot Password Form
+// =============================================================================
+
+.forgot-password-form {
+  @extend %auth-form-base;
+
+  &__field {
+    @extend %auth-form-field;
+  }
+
+  &__label {
+    @extend %auth-form-label;
+  }
+
+  &__input-wrapper {
+    @extend %auth-form-input-wrapper;
+
+    &:focus-within .forgot-password-form__input-icon {
+      color: var(--color-primary);
+    }
+  }
+
+  &__input-icon {
+    @extend %auth-form-input-icon;
+  }
+
+  &__input {
+    @extend %auth-form-input;
+  }
+
+  &__error {
+    @extend %auth-form-field-error;
+  }
+
+  &__success {
+    text-align: center;
+    color: var(--color-foreground);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    padding: var(--space-4) 0;
+  }
+
+  &__submit {
+    @extend %auth-form-submit;
+  }
+
+  &__submit-arrow {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &__spinner {
+    width: 1.25rem;
+    height: 1.25rem;
+    animation: spin 0.8s linear infinite;
+  }
+
+  &__back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary-dim);
+    @include transition(color);
+
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+
+  &__back-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+// =============================================================================
+// Reset Password Form
+// =============================================================================
+
+.reset-password-form {
+  @extend %auth-form-base;
+
+  &__field {
+    @extend %auth-form-field;
+  }
+
+  &__label {
+    @extend %auth-form-label;
+  }
+
+  &__input-wrapper {
+    @extend %auth-form-input-wrapper;
+
+    &:focus-within .reset-password-form__input-icon {
+      color: var(--color-primary);
+    }
+  }
+
+  &__input-icon {
+    @extend %auth-form-input-icon;
+  }
+
+  &__input {
+    @extend %auth-form-input;
+
+    &--password {
+      padding-right: 3rem;
+    }
+  }
+
+  &__toggle-password {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    padding-right: var(--space-4);
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    @include transition(color);
+
+    &:hover {
+      color: var(--color-foreground);
+    }
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  &__error-banner {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-error-bg-subtle);
+    color: var(--color-error);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__field-error {
+    @extend %auth-form-field-error;
+  }
+
+  &__submit {
+    @extend %auth-form-submit;
+  }
+
+  &__submit-arrow {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &__spinner {
+    width: 1.25rem;
+    height: 1.25rem;
+    animation: spin 0.8s linear infinite;
+  }
+}
+

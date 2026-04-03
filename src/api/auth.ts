@@ -31,3 +31,23 @@ export async function getMe(): Promise<User> {
   const { data } = await api.get<User>("/me");
   return data;
 }
+
+export async function forgotPassword(email: string): Promise<void> {
+  await getCsrfCookie();
+  await api.post("/forgot-password", { email });
+}
+
+export async function resetPassword(
+  token: string,
+  email: string,
+  password: string,
+  passwordConfirmation: string,
+): Promise<void> {
+  await getCsrfCookie();
+  await api.post("/reset-password", {
+    token,
+    email,
+    password,
+    password_confirmation: passwordConfirmation,
+  });
+}
