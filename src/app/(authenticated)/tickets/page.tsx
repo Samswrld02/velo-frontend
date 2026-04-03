@@ -21,12 +21,19 @@ import {
 } from "@/api/tickets";
 import { undoBulkOperation } from "@/api/bulkOperations";
 import { getProfiles, updateProfile } from "@/api/profiles";
+import {
+  getSavedViews,
+  createSavedView,
+  updateSavedView,
+  deleteSavedView,
+} from "@/api/savedViews";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import { BulkOperationsHistory } from "@/components/tickets/BulkOperationsHistory";
+import { SaveViewDialog } from "@/components/tickets/SaveViewDialog";
 import { cn } from "@/lib/utils";
 import api from "@/api/client";
-import type { Inbox, Ticket } from "@/api/types";
+import type { Inbox, Ticket, SavedView, SavedViewFilterConfig } from "@/api/types";
 
 interface InboxFilterPrefs {
   statuses: string[];
@@ -60,6 +67,7 @@ export default function TicketsPage() {
   const [showMergeDialog, setShowMergeDialog] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [myQueueActive, setMyQueueActive] = useState(true);
+  const [showSaveViewDialog, setShowSaveViewDialog] = useState(false);
 
   const initializedOrgIdRef = useRef<string | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -197,6 +205,135 @@ export default function TicketsPage() {
     [profiles],
   );
 
+  const queryClient = useQueryClient();
+  const orgId = currentOrganization?.id;
+
+  // Saved Views
+  const { data: savedViews = [] } = useQuery({
+    queryKey: ["saved-views", orgId],
+    queryFn: getSavedViews,
+    enabled: !!currentOrganization,
+    staleTime: 30_000,
+  });
+
+  const createSavedViewMutation = useMutation({
+    mutationFn: createSavedView,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["saved-views", orgId] });
+      setShowSaveViewDialog(false);
+      toast.success("Weergave opgeslagen");
+    },
+    onError: () => {
+      toast.error("Opslaan mislukt. Probeer het opnieuw.");
+    },
+  });
+
+  const updateSavedViewMutation = useMutation({
+    mutationFn: ({ id, ...data }: { id: string; name?: string; is_default?: boolean; default_inbox_id?: string | null }) =>
+      updateSavedView(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["saved-views", orgId] });
+      toast.success("Weergave bijgewerkt");
+    },
+    onError: () => {
+      toast.error("Bijwerken mislukt. Probeer het opnieuw.");
+    },
+  });
+
+  const deleteSavedViewMutation = useMutation({
+    mutationFn: deleteSavedView,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["saved-views", orgId] });
+      toast.success("Weergave verwijderd");
+    },
+    onError: () => {
+      toast.error("Verwijderen mislukt. Probeer het opnieuw.");
+    },
+  });
+
+  const currentFilterConfig = useMemo<SavedViewFilterConfig>(() => ({
+    ...(selectedInboxId !== "all" ? { inbox_id: selectedInboxId } : {}),
+    ...(statusFilter.length > 0 ? { status: statusFilter } : {}),
+    ...(priorityFilter.length > 0 ? { priority: priorityFilter } : {}),
+    ...(assigneeFilter !== "all" && assigneeFilter !== "mine"
+      ? { assignee_id: assigneeFilter }
+      : assigneeFilter === "mine" && user?.id
+        ? { assignee_id: user.id }
+        : {}),
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+  }), [selectedInboxId, statusFilter, priorityFilter, assigneeFilter, debouncedSearch, user?.id]);
+
+  const handleApplySavedView = useCallback((view: SavedView) => {
+    setSelectedInboxId(view.filter_config.inbox_id ?? "all");
+    setStatusFilter(view.filter_config.status ?? []);
+    setPriorityFilter(view.filter_config.priority ?? []);
+    if (view.filter_config.assignee_id && user?.id && view.filter_config.assignee_id === user.id) {
+      setAssigneeFilter("mine");
+    } else if (view.filter_config.assignee_id) {
+      setAssigneeFilter(view.filter_config.assignee_id);
+    } else {
+      setAssigneeFilter("all");
+    }
+    setSearchInput(view.filter_config.search ?? "");
+    setPage(1);
+  }, [user?.id]);
+
+  const handleSaveView = useCallback(
+    (name: string, isDefault: boolean, defaultInboxId: string | null) => {
+      const filterConfig = { ...currentFilterConfig };
+      if (Object.keys(filterConfig).length === 0) {
+        filterConfig.status = ["new"];
+      }
+      createSavedViewMutation.mutate({
+        name,
+        filter_config: filterConfig,
+        is_default: isDefault,
+        default_inbox_id: defaultInboxId,
+      });
+    },
+    [currentFilterConfig, createSavedViewMutation],
+  );
+
+  const handleDeleteView = useCallback(
+    (id: string) => {
+      deleteSavedViewMutation.mutate(id);
+    },
+    [deleteSavedViewMutation],
+  );
+
+  const handleRenameView = useCallback(
+    (id: string, name: string) => {
+      updateSavedViewMutation.mutate({ id, name });
+    },
+    [updateSavedViewMutation],
+  );
+
+  const handleSetDefault = useCallback(
+    (id: string, isDefault: boolean) => {
+      const inboxId = selectedInboxId === "all" ? null : selectedInboxId;
+      updateSavedViewMutation.mutate({
+        id,
+        is_default: isDefault,
+        default_inbox_id: isDefault ? inboxId : null,
+      });
+    },
+    [updateSavedViewMutation, selectedInboxId],
+  );
+
+  // Auto-apply default saved view on inbox switch
+  useEffect(() => {
+    if (!savedViews.length) return;
+    const contextKey = selectedInboxId === "all" ? null : selectedInboxId;
+    const defaultView = savedViews.find(
+      (v) => v.is_default && v.default_inbox_id === contextKey,
+    );
+    if (defaultView) {
+      handleApplySavedView(defaultView);
+    }
+    // Only fire on inbox switch, not on every savedViews change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedInboxId]);
+
   const effectiveAssigneeId = myQueueActive && user?.id ? user.id : undefined;
   const effectiveSort = myQueueActive ? "-sla_deadline" : "-created_at";
 
@@ -225,9 +362,6 @@ export default function TicketsPage() {
   });
 
   useEffect(() => { if (ticketsError) toast.error("Fout bij laden van tickets"); }, [ticketsError]);
-
-  const queryClient = useQueryClient();
-  const orgId = currentOrganization?.id;
 
   useEffect(() => {
     if (!echo || !orgId) return;
@@ -455,6 +589,13 @@ export default function TicketsPage() {
             currentUserId={user?.id ?? null}
             myQueueActive={myQueueActive}
             onMyQueueToggle={handleMyQueueToggle}
+            savedViews={savedViews}
+            onSaveView={() => setShowSaveViewDialog(true)}
+            onApplyView={handleApplySavedView}
+            onDeleteView={handleDeleteView}
+            onRenameView={handleRenameView}
+            onSetDefault={handleSetDefault}
+            activeInboxId={selectedInboxId}
           />
           <button
             className="tickets-page__action-btn"
@@ -601,6 +742,16 @@ export default function TicketsPage() {
         open={showHistory}
         onClose={() => setShowHistory(false)}
         onUndo={handleUndoBulkOperation}
+      />
+
+      <SaveViewDialog
+        open={showSaveViewDialog}
+        onClose={() => setShowSaveViewDialog(false)}
+        onSave={handleSaveView}
+        currentFilterConfig={currentFilterConfig}
+        currentInboxId={selectedInboxId}
+        inboxes={inboxes}
+        saving={createSavedViewMutation.isPending}
       />
     </div>
   );

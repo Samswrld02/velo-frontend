@@ -412,6 +412,28 @@ export interface SlaPolicy {
   updated_at: string;
 }
 
+export interface SavedViewFilterConfig {
+  inbox_id?: string;
+  status?: string[];
+  priority?: string[];
+  type?: string[];
+  channel?: string[];
+  assignee_id?: string;
+  tag?: string;
+  search?: string;
+}
+
+export interface SavedView {
+  id: string;
+  user_id: string;
+  name: string;
+  filter_config: SavedViewFilterConfig;
+  is_default: boolean;
+  default_inbox_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ApiError {
   message: string;
   code?: string;

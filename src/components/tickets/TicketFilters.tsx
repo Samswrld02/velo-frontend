@@ -16,8 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, X, Check, User } from "lucide-react";
+import { Search, X, Check, User, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SavedViewsMenu } from "./SavedViewsMenu";
+import type { SavedView } from "@/api/types";
 
 interface AssigneeOption {
   id: string;
@@ -37,6 +39,13 @@ interface TicketFiltersProps {
   currentUserId: string | null;
   myQueueActive: boolean;
   onMyQueueToggle: () => void;
+  savedViews: SavedView[];
+  onSaveView: () => void;
+  onApplyView: (view: SavedView) => void;
+  onDeleteView: (id: string) => void;
+  onRenameView: (id: string, name: string) => void;
+  onSetDefault: (id: string, isDefault: boolean) => void;
+  activeInboxId: string;
 }
 
 const statusOptions = [
@@ -67,6 +76,13 @@ export function TicketFilters({
   currentUserId,
   myQueueActive,
   onMyQueueToggle,
+  savedViews,
+  onSaveView,
+  onApplyView,
+  onDeleteView,
+  onRenameView,
+  onSetDefault,
+  activeInboxId,
 }: TicketFiltersProps) {
   const handleStatusToggle = useCallback(
     (status: string) => {
@@ -249,6 +265,25 @@ export function TicketFilters({
           </div>
         </PopoverContent>
       </Popover>
+
+      <SavedViewsMenu
+        savedViews={savedViews}
+        onApplyView={onApplyView}
+        onDeleteView={onDeleteView}
+        onRenameView={onRenameView}
+        onSetDefault={onSetDefault}
+        activeInboxId={activeInboxId}
+      />
+
+      <button
+        type="button"
+        className="ticket-filters__save-view-btn"
+        onClick={onSaveView}
+        title="Weergave opslaan"
+      >
+        <Save className="icon icon--sm" />
+        <span>Opslaan</span>
+      </button>
     </div>
   );
 }
