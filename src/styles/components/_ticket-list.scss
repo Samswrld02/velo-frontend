@@ -599,6 +599,10 @@
     text-transform: uppercase;
     letter-spacing: var(--tracking-wide);
     padding: var(--space-1) 0;
+
+    &--spaced {
+      margin-top: var(--space-2);
+    }
   }
 
   &__popover-item {
@@ -609,9 +613,32 @@
   }
 
   &__popover-label {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: var(--space-1) 0;
+    background: none;
+    border: none;
     font-size: var(--text-sm);
     color: var(--color-foreground);
     cursor: pointer;
+
+    &--with-icon {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    &--muted {
+      opacity: 0.7;
+    }
+  }
+
+  &__color-dot {
+    width: var(--space-2-5);
+    height: var(--space-2-5);
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
   }
 
   &__assignee-group-label {
@@ -788,7 +815,7 @@
 
   &__ticket-badge {
     font-size: var(--text-xs);
-    padding: 2px 8px;
+    padding: var(--space-0-5) var(--space-2);
     border-radius: var(--radius-full);
     background: var(--color-primary);
     color: var(--color-on-primary);
