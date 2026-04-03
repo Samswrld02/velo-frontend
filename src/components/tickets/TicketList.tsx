@@ -69,7 +69,8 @@ function TicketRow({
     e.stopPropagation();
   }, []);
 
-  const handleRowClick = useCallback(() => {
+  const handleRowClick = useCallback((e: React.MouseEvent<HTMLTableRowElement>) => {
+    if ((e.target as HTMLElement).closest('[data-slot="checkbox"]')) return;
     onSelect(ticket);
   }, [onSelect, ticket]);
 
