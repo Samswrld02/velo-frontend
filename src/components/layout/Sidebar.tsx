@@ -49,7 +49,7 @@ const NAV_LINKS = [
   },
   {
     href: "/contacts",
-    label: "Contacts",
+    label: "Contacten",
     icon: Users,
     match: (p: string) => p === "/contacts",
   },
@@ -61,7 +61,7 @@ const NAV_LINKS = [
   },
   {
     href: "/integrations",
-    label: "Integrations",
+    label: "Integraties",
     icon: Link2,
     match: (p: string) => p === "/integrations",
   },
