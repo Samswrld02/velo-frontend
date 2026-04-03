@@ -9,7 +9,7 @@ import { NotificationNudge } from "@/components/notifications/NotificationNudge"
 
 function AppShellSkeleton() {
   return (
-    <div className="app-shell">
+    <div className="app-shell" style={{ pointerEvents: "none" }}>
       <div className="app-shell__skel-sidebar">
         <div className="skeleton app-shell__skel-logo" />
         {Array.from({ length: 6 }).map((_, i) => (
