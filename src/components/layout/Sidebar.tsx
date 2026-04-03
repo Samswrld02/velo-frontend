@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
 import { toast } from "sonner"
 import {
   LayoutDashboard,
@@ -76,11 +76,22 @@ function OrgSwitchItem({
   onSwitch: (org: Organization) => void;
 }) {
   const handleClick = useCallback(() => onSwitch(org), [onSwitch, org]);
+  const [imgError, setImgError] = useState(false);
+  const handleImgError = useCallback(() => setImgError(true), []);
 
   return (
     <DropdownMenuItem onClick={handleClick}>
-      {isActive && "✓ "}
-      {org.name}
+      <div className="sidebar__org-item-logo">
+        {org.logo_url && !imgError ? (
+          <img src={org.logo_url} alt={org.name} onError={handleImgError} />
+        ) : (
+          <Network />
+        )}
+      </div>
+      <span className={cn(isActive && "sidebar__org-item-name--active")}>
+        {org.name}
+      </span>
+      {isActive && <span className="sidebar__org-item-check">✓</span>}
     </DropdownMenuItem>
   );
 }
@@ -111,6 +122,9 @@ export function Sidebar() {
 
   const initials = user?.name ? getInitials(user.name) : "?"
 
+  const [logoError, setLogoError] = useState(false);
+  const handleLogoError = useCallback(() => setLogoError(true), []);
+
   return (
     <aside className="sidebar">
       {/* Organization Switcher */}
@@ -120,7 +134,16 @@ export function Sidebar() {
             render={<button className="sidebar__org-button" />}
           >
             <div className="sidebar__org-icon">
-              <Network />
+              {currentOrganization?.logo_url && !logoError ? (
+                <img
+                  src={currentOrganization.logo_url}
+                  alt={currentOrganization.name}
+                  className="sidebar__org-logo"
+                  onError={handleLogoError}
+                />
+              ) : (
+                <Network />
+              )}
             </div>
             <div className="sidebar__org-info">
               <span className="sidebar__org-name">
@@ -133,7 +156,7 @@ export function Sidebar() {
             </div>
           </DropdownMenuTrigger>
           {organizations.length > 1 && (
-            <DropdownMenuContent align="start" side="right" sideOffset={8}>
+            <DropdownMenuContent align="start" side="bottom" sideOffset={8}>
               {organizations.map((org) => (
                 <OrgSwitchItem
                   key={org.id}
