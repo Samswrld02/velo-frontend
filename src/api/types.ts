@@ -429,7 +429,9 @@ export interface SavedView {
   name: string;
   filter_config: SavedViewFilterConfig;
   is_default: boolean;
+  is_shared: boolean;
   default_inbox_id: string | null;
+  creator_name?: string | null;
   created_at: string;
   updated_at: string;
 }

@@ -35,3 +35,21 @@ export async function updateSavedView(
 export async function deleteSavedView(id: string): Promise<void> {
   await api.delete(`/saved-views/${id}`);
 }
+
+export async function shareSavedView(id: string): Promise<SavedView> {
+  const response = await api.post<SavedView>(`/saved-views/${id}/share`);
+  return response.data;
+}
+
+export async function unshareSavedView(id: string): Promise<SavedView> {
+  const response = await api.delete<SavedView>(`/saved-views/${id}/share`);
+  return response.data;
+}
+
+export async function getSharedViews(): Promise<SavedView[]> {
+  const response = await api.get<SavedView[] | { data: SavedView[] }>(
+    "/shared-views"
+  );
+  const data = response.data;
+  return Array.isArray(data) ? data : data.data ?? [];
+}

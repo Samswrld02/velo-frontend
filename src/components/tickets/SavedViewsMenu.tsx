@@ -8,25 +8,29 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Bookmark, Star, Pencil, Trash2, Check, X } from "lucide-react";
+import { Bookmark, Star, Pencil, Trash2, Check, X, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SavedView } from "@/api/types";
 
 interface SavedViewsMenuProps {
   savedViews: SavedView[];
+  sharedViews: SavedView[];
   onApplyView: (view: SavedView) => void;
   onDeleteView: (id: string) => void;
   onRenameView: (id: string, name: string) => void;
   onSetDefault: (id: string, isDefault: boolean) => void;
+  onShareView: (id: string, share: boolean) => void;
   activeInboxId: string;
 }
 
 export function SavedViewsMenu({
   savedViews,
+  sharedViews,
   onApplyView,
   onDeleteView,
   onRenameView,
   onSetDefault,
+  onShareView,
   activeInboxId,
 }: SavedViewsMenuProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -125,6 +129,29 @@ export function SavedViewsMenu({
                           type="button"
                           className={cn(
                             "saved-views-menu__action-btn",
+                            view.is_shared &&
+                              "saved-views-menu__action-btn--shared",
+                          )}
+                          onClick={() =>
+                            onShareView(view.id, !view.is_shared)
+                          }
+                          aria-label={
+                            view.is_shared
+                              ? "Delen stoppen"
+                              : "Delen met team"
+                          }
+                          title={
+                            view.is_shared
+                              ? "Delen stoppen"
+                              : "Delen met team"
+                          }
+                        >
+                          <Users className="icon icon--sm" />
+                        </button>
+                        <button
+                          type="button"
+                          className={cn(
+                            "saved-views-menu__action-btn",
                             isCurrentDefault &&
                               "saved-views-menu__action-btn--active",
                           )}
@@ -169,6 +196,30 @@ export function SavedViewsMenu({
               );
             })}
           </div>
+        )}
+
+        {sharedViews.length > 0 && (
+          <>
+            <div className="saved-views-menu__section-divider" />
+            <div className="saved-views-menu__header">Teamweergaven</div>
+            <div className="saved-views-menu__list">
+              {sharedViews.map((view) => (
+                <div key={view.id} className="saved-views-menu__item">
+                  <button
+                    type="button"
+                    className="saved-views-menu__item-name"
+                    onClick={() => onApplyView(view)}
+                  >
+                    <Users className="icon icon--sm saved-views-menu__item-team-icon" />
+                    <span>{view.name}</span>
+                  </button>
+                  <span className="saved-views-menu__item-creator">
+                    {view.creator_name}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </PopoverContent>
     </Popover>

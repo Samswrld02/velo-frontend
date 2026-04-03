@@ -40,11 +40,13 @@ interface TicketFiltersProps {
   myQueueActive: boolean;
   onMyQueueToggle: () => void;
   savedViews: SavedView[];
+  sharedViews: SavedView[];
   onSaveView: () => void;
   onApplyView: (view: SavedView) => void;
   onDeleteView: (id: string) => void;
   onRenameView: (id: string, name: string) => void;
   onSetDefault: (id: string, isDefault: boolean) => void;
+  onShareView: (id: string, share: boolean) => void;
   activeInboxId: string;
 }
 
@@ -77,11 +79,13 @@ export function TicketFilters({
   myQueueActive,
   onMyQueueToggle,
   savedViews,
+  sharedViews,
   onSaveView,
   onApplyView,
   onDeleteView,
   onRenameView,
   onSetDefault,
+  onShareView,
   activeInboxId,
 }: TicketFiltersProps) {
   const handleStatusToggle = useCallback(
@@ -268,10 +272,12 @@ export function TicketFilters({
 
       <SavedViewsMenu
         savedViews={savedViews}
+        sharedViews={sharedViews}
         onApplyView={onApplyView}
         onDeleteView={onDeleteView}
         onRenameView={onRenameView}
         onSetDefault={onSetDefault}
+        onShareView={onShareView}
         activeInboxId={activeInboxId}
       />
 
