@@ -82,9 +82,10 @@ export function SaveViewDialog({
         onClose();
         setName("");
         setIsDefault(false);
+        setDefaultInboxId(currentInboxId === "all" ? "__all__" : currentInboxId);
       }
     },
-    [onClose],
+    [onClose, currentInboxId],
   );
 
   const filterSummaryParts: string[] = [];

@@ -205,6 +205,9 @@ export default function TicketsPage() {
     [profiles],
   );
 
+  const queryClient = useQueryClient();
+  const orgId = currentOrganization?.id;
+
   // Saved Views
   const { data: savedViews = [] } = useQuery({
     queryKey: ["saved-views", orgId],
@@ -261,9 +264,7 @@ export default function TicketsPage() {
   }), [selectedInboxId, statusFilter, priorityFilter, assigneeFilter, debouncedSearch, user?.id]);
 
   const handleApplySavedView = useCallback((view: SavedView) => {
-    if (view.filter_config.inbox_id) {
-      setSelectedInboxId(view.filter_config.inbox_id);
-    }
+    setSelectedInboxId(view.filter_config.inbox_id ?? "all");
     setStatusFilter(view.filter_config.status ?? []);
     setPriorityFilter(view.filter_config.priority ?? []);
     if (view.filter_config.assignee_id && user?.id && view.filter_config.assignee_id === user.id) {
@@ -361,9 +362,6 @@ export default function TicketsPage() {
   });
 
   useEffect(() => { if (ticketsError) toast.error("Fout bij laden van tickets"); }, [ticketsError]);
-
-  const queryClient = useQueryClient();
-  const orgId = currentOrganization?.id;
 
   useEffect(() => {
     if (!echo || !orgId) return;
