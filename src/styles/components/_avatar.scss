@@ -100,7 +100,7 @@
   }
 
   .avatar + .avatar {
-    margin-left: -8px;
+    margin-left: calc(-1 * var(--space-2));
   }
 
   &__count {
@@ -116,6 +116,6 @@
     font-size: var(--text-sm);
     color: var(--color-muted-foreground);
     box-shadow: 0 0 0 2px var(--color-background);
-    margin-left: -8px;
+    margin-left: calc(-1 * var(--space-2));
   }
 }

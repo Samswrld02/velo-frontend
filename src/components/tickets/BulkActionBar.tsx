@@ -181,7 +181,6 @@ function StatusPopover({
                 key={opt.value}
                 className="ticket-filters__popover-label"
                 onClick={() => handleSelect(opt.value)}
-                style={{ display: "block", width: "100%", textAlign: "left", padding: "4px 0", background: "none", border: "none", cursor: "pointer" }}
               >
                 {opt.label}
               </button>
@@ -236,7 +235,6 @@ function PriorityPopover({
               key={opt.value}
               className="ticket-filters__popover-label"
               onClick={() => handleSelect(opt.value)}
-              style={{ display: "block", width: "100%", textAlign: "left", padding: "4px 0", background: "none", border: "none", cursor: "pointer" }}
             >
               {opt.label}
             </button>
@@ -282,7 +280,6 @@ function AssignPopover({
               key={opt.id}
               className="ticket-filters__popover-label"
               onClick={() => handleSelect(opt.id)}
-              style={{ display: "block", width: "100%", textAlign: "left", padding: "4px 0", background: "none", border: "none", cursor: "pointer" }}
             >
               {opt.name}
             </button>
@@ -336,40 +333,28 @@ function TagPopover({
           {tags.map((tag) => (
             <button
               key={`add-${tag.name}`}
-              className="ticket-filters__popover-label"
+              className="ticket-filters__popover-label ticket-filters__popover-label--with-icon"
               onClick={() => handleAdd(tag.name)}
-              style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%", textAlign: "left", padding: "4px 0", background: "none", border: "none", cursor: "pointer" }}
             >
               <span
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: "50%",
-                  background: tag.color,
-                  flexShrink: 0,
-                }}
+                className="ticket-filters__color-dot"
+                style={{ background: tag.color }}
               />
               {tag.name}
             </button>
           ))}
           {tags.length > 0 && (
             <>
-              <span className="ticket-filters__popover-title" style={{ marginTop: 8 }}>Tag verwijderen</span>
+              <span className="ticket-filters__popover-title ticket-filters__popover-title--spaced">Tag verwijderen</span>
               {tags.map((tag) => (
                 <button
                   key={`remove-${tag.name}`}
-                  className="ticket-filters__popover-label"
+                  className="ticket-filters__popover-label ticket-filters__popover-label--with-icon ticket-filters__popover-label--muted"
                   onClick={() => handleRemove(tag.name)}
-                  style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%", textAlign: "left", padding: "4px 0", background: "none", border: "none", cursor: "pointer", opacity: 0.7 }}
                 >
                   <span
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: "50%",
-                      background: tag.color,
-                      flexShrink: 0,
-                    }}
+                    className="ticket-filters__color-dot"
+                    style={{ background: tag.color }}
                   />
                   {tag.name}
                 </button>
