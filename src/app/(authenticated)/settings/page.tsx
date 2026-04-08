@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useEffect, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { User, Mail, Bell, Shield } from "lucide-react"
+import { User, Mail, Bell, Shield, RotateCcw } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
+import { useOrganization } from "@/contexts/OrganizationContext"
 import { updateProfile } from "@/api/profiles"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -29,8 +30,17 @@ const NAV_ITEMS: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: "meldingen", label: "Meldingen", icon: Bell },
 ]
 
+function resolveTemplate(template: string, user: { name: string; function_title: string | null; email: string; phone: string | null }): string {
+  return template
+    .replace(/\{name\}/g, user.name ?? "")
+    .replace(/\{function\}/g, user.function_title ?? "")
+    .replace(/\{email\}/g, user.email ?? "")
+    .replace(/\{phone\}/g, user.phone ?? "")
+}
+
 export default function SettingsPage() {
   const { user, isAdmin, setUser } = useAuth()
+  const { currentOrganization } = useOrganization()
   const searchParams = useSearchParams()
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const tab = searchParams.get("tab")
@@ -39,9 +49,11 @@ export default function SettingsPage() {
 
   // Profile form state
   const [name, setName] = useState(user?.name ?? "")
+  const [functionTitle, setFunctionTitle] = useState(user?.function_title ?? "")
+  const [phone, setPhone] = useState(user?.phone ?? "")
 
-  // Signature state
-  const [signature, setSignature] = useState(user?.email_signature ?? "")
+  // Per-org signature state
+  const [orgSignature, setOrgSignature] = useState(user?.organization_email_signature ?? "")
 
   // Notification preferences state
   const [notifNewTicket, setNotifNewTicket] = useState(
@@ -60,11 +72,19 @@ export default function SettingsPage() {
     () => (user?.preferences?.notifications as Record<string, boolean> | undefined)?.sla_warning ?? true,
   )
 
+  // Resolved org template preview
+  const resolvedTemplate = useMemo(() => {
+    if (!currentOrganization?.signature_template || !user) return null
+    return resolveTemplate(currentOrganization.signature_template, user)
+  }, [currentOrganization?.signature_template, user])
+
   // Sync local state when user data changes
   useEffect(() => {
     if (user) {
       setName(user.name)
-      setSignature(user.email_signature ?? "")
+      setFunctionTitle(user.function_title ?? "")
+      setPhone(user.phone ?? "")
+      setOrgSignature(user.organization_email_signature ?? "")
       const notifs = user.preferences?.notifications as Record<string, boolean> | undefined
       setNotifNewTicket(notifs?.new_ticket ?? true)
       setNotifReply(notifs?.ticket_reply ?? true)
@@ -75,7 +95,7 @@ export default function SettingsPage() {
   }, [user])
 
   const profileMutation = useMutation({
-    mutationFn: (data: { name?: string; email_signature?: string | null; preferences?: Record<string, unknown> }) =>
+    mutationFn: (data: Parameters<typeof updateProfile>[1]) =>
       updateProfile(user!.id, data),
     onSuccess: (updatedUser) => {
       setUser(updatedUser)
@@ -87,13 +107,23 @@ export default function SettingsPage() {
   })
 
   const handleSaveProfile = useCallback(() => {
-    profileMutation.mutate({ name })
-  }, [name, profileMutation])
+    profileMutation.mutate({
+      name,
+      function_title: functionTitle || null,
+      phone: phone || null,
+    })
+  }, [name, functionTitle, phone, profileMutation])
+
+  const profileChanged = name !== (user?.name ?? "") || functionTitle !== (user?.function_title ?? "") || phone !== (user?.phone ?? "")
 
   const handleSaveSignature = useCallback(() => {
-    const normalized = signature === "" || signature === "<p></p>" ? null : signature
-    profileMutation.mutate({ email_signature: normalized })
-  }, [signature, profileMutation])
+    const normalized = orgSignature === "" || orgSignature === "<p></p>" ? null : orgSignature
+    profileMutation.mutate({ organization_email_signature: normalized })
+  }, [orgSignature, profileMutation])
+
+  const handleResetSignature = useCallback(() => {
+    profileMutation.mutate({ organization_email_signature: null })
+  }, [profileMutation])
 
   const handleSaveNotifications = useCallback(() => {
     profileMutation.mutate({
@@ -111,7 +141,7 @@ export default function SettingsPage() {
   }, [notifNewTicket, notifReply, notifAssigned, notifClosed, notifSlaWarning, user?.preferences, profileMutation])
 
   const handleSignatureChange = useCallback((html: string) => {
-    setSignature(html)
+    setOrgSignature(html)
   }, [])
 
   if (!user) return null
@@ -181,6 +211,26 @@ export default function SettingsPage() {
                       />
                     </div>
 
+                    <div className="form-field">
+                      <Label htmlFor="settings-function-title">Functietitel</Label>
+                      <Input
+                        id="settings-function-title"
+                        value={functionTitle}
+                        onChange={(e) => setFunctionTitle(e.target.value)}
+                        placeholder="Bijv. Support Engineer"
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <Label htmlFor="settings-phone">Telefoonnummer</Label>
+                      <Input
+                        id="settings-phone"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="Bijv. +31 6 12345678"
+                      />
+                    </div>
+
                     <div className="settings__readonly-field">
                       <span className="settings__readonly-label">E-mailadres</span>
                       <span className="settings__readonly-value">{user.email}</span>
@@ -197,7 +247,7 @@ export default function SettingsPage() {
                   <div className="settings__section-footer">
                     <Button
                       onClick={handleSaveProfile}
-                      disabled={profileMutation.isPending || name === user.name}
+                      disabled={profileMutation.isPending || !profileChanged}
                     >
                       {profileMutation.isPending ? "Opslaan..." : "Opslaan"}
                     </Button>
@@ -213,21 +263,44 @@ export default function SettingsPage() {
               <CardHeader>
                 <CardTitle>E-mailhandtekening</CardTitle>
                 <CardDescription>
-                  Deze handtekening wordt automatisch toegevoegd aan je uitgaande e-mails.
+                  Deze handtekening wordt automatisch toegevoegd aan je uitgaande e-mails
+                  {currentOrganization ? ` voor ${currentOrganization.name}` : ""}.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="stack stack--gap-6">
+                  {resolvedTemplate && (
+                    <div className="form-field">
+                      <Label>Organisatiestijl (standaard)</Label>
+                      <div
+                        className="settings__signature-preview"
+                        dangerouslySetInnerHTML={{ __html: resolvedTemplate }}
+                      />
+                    </div>
+                  )}
+
                   <div className="form-field">
-                    <Label>Handtekening</Label>
+                    <Label>
+                      {resolvedTemplate ? "Eigen handtekening (overschrijving)" : "Handtekening"}
+                    </Label>
                     <RichTextEditor
-                      content={signature}
+                      content={orgSignature}
                       onChange={handleSignatureChange}
                       placeholder="Typ hier je e-mailhandtekening..."
                     />
                   </div>
 
                   <div className="settings__section-footer">
+                    {resolvedTemplate && user.organization_email_signature && (
+                      <Button
+                        variant="outline"
+                        onClick={handleResetSignature}
+                        disabled={profileMutation.isPending}
+                      >
+                        <RotateCcw />
+                        Terugzetten naar organisatiestijl
+                      </Button>
+                    )}
                     <Button
                       onClick={handleSaveSignature}
                       disabled={profileMutation.isPending}

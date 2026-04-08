@@ -18,6 +18,7 @@ import { toast } from "sonner";
 
 import echo from "@/lib/echo";
 import { useAuth } from "@/contexts/AuthContext";
+import { useOrganization } from "@/contexts/OrganizationContext";
 import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
 import type { PresenceChannel } from "laravel-echo";
 import type { TicketNotepadEntry } from "@/api/types";
@@ -77,6 +78,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { currentOrganization } = useOrganization();
 
   const [replyBody, setReplyBody] = useState("");
   const [noteBody, setNoteBody] = useState("");
@@ -241,11 +243,20 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const handleSendReply = useCallback(() => {
     const body = replyBody.trim();
     if (!body || body === "<p></p>") return;
-    const signature = user?.email_signature;
+    // Signature resolution: per-org override → resolved org template → legacy global
+    const orgTemplate = currentOrganization?.signature_template;
+    const resolvedTemplate = orgTemplate && user
+      ? orgTemplate
+          .replace(/\{name\}/g, user.name ?? "")
+          .replace(/\{function\}/g, user.function_title ?? "")
+          .replace(/\{email\}/g, user.email ?? "")
+          .replace(/\{phone\}/g, user.phone ?? "")
+      : null;
+    const signature = user?.organization_email_signature ?? resolvedTemplate ?? user?.email_signature;
     // Inline styles required — email HTML rendered by recipient mail clients without access to app CSS
     const fullBody = signature ? `${body}<br><p style="color:#6b7280;font-style:italic;white-space:pre-wrap">${signature}</p>` : body;
     replyMutation.mutate(fullBody);
-  }, [replyBody, replyMutation, user?.email_signature]);
+  }, [replyBody, replyMutation, user, currentOrganization?.signature_template]);
 
   const handleSendNote = useCallback(() => {
     const body = noteBody.trim();
@@ -407,7 +418,14 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
                   <TabsContent value="reply" className="stack stack--gap-3 ticket-detail__card-body">
                     <RichTextEditor content={replyBody} onChange={handleReplyChange} placeholder="Typ je antwoord..." onReady={handleReplyEditorReady} ydoc={replyCollab?.ydoc} awareness={replyCollab?.awareness} />
-                    {user?.email_signature && <div className="ticket-detail__signature">{user.email_signature}</div>}
+                    {(() => {
+                      const orgTemplate = currentOrganization?.signature_template;
+                      const resolved = orgTemplate && user
+                        ? orgTemplate.replace(/\{name\}/g, user.name ?? "").replace(/\{function\}/g, user.function_title ?? "").replace(/\{email\}/g, user.email ?? "").replace(/\{phone\}/g, user.phone ?? "")
+                        : null;
+                      const sig = user?.organization_email_signature ?? resolved ?? user?.email_signature;
+                      return sig ? <div className="ticket-detail__signature">{sig}</div> : null;
+                    })()}
                     <div className="ticket-detail__submit-row">
                       <Button size="sm" onClick={handleSendReply} disabled={replyMutation.isPending || !replyBody.trim() || replyBody.trim() === "<p></p>"} className="ticket-detail__send-btn">
                         <Send /> Versturen

@@ -45,6 +45,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
+import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 
 export function OrganizationManagement() {
   const queryClient = useQueryClient();
@@ -74,6 +75,7 @@ export function OrganizationManagement() {
   const [editAddress, setEditAddress] = useState("");
   const [editExternalRef, setEditExternalRef] = useState("");
   const [editBrandColor, setEditBrandColor] = useState("");
+  const [editSignatureTemplate, setEditSignatureTemplate] = useState("");
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "organizations", page],
@@ -225,6 +227,7 @@ export function OrganizationManagement() {
     setEditAddress(org.address ?? "");
     setEditExternalRef(org.external_ref ?? "");
     setEditBrandColor(org.brand_colors?.primary ?? "");
+    setEditSignatureTemplate(org.signature_template ?? "");
     setEditOrg(org);
   }, []);
 
@@ -232,8 +235,13 @@ export function OrganizationManagement() {
     if (!open) setEditOrg(null);
   }, []);
 
+  const handleEditSignatureTemplateChange = useCallback((html: string) => {
+    setEditSignatureTemplate(html);
+  }, []);
+
   const handleEditSubmit = useCallback(() => {
     if (!editOrg) return;
+    const normalizedTemplate = editSignatureTemplate === "" || editSignatureTemplate === "<p></p>" ? null : editSignatureTemplate;
     updateMutation.mutate({
       id: editOrg.id,
       data: {
@@ -243,9 +251,10 @@ export function OrganizationManagement() {
         address: editAddress || null,
         external_ref: editExternalRef || null,
         brand_colors: editBrandColor ? { primary: editBrandColor } : undefined,
+        signature_template: normalizedTemplate,
       },
     });
-  }, [updateMutation, editOrg, editName, editEmail, editPhone, editAddress, editExternalRef, editBrandColor]);
+  }, [updateMutation, editOrg, editName, editEmail, editPhone, editAddress, editExternalRef, editBrandColor, editSignatureTemplate]);
 
   const handleDeleteOpen = useCallback((org: Organization) => {
     setDeleteOrg(org);
@@ -654,6 +663,19 @@ export function OrganizationManagement() {
                   placeholder="#4e45e4"
                 />
               </div>
+            </div>
+          </div>
+          <div className="stack stack--gap-4" style={{ padding: "0 var(--spacing-4)" }}>
+            <div className="form-field">
+              <Label>Handtekening template</Label>
+              <p className="text-muted" style={{ fontSize: "var(--font-size-sm)", marginBottom: "var(--spacing-2)" }}>
+                Beschikbare variabelen: <code>{"{name}"}</code> <code>{"{function}"}</code> <code>{"{email}"}</code> <code>{"{phone}"}</code>
+              </p>
+              <RichTextEditor
+                content={editSignatureTemplate}
+                onChange={handleEditSignatureTemplateChange}
+                placeholder="Bijv. {name} | {function} | {email}"
+              />
             </div>
           </div>
           <DialogFooter>
