@@ -21,7 +21,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
 import type { PresenceChannel } from "laravel-echo";
-import type { TicketNotepadEntry } from "@/api/types";
+import type { TicketNotepadEntry, EmailTemplate } from "@/api/types";
 import {
   getTicket,
   updateTicket,
@@ -36,7 +36,6 @@ import {
 } from "@/api/tickets";
 import { getMessages, sendReply, createInternalNote, deleteMessage } from "@/api/messages";
 import { getEmailTemplates } from "@/api/emailTemplates";
-import type { EmailTemplate } from "@/api/types";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
