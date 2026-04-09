@@ -235,7 +235,8 @@
 
   &__submit-row {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
   }
 
   &__send-btn {
@@ -408,6 +409,64 @@
   &__skel-message {
     height: 6rem;
     border-radius: var(--radius-lg);
+  }
+}
+
+// Template picker popover
+.template-picker {
+  width: 240px;
+  padding: var(--space-2);
+
+  &__empty {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    padding: var(--space-2) var(--space-3);
+    text-align: center;
+    margin: 0;
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  &__item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: var(--text-sm);
+    text-align: left;
+    color: var(--color-foreground);
+    @include transition(background-color);
+
+    &:hover {
+      background: var(--color-row-hover);
+    }
+  }
+
+  &__item-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__item-global {
+    color: var(--color-muted-foreground);
+    flex-shrink: 0;
   }
 }
 
