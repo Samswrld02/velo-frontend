@@ -50,11 +50,24 @@ const PRIORITY_LABELS: Record<string, string> = {
   low: "Laag",
 };
 
+const WORKING_DAY_LABELS: Record<number, string> = {
+  1: "Maandag",
+  2: "Dinsdag",
+  3: "Woensdag",
+  4: "Donderdag",
+  5: "Vrijdag",
+  6: "Zaterdag",
+  7: "Zondag",
+};
+
 interface PolicyFormState {
   name: string;
   response_time_hours: string;
   resolution_time_hours: string;
   is_active: boolean;
+  business_hours_start: string;
+  business_hours_end: string;
+  working_days: number[];
   priority_overrides: Record<
     string,
     { response_time_hours: string; resolution_time_hours: string }
@@ -67,6 +80,9 @@ function emptyForm(): PolicyFormState {
     response_time_hours: "",
     resolution_time_hours: "",
     is_active: true,
+    business_hours_start: "",
+    business_hours_end: "",
+    working_days: [],
     priority_overrides: Object.fromEntries(
       PRIORITIES.map((p) => [p, { response_time_hours: "", resolution_time_hours: "" }]),
     ),
@@ -79,6 +95,9 @@ function policyToForm(policy: SlaPolicy): PolicyFormState {
     response_time_hours: policy.response_time_hours?.toString() ?? "",
     resolution_time_hours: policy.resolution_time_hours?.toString() ?? "",
     is_active: policy.is_active,
+    business_hours_start: policy.business_hours_start ?? "",
+    business_hours_end: policy.business_hours_end ?? "",
+    working_days: policy.working_days ?? [],
     priority_overrides: Object.fromEntries(
       PRIORITIES.map((p) => {
         const override = policy.priority_overrides?.[p];
@@ -118,6 +137,9 @@ function formToInput(form: PolicyFormState): SlaPolicyInput {
       : null,
     priority_overrides: hasOverrides ? overrides : null,
     is_active: form.is_active,
+    business_hours_start: form.business_hours_start || null,
+    business_hours_end: form.business_hours_end || null,
+    working_days: form.working_days.length > 0 ? form.working_days : null,
   };
 }
 
@@ -190,6 +212,9 @@ function SlaPolicyRow({
             )}
             {policy.resolution_time_hours !== null && (
               <span>Oplossing: {policy.resolution_time_hours}u</span>
+            )}
+            {policy.business_hours_start && policy.business_hours_end && (
+              <span>Werktijden: {policy.business_hours_start}–{policy.business_hours_end}</span>
             )}
             {overrideCount > 0 && (
               <span>
@@ -333,7 +358,7 @@ export function SlaPolicyManager() {
   );
 
   const handleFieldChange = useCallback(
-    (field: keyof Pick<PolicyFormState, "name" | "response_time_hours" | "resolution_time_hours">, value: string) => {
+    (field: keyof Pick<PolicyFormState, "name" | "response_time_hours" | "resolution_time_hours" | "business_hours_start" | "business_hours_end">, value: string) => {
       setForm((prev) => ({ ...prev, [field]: value }));
     },
     [],
@@ -341,6 +366,15 @@ export function SlaPolicyManager() {
 
   const handleActiveChange = useCallback((checked: boolean) => {
     setForm((prev) => ({ ...prev, is_active: checked }));
+  }, []);
+
+  const handleWorkingDayToggle = useCallback((day: number, checked: boolean) => {
+    setForm((prev) => ({
+      ...prev,
+      working_days: checked
+        ? [...prev.working_days, day].sort((a, b) => a - b)
+        : prev.working_days.filter((d) => d !== day),
+    }));
   }, []);
 
   const handleOverrideChange = useCallback(
@@ -472,6 +506,45 @@ export function SlaPolicyManager() {
                 id="sla-active"
               />
               <Label htmlFor="sla-active">Actief</Label>
+            </div>
+
+            <div className="form-field">
+              <Label>Werktijden (optioneel) <FieldHelp text="Stel werktijden in om SLA-uren alleen tijdens kantooruren te tellen. Laat leeg voor doorlopende (24/7) SLA-berekening." /></Label>
+              <div className="form-row form-row--cols-2">
+                <div className="form-field">
+                  <Label htmlFor="sla-bh-start">Begintijd</Label>
+                  <Input
+                    id="sla-bh-start"
+                    type="time"
+                    value={form.business_hours_start}
+                    onChange={(e) => handleFieldChange("business_hours_start", e.target.value)}
+                  />
+                </div>
+                <div className="form-field">
+                  <Label htmlFor="sla-bh-end">Eindtijd</Label>
+                  <Input
+                    id="sla-bh-end"
+                    type="time"
+                    value={form.business_hours_end}
+                    onChange={(e) => handleFieldChange("business_hours_end", e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="row row--gap-3 row--wrap" style={{ marginTop: 8 }}>
+                {([1, 2, 3, 4, 5, 6, 7] as const).map((day) => (
+                  <div key={day} className="row row--gap-1 row--center">
+                    <Checkbox
+                      checked={form.working_days.includes(day)}
+                      onCheckedChange={(checked: boolean) => handleWorkingDayToggle(day, checked)}
+                      id={`sla-wd-${day}`}
+                    />
+                    <Label htmlFor={`sla-wd-${day}`}>{WORKING_DAY_LABELS[day]}</Label>
+                  </div>
+                ))}
+              </div>
+              <p className="text-muted" style={{ fontSize: 12, marginTop: 4 }}>
+                Laat leeg voor doorlopende (24/7) SLA-berekening.
+              </p>
             </div>
 
             <div className="form-field">
