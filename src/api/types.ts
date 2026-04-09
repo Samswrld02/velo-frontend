@@ -36,7 +36,7 @@ export interface Ticket {
   ticket_number: number;
   subject: string;
   description: string | null;
-  status: "new" | "in_progress" | "on_hold" | "resolved" | "closed";
+  status: "new" | "in_progress" | "on_hold" | "waiting_for_customer" | "resolved" | "closed";
   priority: "low" | "normal" | "high" | "critical";
   type: "incident" | "question" | "task" | "change";
   channel: "email" | "portal" | "api" | "phone" | "chat";

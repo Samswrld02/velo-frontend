@@ -13,7 +13,8 @@ export interface AutomationRuleInput {
     | "message_added"
     | "ticket_closed"
     | "priority_changed"
-    | "ticket_on_hold";
+    | "ticket_on_hold"
+    | "ticket_waiting_for_customer";
   is_active?: boolean;
   conditions?: unknown[];
 }

@@ -92,6 +92,8 @@
   --color-status-resolved-text: #3030c0;
   --color-status-on-hold: #fef3e0;
   --color-status-on-hold-text: #7a5200;
+  --color-status-waiting-for-customer: #e0f2fe;
+  --color-status-waiting-for-customer-text: #0c4a6e;
   --color-status-closed: #f0f0f8;
   --color-status-closed-text: #5a5a80;
 
@@ -99,6 +101,7 @@
   --color-status-new-bg-dim: rgba(176, 0, 58, 0.04);
   --color-status-in-progress-bg: rgba(78, 69, 228, 0.08);
   --color-status-on-hold-bg: rgba(122, 82, 0, 0.08);
+  --color-status-waiting-for-customer-bg: rgba(12, 74, 110, 0.08);
   --color-status-resolved-bg: rgba(48, 48, 192, 0.08);
   --color-status-resolved-bg-dim: rgba(48, 48, 192, 0.04);
   --color-status-closed-bg: rgba(90, 90, 128, 0.08);

@@ -122,6 +122,12 @@
     border-color: var(--color-status-on-hold);
   }
 
+  &--status-waiting_for_customer {
+    background: var(--color-status-waiting-for-customer-bg);
+    color: var(--color-status-waiting-for-customer-text);
+    border-color: var(--color-status-waiting-for-customer);
+  }
+
   &--status-resolved {
     background: var(--color-status-resolved-bg);
     color: var(--color-status-resolved);
