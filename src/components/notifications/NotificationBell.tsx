@@ -31,6 +31,7 @@ const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   new_reply: "Nieuw antwoord",
   sla_breached: "SLA geschonden",
   sla_warning: "SLA dreigt te verlopen",
+  sla_first_response_breached: "Eerste reactie SLA geschonden",
 };
 
 export function NotificationBell({ className }: { className?: string }) {
