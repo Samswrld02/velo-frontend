@@ -13,6 +13,9 @@ export interface SlaPolicyInput {
     }
   > | null;
   is_active?: boolean;
+  business_hours_start?: string | null;
+  business_hours_end?: string | null;
+  working_days?: number[] | null;
 }
 
 export async function getSlaPolicies(): Promise<SlaPolicy[]> {

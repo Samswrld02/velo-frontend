@@ -414,6 +414,9 @@ export interface SlaPolicy {
     }
   > | null;
   is_active: boolean;
+  business_hours_start: string | null;
+  business_hours_end: string | null;
+  working_days: number[] | null;
   created_at: string;
   updated_at: string;
 }
