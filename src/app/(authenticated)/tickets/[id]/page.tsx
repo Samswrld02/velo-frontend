@@ -473,6 +473,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                     <SelectItem value="new">Nieuw</SelectItem>
                     <SelectItem value="in_progress">In behandeling</SelectItem>
                     <SelectItem value="on_hold">In wacht</SelectItem>
+                    <SelectItem value="waiting_for_customer">Wacht op klant</SelectItem>
                     <SelectItem value="resolved">Opgelost</SelectItem>
                     <SelectItem value="closed">Gesloten</SelectItem>
                   </SelectContent>

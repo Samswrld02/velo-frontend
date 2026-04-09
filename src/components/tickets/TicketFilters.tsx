@@ -54,6 +54,7 @@ const statusOptions = [
   { value: "new", label: "Nieuw" },
   { value: "in_progress", label: "In behandeling" },
   { value: "on_hold", label: "In wacht" },
+  { value: "waiting_for_customer", label: "Wacht op klant" },
   { value: "resolved", label: "Opgelost" },
   { value: "closed", label: "Gesloten" },
 ];

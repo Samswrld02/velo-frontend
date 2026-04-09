@@ -74,6 +74,7 @@ const EVENT_TYPES: {
   { value: "ticket_closed", label: "Ticket gesloten" },
   { value: "priority_changed", label: "Prioriteit gewijzigd" },
   { value: "ticket_on_hold", label: "Ticket in wacht" },
+  { value: "ticket_waiting_for_customer", label: "Ticket wacht op klant" },
 ];
 
 function FieldHelp({ text, side = "right" }: { text: string; side?: "top" | "right" | "bottom" | "left" }) {

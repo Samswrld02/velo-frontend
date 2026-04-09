@@ -2,6 +2,7 @@ export const STATUS_LABELS: Record<string, string> = {
   new: "Nieuw",
   in_progress: "In behandeling",
   on_hold: "In wacht",
+  waiting_for_customer: "Wacht op klant",
   resolved: "Opgelost",
   closed: "Gesloten",
 };
