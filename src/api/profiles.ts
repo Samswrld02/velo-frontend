@@ -12,6 +12,9 @@ export async function updateProfile(
   data: {
     name?: string;
     email_signature?: string | null;
+    function_title?: string | null;
+    phone?: string | null;
+    organization_email_signature?: string | null;
     preferences?: Record<string, unknown>;
   },
 ): Promise<User> {

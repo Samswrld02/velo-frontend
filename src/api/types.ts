@@ -5,6 +5,9 @@ export interface User {
   is_admin: boolean;
   active: boolean;
   email_signature: string | null;
+  function_title: string | null;
+  phone: string | null;
+  organization_email_signature?: string | null;
   preferences: Record<string, unknown> | null;
   deleted_at: string | null;
   created_at: string;
@@ -22,6 +25,7 @@ export interface Organization {
   brand_colors: { primary: string; secondary?: string | null } | null;
   discord_critical_role_id: string | null;
   default_email_template_id: string | null;
+  signature_template: string | null;
   has_trello_token: boolean;
   created_at: string;
   updated_at: string;

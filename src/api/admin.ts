@@ -17,6 +17,8 @@ export interface CreateUserInput {
 export interface UpdateUserInput {
   name?: string;
   email_signature?: string | null;
+  function_title?: string | null;
+  phone?: string | null;
   active?: boolean;
   role?: "admin" | "user" | null;
 }
@@ -73,6 +75,7 @@ export interface AdminOrgInput {
   brand_colors?: { primary: string; secondary?: string };
   default_email_template_id?: string | null;
   discord_critical_role_id?: string | null;
+  signature_template?: string | null;
 }
 
 export async function getAdminOrganizations(

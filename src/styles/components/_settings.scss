@@ -165,6 +165,17 @@
   color: var(--color-muted-foreground);
 }
 
+// --- Signature preview block ---
+.settings__signature-preview {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-white);
+  border: 1px solid var(--color-border-subtle);
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  line-height: var(--leading-relaxed);
+}
+
 // --- Section footer ---
 .settings__section-footer {
   display: flex;
