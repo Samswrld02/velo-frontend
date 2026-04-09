@@ -21,7 +21,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
 import type { PresenceChannel } from "laravel-echo";
-import type { TicketNotepadEntry } from "@/api/types";
+import type { TicketNotepadEntry, EmailTemplate } from "@/api/types";
 import {
   getTicket,
   updateTicket,
@@ -35,6 +35,7 @@ import {
   removeTicketAssignee,
 } from "@/api/tickets";
 import { getMessages, sendReply, createInternalNote, deleteMessage } from "@/api/messages";
+import { getEmailTemplates } from "@/api/emailTemplates";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -62,6 +63,7 @@ import { TrelloModal } from "@/components/tickets/TrelloModal";
 import { AgentPresenceBanner } from "@/components/tickets/AgentPresenceBanner";
 import type { PresenceUser } from "@/components/tickets/AgentPresenceBanner";
 import { AutomationLogTab } from "@/components/tickets/AutomationLogTab";
+import { TemplatePicker } from "@/components/tickets/TemplatePicker";
 
 function TrelloIcon({ className }: { className?: string }) {
   return (
@@ -126,6 +128,12 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   const { data: assignees = [] } = useQuery({
     queryKey: ["ticket-assignees", id],
     queryFn: () => getTicketAssignees(id),
+  });
+
+  const { data: emailTemplates = [] } = useQuery({
+    queryKey: ["email-templates"],
+    queryFn: getEmailTemplates,
+    staleTime: 60_000,
   });
 
   useEffect(() => {
@@ -309,6 +317,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     setReplyBody(html);
     replyEditorRef.current?.setContent(html);
   }, []);
+  const handleInsertTemplate = useCallback((template: EmailTemplate) => {
+    setReplyBody(template.body_html);
+    replyEditorRef.current?.setContent(template.body_html);
+  }, []);
   const handleComposerTabChange = useCallback((value: string | null) => { if (value) setComposerTab(value); }, []);
   const handleMainTabChange = useCallback((value: string | null) => { if (value) setMainTab(value); }, []);
 
@@ -427,6 +439,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                       return sig ? <div className="ticket-detail__signature">{sig}</div> : null;
                     })()}
                     <div className="ticket-detail__submit-row">
+                      <TemplatePicker templates={emailTemplates} onSelect={handleInsertTemplate} />
                       <Button size="sm" onClick={handleSendReply} disabled={replyMutation.isPending || !replyBody.trim() || replyBody.trim() === "<p></p>"} className="ticket-detail__send-btn">
                         <Send /> Versturen
                       </Button>
