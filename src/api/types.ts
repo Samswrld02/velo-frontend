@@ -54,6 +54,8 @@ export interface Ticket {
   due_at: string | null;
   sla_deadline: string | null;
   sla_breached: boolean;
+  first_response_sla_deadline: string | null;
+  first_response_sla_breached: boolean;
   is_read: boolean;
   gmail_thread_id: string | null;
   deleted_at: string | null;
@@ -170,7 +172,7 @@ export interface TicketTrelloConnection {
 
 export interface Notification {
   id: string;
-  type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning";
+  type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning" | "sla_first_response_breached";
   ticket_id: string | null;
   inbox_id: string | null;
   customer_name: string | null;
