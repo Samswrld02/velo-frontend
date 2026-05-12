@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useCallback, useEffect, useRef } from "react";
+import { use, useState, useCallback, useEffect, useRef, useId } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
@@ -198,7 +198,14 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
   const replyMutation = useMutation({
     mutationFn: (body: string) => sendReply(id, body),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] }); setReplyBody(""); replyCollab?.clearAndDelete(); toast.success("Antwoord verzonden"); justSentRef.current = true; justSentTimeoutRef.current = setTimeout(() => { justSentRef.current = false; justSentTimeoutRef.current = null; }, 10_000); },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
+      setReplyBody("");
+      replyCollab?.clearAndDelete();
+      toast.success("Antwoord verzonden");
+      justSentRef.current = true;
+      justSentTimeoutRef.current = setTimeout(() => { justSentRef.current = false; justSentTimeoutRef.current = null; }, 10_000);
+    },
     onError: () => { toast.error("Kon antwoord niet verzenden"); },
   });
 
@@ -272,13 +279,53 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     noteMutation.mutate(body);
   }, [noteBody, noteMutation]);
 
-  const handleStatusChange = useCallback((value: string | null) => { if (value) { updateMutation.mutate({ status: value }, { onSuccess: () => announcePolite(`Status gewijzigd naar ${STATUS_LABELS[value] ?? value}`) }); } }, [updateMutation, announcePolite]);
-  const handlePriorityChange = useCallback((value: string | null) => { if (value) { updateMutation.mutate({ priority: value }, { onSuccess: () => announcePolite(`Prioriteit gewijzigd naar ${PRIORITY_LABELS[value] ?? value}`) }); } }, [updateMutation, announcePolite]);
-  const handleTypeChange = useCallback((value: string | null) => { if (value) { updateMutation.mutate({ type: value }, { onSuccess: () => announcePolite(`Type gewijzigd naar ${TICKET_TYPE_LABELS[value] ?? value}`) }); } }, [updateMutation, announcePolite]);
+  const clearAiField = useCallback((field: string) => {
+    queryClient.setQueryData(["ticket", id], (old: import("@/api/types").Ticket | undefined) =>
+      old ? { ...old, ai_classified_fields: old.ai_classified_fields?.filter((f) => f !== field) ?? null } : old
+    );
+  }, [queryClient, id]);
+
+  const handleStatusChange = useCallback((value: string | null) => {
+    if (value) {
+      updateMutation.mutate({ status: value }, { onSuccess: () => announcePolite(`Status gewijzigd naar ${STATUS_LABELS[value] ?? value}`) });
+    }
+  }, [updateMutation, announcePolite]);
+
+  const handlePriorityChange = useCallback((value: string | null) => {
+    if (value) {
+      clearAiField("priority");
+      updateMutation.mutate({ priority: value }, { onSuccess: () => announcePolite(`Prioriteit gewijzigd naar ${PRIORITY_LABELS[value] ?? value}`) });
+    }
+  }, [updateMutation, announcePolite, clearAiField]);
+
+  const handleTypeChange = useCallback((value: string | null) => {
+    if (value) {
+      clearAiField("type");
+      updateMutation.mutate({ type: value }, { onSuccess: () => announcePolite(`Type gewijzigd naar ${TICKET_TYPE_LABELS[value] ?? value}`) });
+    }
+  }, [updateMutation, announcePolite, clearAiField]);
+
   const handleChannelChange = useCallback((value: string | null) => { if (value) { updateMutation.mutate({ channel: value }, { onSuccess: () => announcePolite(`Kanaal gewijzigd naar ${CHANNEL_LABELS[value] ?? value}`) }); } }, [updateMutation, announcePolite]);
-  const handleTagsChange = useCallback((tags: string[]) => { updateMutation.mutate({ tags }); }, [updateMutation]);
-  const handleAddAssignee = useCallback((userId: string) => { addAssigneeMutation.mutate(userId); }, [addAssigneeMutation]);
-  const handleRemoveAssignee = useCallback((assigneeId: string) => { removeAssigneeMutation.mutate(assigneeId); }, [removeAssigneeMutation]);
+
+  const handleTagsChange = useCallback((tags: string[]) => {
+    clearAiField("tags");
+    updateMutation.mutate({ tags });
+  }, [updateMutation, clearAiField]);
+
+  const handleCategoryChange = useCallback((value: string) => {
+    clearAiField("category");
+    updateMutation.mutate({ category: value || null }, {
+      onSuccess: () => announcePolite(`Categorie gewijzigd naar ${value || "leeg"}`),
+    });
+  }, [updateMutation, announcePolite, clearAiField]);
+
+  const handleAddAssignee = useCallback((userId: string) => {
+    addAssigneeMutation.mutate(userId);
+  }, [addAssigneeMutation]);
+
+  const handleRemoveAssignee = useCallback((assigneeId: string) => {
+    removeAssigneeMutation.mutate(assigneeId);
+  }, [removeAssigneeMutation]);
   const handleDeleteMessage = useCallback((messageId: string) => { deleteMessageMutation.mutate(messageId); }, [deleteMessageMutation]);
 
   const handleNotepadAdd = useCallback((entryType: "text" | "code" | "file" | "image", file?: File) => {
@@ -493,7 +540,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                 </Select>
               </SidebarField>
 
-              <SidebarField label="Prioriteit">
+              <SidebarField label="Prioriteit" isAutoClassified={ticket.ai_classified_fields?.includes("priority")}>
                 <Select value={ticket.priority} onValueChange={handlePriorityChange}>
                   <SelectTrigger size="sm"><SelectValue>{PRIORITY_LABELS[ticket.priority] ?? ticket.priority}</SelectValue></SelectTrigger>
                   <SelectContent>
@@ -505,7 +552,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                 </Select>
               </SidebarField>
 
-              <SidebarField label="Type">
+              <SidebarField label="Type" isAutoClassified={ticket.ai_classified_fields?.includes("type")}>
                 <Select value={ticket.type} onValueChange={handleTypeChange}>
                   <SelectTrigger size="sm"><SelectValue>{TICKET_TYPE_LABELS[ticket.type] ?? ticket.type}</SelectValue></SelectTrigger>
                   <SelectContent>
@@ -515,6 +562,10 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
                     <SelectItem value="change">Wijziging</SelectItem>
                   </SelectContent>
                 </Select>
+              </SidebarField>
+
+              <SidebarField label="Categorie" isAutoClassified={ticket.ai_classified_fields?.includes("category")}>
+                <CategoryInput value={ticket.category ?? ""} onChange={handleCategoryChange} />
               </SidebarField>
 
               <SidebarField label="Kanaal">
@@ -603,7 +654,18 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
           {/* Tags */}
           <div className="ticket-detail__card ticket-detail__card--padded">
-            <h3 className="ticket-detail__card-heading ticket-detail__card-heading--mb-sm">Tags</h3>
+            <div className="ticket-detail__sidebar-label-row ticket-detail__card-heading ticket-detail__card-heading--mb-sm">
+              <h3 className="ticket-detail__card-heading" style={{ margin: 0 }}>Tags</h3>
+              {ticket.ai_classified_fields?.includes("tags") && (
+                <span
+                  className="ticket-detail__ai-badge"
+                  title="Dit veld is automatisch ingevuld door AI"
+                  aria-label="Automatisch ingevuld"
+                >
+                  AI
+                </span>
+              )}
+            </div>
             <TagSelector currentTags={ticket.tags ?? []} onChange={handleTagsChange} />
           </div>
         </div>
@@ -614,11 +676,61 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   );
 }
 
-function SidebarField({ label, children }: { label: string; children: React.ReactNode }) {
+function SidebarField({
+  label,
+  children,
+  isAutoClassified,
+}: {
+  label: string;
+  children: React.ReactNode;
+  isAutoClassified?: boolean;
+}) {
   return (
     <div className="ticket-detail__sidebar-field">
-      <label className="ticket-detail__sidebar-label">{label}</label>
+      <div className="ticket-detail__sidebar-label-row">
+        <label className="ticket-detail__sidebar-label">{label}</label>
+        {isAutoClassified && (
+          <span
+            className="ticket-detail__ai-badge"
+            title="Dit veld is automatisch ingevuld door AI"
+            aria-label="Automatisch ingevuld"
+          >
+            AI
+          </span>
+        )}
+      </div>
       {children}
     </div>
+  );
+}
+
+function CategoryInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const inputId = useId();
+  const [localValue, setLocalValue] = useState(value);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setLocalValue(value);
+  }, [value]);
+
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const next = e.target.value;
+    setLocalValue(next);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => onChange(next), 500);
+  }, [onChange]);
+
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+
+  return (
+    <input
+      id={inputId}
+      type="text"
+      value={localValue}
+      onChange={handleChange}
+      maxLength={100}
+      placeholder="Bijv. Facturering, Shipping…"
+      className="ticket-detail__category-input"
+    />
   );
 }
