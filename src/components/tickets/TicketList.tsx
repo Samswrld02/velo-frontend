@@ -79,6 +79,7 @@ function TicketRow({
   }, [onDelete, ticket]);
 
   const handleRowClick = useCallback((e: React.MouseEvent<HTMLTableRowElement>) => {
+    console.log(e.target + " clicked");
     if ((e.target as HTMLElement).closest('[data-slot="checkbox"]')) return;
     onSelect(ticket);
   }, [onSelect, ticket]);
@@ -94,11 +95,12 @@ function TicketRow({
       )}
       onClick={handleRowClick}
     >
-      <td className="ticket-row__cell ticket-row__cell--checkbox">
-        <Checkbox
+      <td className="ticket-row__cell ticket-row__cell--checkbox" data-slot="checkbox">
+        <Checkbox 
           checked={isChecked}
           onCheckedChange={handleCheckedChange}
           onClick={handleCheckboxClick}
+
         />
       </td>
       <td className="ticket-row__cell ticket-row__cell--id">
