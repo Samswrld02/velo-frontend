@@ -18,7 +18,18 @@ import {
   exportTickets,
   bulkUpdateTickets,
   mergeTickets,
+  deleteTicket,
 } from "@/api/tickets";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
 import { undoBulkOperation } from "@/api/bulkOperations";
 import { getProfiles, updateProfile } from "@/api/profiles";
 import {
@@ -519,6 +530,34 @@ export default function TicketsPage() {
     },
   });
 
+  const [deleteTarget, setDeleteTarget] = useState<Ticket | null>(null);
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteTicket,
+    onSuccess: () => {
+      toast.success("Ticket verwijderd");
+      setDeleteTarget(null);
+      invalidateTickets();
+    },
+    onError: () => {
+      toast.error("Verwijderen mislukt. Probeer het opnieuw.");
+    },
+  });
+
+  const handleDeleteClick = useCallback((ticket: Ticket) => {
+    setDeleteTarget(ticket);
+  }, []);
+
+  const handleDeleteClose = useCallback(() => {
+    if (deleteMutation.isPending) return;
+    setDeleteTarget(null);
+  }, [deleteMutation.isPending]);
+
+  const handleDeleteConfirm = useCallback(() => {
+    if (!deleteTarget) return;
+    deleteMutation.mutate(deleteTarget.id);
+  }, [deleteTarget, deleteMutation]);
+
   const selectedIdsArray = useMemo(() => Array.from(selectedIds), [selectedIds]);
 
   const handleBulkStatusChange = useCallback(
@@ -708,6 +747,7 @@ export default function TicketsPage() {
           onToggleAll={handleToggleAll}
           onCreateTicket={handleCreateTicket}
           onClearFilters={handleClearFilters}
+          onDeleteTicket={handleDeleteClick}
         />
 
         {/* Pagination */}
@@ -776,6 +816,24 @@ export default function TicketsPage() {
         onClose={() => setShowHistory(false)}
         onUndo={handleUndoBulkOperation}
       />
+
+      <AlertDialog open={deleteTarget !== null} onOpenChange={handleDeleteClose}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Ticket verwijderen</AlertDialogTitle>
+            <AlertDialogDescription>
+              Weet je zeker dat je ticket &quot;{deleteTarget?.subject}&quot; wilt
+              verwijderen?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} disabled={deleteMutation.isPending}>
+              {deleteMutation.isPending ? "Verwijderen..." : "Verwijderen"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <SaveViewDialog
         open={showSaveViewDialog}

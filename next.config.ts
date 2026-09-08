@@ -18,15 +18,15 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "http://localhost:8000/api/:path*",
+        destination: "http://localhost/api/:path*",
       },
       {
         source: "/sanctum/:path*",
-        destination: "http://localhost:8000/sanctum/:path*",
+        destination: "http://localhost/sanctum/:path*",
       },
       {
         source: "/broadcasting/:path*",
-        destination: "http://localhost:8000/broadcasting/:path*",
+        destination: "http://localhost/broadcasting/:path*",
       },
     ];
   },
