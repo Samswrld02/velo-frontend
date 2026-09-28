@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { buildParams, exportTicketsAsCsv } from "@/api/tickets";
-import type { Ticket } from "@/api/types";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
+import api from "@/api/client";
+import { buildParams, exportTickets } from "@/api/tickets";
+
+vi.mock("@/api/client", () => ({ default: { get: vi.fn() } }));
 
 describe("buildParams", () => {
   it("returns empty params when no filters are set", () => {
@@ -61,27 +63,51 @@ describe("buildParams", () => {
   });
 });
 
-describe("exportTicketsAsCsv", () => {
-  it("returns early with empty tickets without error", () => {
-    // Should not throw
-    expect(() => exportTicketsAsCsv([])).not.toThrow();
+describe("exportTickets", () => {
+  let downloadedFilename: string | undefined;
+
+  beforeEach(() => {
+    downloadedFilename = undefined;
+    URL.createObjectURL = vi.fn(() => "blob:test");
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloadedFilename = this.download;
+    });
+    vi.mocked(api.get).mockResolvedValue({ data: "csv", headers: {} });
   });
 
-  it("returns early in SSR environment (no document)", () => {
-    // vitest runs in node environment where document is undefined
-    // exportTicketsAsCsv should exit early without error
-    const ticket = {
-      id: "1",
-      ticket_number: 1001,
-      subject: "Test",
-      status: "new",
-      priority: "normal",
-      type: "incident",
-      channel: "email",
-      tags: [],
-      created_at: "2026-01-01T00:00:00Z",
-    } as unknown as Ticket;
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
-    expect(() => exportTicketsAsCsv([ticket])).not.toThrow();
+  it("returns early in SSR environment (no document)", async () => {
+    vi.stubGlobal("document", undefined);
+
+    await expect(exportTickets({})).resolves.toBeUndefined();
+
+    expect(api.get).not.toHaveBeenCalled();
+  });
+
+  it("requests the backend export endpoint without pagination params", async () => {
+    await exportTickets({ status: ["open"], page: 3, per_page: 25 });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/export/tickets?filter%5Bstatus%5D%5B%5D=open",
+      { responseType: "blob" },
+    );
+  });
+
+  it("prefers the filename from the Content-Disposition header", async () => {
+    vi.mocked(api.get).mockResolvedValue({
+      data: "csv",
+      headers: { "content-disposition": 'attachment; filename="server.csv"' },
+    });
+
+    await exportTickets({}, "fallback.csv");
+
+    expect(downloadedFilename).toBe("server.csv");
   });
 });
