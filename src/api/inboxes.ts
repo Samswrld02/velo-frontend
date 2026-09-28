@@ -7,6 +7,7 @@ export interface InboxInput {
   reply_from_email?: string | null;
   connection_type: "gmail" | "dns";
   is_active?: boolean;
+  sla_policy_id?: string | null;
 }
 
 export interface UpdateDiscordHookInput {

@@ -112,6 +112,7 @@ export interface Inbox {
   gmail_connected?: boolean;
   discord_webhook_url: string | null;
   discord_log_webhook_url: string | null;
+  sla_policy_id: string | null;
   last_synced_at?: string | null;
   users?: User[];
   created_at: string;

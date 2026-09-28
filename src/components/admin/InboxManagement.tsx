@@ -25,6 +25,7 @@ import {
   syncGmailInbox,
 } from "@/api/inboxes";
 import type { InboxInput } from "@/api/inboxes";
+import { getSlaPolicies } from "@/api/sla";
 import { getAdminUsers } from "@/api/admin";
 import type { Inbox, User } from "@/api/types";
 import { Button } from "@/components/ui/button";
@@ -92,12 +93,14 @@ export function InboxManagement() {
   const [createEmailAddr, setCreateEmailAddr] = useState("");
   const [createReplyFrom, setCreateReplyFrom] = useState("");
   const [createConnectionType, setCreateConnectionType] = useState<string>("gmail");
+  const [createSlaPolicyId, setCreateSlaPolicyId] = useState<string>("none");
 
   // Edit form
   const [editName, setEditName] = useState("");
   const [editEmailAddr, setEditEmailAddr] = useState("");
   const [editReplyFrom, setEditReplyFrom] = useState("");
   const [editActive, setEditActive] = useState(true);
+  const [editSlaPolicyId, setEditSlaPolicyId] = useState<string>("none");
 
   const { data: inboxes, isLoading } = useQuery({
     queryKey: ["admin", "inboxes"],
@@ -117,6 +120,12 @@ export function InboxManagement() {
     queryFn: () => getAdminUsers(1),
     staleTime: 60_000,
     enabled: usersInboxId !== null,
+  });
+
+  const { data: slaPolicies } = useQuery({
+    queryKey: ["admin", "sla-policies"],
+    queryFn: getSlaPolicies,
+    staleTime: 60_000,
   });
 
   const createMutation = useMutation({
@@ -202,6 +211,7 @@ export function InboxManagement() {
     setCreateEmailAddr("");
     setCreateReplyFrom("");
     setCreateConnectionType("gmail");
+    setCreateSlaPolicyId("none");
   }, []);
 
   const handleCreateOpen = useCallback(() => {
@@ -219,14 +229,16 @@ export function InboxManagement() {
       email_address: createEmailAddr,
       reply_from_email: createReplyFrom || null,
       connection_type: createConnectionType as "gmail" | "dns",
+      sla_policy_id: createSlaPolicyId === "none" ? null : createSlaPolicyId,
     });
-  }, [createMutation, createName, createEmailAddr, createReplyFrom, createConnectionType]);
+  }, [createMutation, createName, createEmailAddr, createReplyFrom, createConnectionType, createSlaPolicyId]);
 
   const handleEditOpen = useCallback((inbox: Inbox) => {
     setEditName(inbox.name);
     setEditEmailAddr(inbox.email_address);
     setEditReplyFrom(inbox.reply_from_email ?? "");
     setEditActive(inbox.is_active);
+    setEditSlaPolicyId(inbox.sla_policy_id ?? "none");
     setEditInbox(inbox);
   }, []);
 
@@ -243,9 +255,10 @@ export function InboxManagement() {
         email_address: editEmailAddr,
         reply_from_email: editReplyFrom || null,
         is_active: editActive,
+        sla_policy_id: editSlaPolicyId === "none" ? null : editSlaPolicyId,
       },
     });
-  }, [updateMutation, editInbox, editName, editEmailAddr, editReplyFrom, editActive]);
+  }, [updateMutation, editInbox, editName, editEmailAddr, editReplyFrom, editActive, editSlaPolicyId]);
 
   const handleDeleteOpen = useCallback((inbox: Inbox) => {
     setDeleteTarget(inbox);
@@ -365,6 +378,18 @@ export function InboxManagement() {
   );
   const handleEditActiveChange = useCallback(
     (checked: boolean) => setEditActive(checked),
+    [],
+  );
+  const handleCreateSlaPolicyChange = useCallback(
+    (value: string | null) => {
+      if (value) setCreateSlaPolicyId(value);
+    },
+    [],
+  );
+  const handleEditSlaPolicyChange = useCallback(
+    (value: string | null) => {
+      if (value) setEditSlaPolicyId(value);
+    },
     [],
   );
   const handleAddUserEmailChange = useCallback(
@@ -545,6 +570,25 @@ export function InboxManagement() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="form-field">
+              <Label>SLA-beleid</Label>
+              <Select
+                value={createSlaPolicyId}
+                onValueChange={handleCreateSlaPolicyChange}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecteer SLA-beleid" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Geen (organisatie-standaard)</SelectItem>
+                  {slaPolicies?.filter((p) => p.is_active).map((policy) => (
+                    <SelectItem key={policy.id} value={policy.id}>
+                      {policy.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <DialogFooter>
             <Button
@@ -592,6 +636,25 @@ export function InboxManagement() {
                 onChange={handleEditReplyFromChange}
                 placeholder="Optioneel"
               />
+            </div>
+            <div className="form-field">
+              <Label>SLA-beleid</Label>
+              <Select
+                value={editSlaPolicyId}
+                onValueChange={handleEditSlaPolicyChange}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecteer SLA-beleid" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Geen (organisatie-standaard)</SelectItem>
+                  {slaPolicies?.filter((p) => p.is_active).map((policy) => (
+                    <SelectItem key={policy.id} value={policy.id}>
+                      {policy.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="row row--gap-2 row--center">
               <Switch checked={editActive} onCheckedChange={handleEditActiveChange} />
