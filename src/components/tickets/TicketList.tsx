@@ -5,7 +5,7 @@ import { formatDistanceToNow } from "date-fns";
 import { nl } from "date-fns/locale";
 import { StatusBadge } from "./StatusBadge";
 import { PriorityBadge } from "./PriorityBadge";
-import { MessageSquare, Plus, FilterX } from "lucide-react";
+import { MessageSquare, Plus, FilterX, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn, getInitials } from "@/lib/utils";
@@ -23,6 +23,7 @@ interface TicketListProps {
   onToggleAll: () => void;
   onCreateTicket?: () => void;
   onClearFilters?: () => void;
+  onDeleteTicket?: (ticket: Ticket) => void;
 }
 
 const PRIORITY_BORDER: Record<string, string> = {
@@ -42,6 +43,7 @@ function TicketSkeleton() {
       <td className="ticket-row__cell"><div className="ticket-row__skel ticket-row__skel--badge" /></td>
       <td className="ticket-row__cell"><div className="ticket-row__skel ticket-row__skel--assignee" /></td>
       <td className="ticket-row__cell ticket-row__cell--right"><div className="ticket-row__skel ticket-row__skel--time" /></td>
+      <td className="ticket-row__cell ticket-row__cell--actions" />
     </tr>
   );
 }
@@ -52,12 +54,14 @@ function TicketRow({
   isChecked,
   onSelect,
   onToggleSelect,
+  onDelete,
 }: {
   ticket: Ticket;
   isSelected: boolean;
   isChecked: boolean;
   onSelect: (ticket: Ticket) => void;
   onToggleSelect: (ticketId: string) => void;
+  onDelete?: (ticket: Ticket) => void;
 }) {
   const assignee = ticket.assignees?.[0];
 
@@ -69,7 +73,13 @@ function TicketRow({
     e.stopPropagation();
   }, []);
 
+  const handleDeleteClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    onDelete?.(ticket);
+  }, [onDelete, ticket]);
+
   const handleRowClick = useCallback((e: React.MouseEvent<HTMLTableRowElement>) => {
+    console.log(e.target + " clicked");
     if ((e.target as HTMLElement).closest('[data-slot="checkbox"]')) return;
     onSelect(ticket);
   }, [onSelect, ticket]);
@@ -85,11 +95,12 @@ function TicketRow({
       )}
       onClick={handleRowClick}
     >
-      <td className="ticket-row__cell ticket-row__cell--checkbox">
-        <Checkbox
+      <td className="ticket-row__cell ticket-row__cell--checkbox" data-slot="checkbox">
+        <Checkbox 
           checked={isChecked}
           onCheckedChange={handleCheckedChange}
           onClick={handleCheckboxClick}
+
         />
       </td>
       <td className="ticket-row__cell ticket-row__cell--id">
@@ -129,6 +140,18 @@ function TicketRow({
           })}
         </span>
       </td>
+      <td className="ticket-row__cell ticket-row__cell--actions">
+        {onDelete && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Ticket verwijderen"
+            onClick={handleDeleteClick}
+          >
+            <Trash2 />
+          </Button>
+        )}
+      </td>
     </tr>
   );
 }
@@ -145,6 +168,7 @@ export function TicketList({
   onToggleAll,
   onCreateTicket,
   onClearFilters,
+  onDeleteTicket,
 }: TicketListProps) {
   const allSelected = tickets.length > 0 && tickets.every((t) => selectedIds.has(t.id));
   const someSelected = tickets.some((t) => selectedIds.has(t.id));
@@ -162,6 +186,7 @@ export function TicketList({
               <th className="ticket-table__th">Prioriteit</th>
               <th className="ticket-table__th">Toegewezen</th>
               <th className="ticket-table__th ticket-table__th--right">Bijgewerkt</th>
+              <th className="ticket-table__th ticket-table__th--actions" />
             </tr>
           </thead>
           <tbody>
@@ -228,6 +253,7 @@ export function TicketList({
             <th className="ticket-table__th">Prioriteit</th>
             <th className="ticket-table__th">Toegewezen</th>
             <th className="ticket-table__th ticket-table__th--right">Bijgewerkt</th>
+            <th className="ticket-table__th ticket-table__th--actions" />
           </tr>
         </thead>
         <tbody>
@@ -239,6 +265,7 @@ export function TicketList({
               isChecked={selectedIds.has(ticket.id)}
               onSelect={onSelect}
               onToggleSelect={onToggleSelect}
+              onDelete={onDeleteTicket}
             />
           ))}
         </tbody>
