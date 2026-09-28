@@ -172,9 +172,11 @@ export interface TicketTrelloConnection {
 
 export interface Notification {
   id: string;
-  type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning" | "sla_first_response_breached";
+  type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning" | "sla_first_response_breached" | "deal_rot";
   ticket_id: string | null;
   inbox_id: string | null;
+  crm_deal_id: string | null;
+  user_id: string | null;
   customer_name: string | null;
   subject: string | null;
   ticket_number: number | null;
@@ -294,6 +296,7 @@ export interface CrmDeal {
   stage_changed_at: string | null;
   rotting_days: number | null;
   is_rotting: boolean;
+  days_since_activity: number | null;
   contact?: { id: string; name: string; email: string; company_name: string | null } | null;
   owner?: { id: string; name: string } | null;
   stage?: CrmPipelineStage | null;
