@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -30,13 +30,9 @@ export function MergeTicketsDialog({
 }: MergeTicketsDialogProps) {
   const [targetId, setTargetId] = useState<string | null>(null);
 
-  // Reset targetId when tickets prop changes (e.g. selection changes)
-  useEffect(() => {
-    setTargetId((prev) => {
-      if (prev === null) return null;
-      return tickets.some((t) => t.id === prev) ? prev : null;
-    });
-  }, [tickets]);
+  // The chosen target only counts while it is still part of the selection
+  const selectedTargetId =
+    targetId && tickets.some((t) => t.id === targetId) ? targetId : null;
 
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
@@ -49,10 +45,10 @@ export function MergeTicketsDialog({
   );
 
   const handleConfirm = useCallback(() => {
-    if (!targetId) return;
-    const sourceIds = tickets.filter((t) => t.id !== targetId).map((t) => t.id);
-    onConfirm(targetId, sourceIds);
-  }, [targetId, tickets, onConfirm]);
+    if (!selectedTargetId) return;
+    const sourceIds = tickets.filter((t) => t.id !== selectedTargetId).map((t) => t.id);
+    onConfirm(selectedTargetId, sourceIds);
+  }, [selectedTargetId, tickets, onConfirm]);
 
   const handleSelect = useCallback((id: string) => {
     setTargetId(id);
@@ -77,7 +73,7 @@ export function MergeTicketsDialog({
               type="button"
               className={cn(
                 "merge-dialog__ticket",
-                targetId === ticket.id && "merge-dialog__ticket--selected",
+                selectedTargetId === ticket.id && "merge-dialog__ticket--selected",
               )}
               onClick={() => handleSelect(ticket.id)}
             >
@@ -87,7 +83,7 @@ export function MergeTicketsDialog({
               <span className="merge-dialog__ticket-subject">
                 {ticket.subject}
               </span>
-              {targetId === ticket.id && (
+              {selectedTargetId === ticket.id && (
                 <span className="merge-dialog__ticket-badge">Doel</span>
               )}
             </button>
@@ -101,7 +97,7 @@ export function MergeTicketsDialog({
           <Button variant="outline" onClick={onClose} disabled={loading}>
             Annuleren
           </Button>
-          <Button onClick={handleConfirm} disabled={!targetId || loading}>
+          <Button onClick={handleConfirm} disabled={!selectedTargetId || loading}>
             {loading ? "Samenvoegen..." : "Samenvoegen"}
           </Button>
         </DialogFooter>

@@ -205,6 +205,7 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
         )}
 
         {entry.entry_type === "image" && entry.file_url && (
+          // eslint-disable-next-line @next/next/no-img-element -- user-uploaded URL from any host
           <img
             src={entry.file_url}
             alt={entry.file_name ?? "Afbeelding"}

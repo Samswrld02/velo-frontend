@@ -67,6 +67,8 @@ export default function TicketsPage() {
   const router = useRouter();
   const { user } = useAuth();
   const { currentOrganization } = useOrganization();
+  const activeOrgId = currentOrganization?.id;
+  const userId = user?.id;
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -105,33 +107,33 @@ export default function TicketsPage() {
 
   // Set initial inbox when inboxes/org load
   useEffect(() => {
-    if (!currentOrganization) return;
-    if (initializedOrgIdRef.current !== currentOrganization.id) {
+    if (!activeOrgId) return;
+    if (initializedOrgIdRef.current !== activeOrgId) {
       const stored = typeof window !== "undefined"
-        ? localStorage.getItem(`tickets.inbox.${currentOrganization.id}`)
+        ? localStorage.getItem(`tickets.inbox.${activeOrgId}`)
         : null;
       const initialId = stored === "all" || (stored && inboxes.some((i) => i.id === stored))
         ? stored : "all";
       setSelectedInboxId(initialId);
-      initializedOrgIdRef.current = currentOrganization.id;
+      initializedOrgIdRef.current = activeOrgId;
       return;
     }
     if (selectedInboxId !== "all" && inboxes.length > 0 && !inboxes.some((i) => i.id === selectedInboxId)) {
       setSelectedInboxId("all");
     }
-  }, [currentOrganization?.id, inboxes, selectedInboxId]);
+  }, [activeOrgId, inboxes, selectedInboxId]);
 
   // Persist selected inbox per org
   useEffect(() => {
-    if (currentOrganization?.id) {
-      localStorage.setItem(`tickets.inbox.${currentOrganization.id}`, selectedInboxId);
+    if (activeOrgId) {
+      localStorage.setItem(`tickets.inbox.${activeOrgId}`, selectedInboxId);
     }
-  }, [currentOrganization?.id, selectedInboxId]);
+  }, [activeOrgId, selectedInboxId]);
 
   // Load saved filter preferences when inbox changes
   useEffect(() => {
-    if (!currentOrganization || !user) return;
-    const orgId = currentOrganization.id;
+    if (!activeOrgId || !user) return;
+    const orgId = activeOrgId;
     const prefs = user.preferences as TicketFilterPreferences | null;
     const saved = prefs?.ticketFilters?.[orgId]?.[selectedInboxId];
     if (saved) {
@@ -144,7 +146,7 @@ export default function TicketsPage() {
       setAssigneeFilter("all");
     }
     setPreferencesLoaded(true);
-  }, [currentOrganization?.id, selectedInboxId, user]);
+  }, [activeOrgId, selectedInboxId, user]);
 
   useEffect(() => {
     if (user?.preferences) {
@@ -154,11 +156,11 @@ export default function TicketsPage() {
 
   // Save filter preferences (debounced)
   useEffect(() => {
-    if (!preferencesLoaded || !currentOrganization || !user) return;
+    if (!preferencesLoaded || !activeOrgId || !userId) return;
     clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(async () => {
       try {
-        const orgId = currentOrganization.id;
+        const orgId = activeOrgId;
         const basePrefs = savedPreferencesRef.current || {};
         const orgFilters = { ...basePrefs.ticketFilters?.[orgId] };
         orgFilters[selectedInboxId] = { statuses: statusFilter, priorities: priorityFilter, assigneeFilter };
@@ -166,15 +168,15 @@ export default function TicketsPage() {
           ...basePrefs,
           ticketFilters: { ...basePrefs.ticketFilters, [orgId]: orgFilters },
         };
-        await updateProfile(user.id, { preferences: updatedPrefs as Record<string, unknown> });
+        await updateProfile(userId, { preferences: updatedPrefs as Record<string, unknown> });
         savedPreferencesRef.current = updatedPrefs;
       } catch { /* best-effort */ }
     }, 1000);
     return () => clearTimeout(saveTimerRef.current);
-  }, [statusFilter, priorityFilter, assigneeFilter, selectedInboxId, preferencesLoaded, currentOrganization?.id, user?.id]);
+  }, [statusFilter, priorityFilter, assigneeFilter, selectedInboxId, preferencesLoaded, activeOrgId, userId]);
 
   const { data: tags = [] } = useQuery({
-    queryKey: ["tags", currentOrganization?.id],
+    queryKey: ["tags", activeOrgId],
     queryFn: getTags,
     enabled: !!currentOrganization,
     staleTime: 60_000,
@@ -416,7 +418,7 @@ export default function TicketsPage() {
     return () => { channel.stopListening("TicketUpdated", handleTicketUpdated); };
   }, [orgId, queryClient]);
 
-  const tickets = ticketsData?.data ?? [];
+  const tickets = useMemo(() => ticketsData?.data ?? [], [ticketsData]);
   const meta = ticketsData?.meta;
 
   // Clear selection on page/inbox/filter change

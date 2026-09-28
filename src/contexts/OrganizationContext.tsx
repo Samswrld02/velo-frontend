@@ -84,6 +84,8 @@ export function OrganizationProvider({
 
   useEffect(() => {
     if (!user) {
+      // Logging out must clear the organisation state that this effect loaded earlier.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOrganizations([]);
       setCurrentOrganizationState(null);
       localStorage.removeItem("currentOrganizationId");

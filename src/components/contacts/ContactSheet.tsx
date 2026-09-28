@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { AxiosError } from "axios";
@@ -71,7 +71,10 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
   const [form, setForm] = useState<FormState>(initialFormState);
   const [errors, setErrors] = useState<FormErrors>({});
 
-  useEffect(() => {
+  // Reset the form when the sheet opens or the contact changes (adjusted during render)
+  const [syncedSource, setSyncedSource] = useState<{ open: boolean; contact: typeof contact } | null>(null);
+  if (!syncedSource || syncedSource.open !== open || syncedSource.contact !== contact) {
+    setSyncedSource({ open, contact });
     if (open) {
       if (contact) {
         setForm({
@@ -88,7 +91,7 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
       }
       setErrors({});
     }
-  }, [open, contact]);
+  }
 
   const validate = useCallback((): boolean => {
     const newErrors: FormErrors = {};

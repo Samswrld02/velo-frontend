@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import * as crmApi from "@/api/crm";
-import type { CrmPipeline, CrmDeal, CrmPipelineStage, PaginatedResponse } from "@/api/types";
+import type { CrmDeal, CrmPipelineStage, PaginatedResponse } from "@/api/types";
 import { toast } from "sonner";
 
 export function useCrmPipeline() {

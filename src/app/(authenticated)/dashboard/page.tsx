@@ -10,7 +10,6 @@ import {
   Ticket,
   Clock,
   CheckCircle,
-  XCircle,
   TrendingUp,
   AlertTriangle,
   Zap,
@@ -32,7 +31,6 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";

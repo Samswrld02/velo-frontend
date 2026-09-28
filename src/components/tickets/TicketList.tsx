@@ -158,7 +158,6 @@ function TicketRow({
 
 export function TicketList({
   tickets,
-  tagColorMap,
   loading,
   selectedTicketId,
   selectedIds,

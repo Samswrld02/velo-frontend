@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { ExternalLink, Loader2, Unlink } from "lucide-react";
 import {
@@ -125,13 +125,11 @@ export function TrelloModal({
     },
   });
 
-  // Reset state when modal closes
-  useEffect(() => {
-    if (!open) {
-      setSelectedBoardId("");
-      setSelectedListId("");
-    }
-  }, [open]);
+  // Reset state when modal closes (adjusted during render)
+  if (!open && (selectedBoardId !== "" || selectedListId !== "")) {
+    setSelectedBoardId("");
+    setSelectedListId("");
+  }
 
   const handleBoardChange = useCallback(
     (value: string | null) => {

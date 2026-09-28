@@ -6,15 +6,12 @@ import { useCallback, useState } from "react"
 import { toast } from "sonner"
 import {
   LayoutDashboard,
-  BarChart3,
   Ticket,
   Users,
   Settings,
   ChevronsUpDown,
   Shield,
   LogOut,
-  ChevronDown,
-  Building2,
   Link2,
   TrendingUp,
   Network,
@@ -83,6 +80,7 @@ function OrgSwitchItem({
     <DropdownMenuItem onClick={handleClick}>
       <div className="sidebar__org-item-logo">
         {org.logo_url && !imgError ? (
+          // eslint-disable-next-line @next/next/no-img-element -- user-uploaded URL from any host
           <img src={org.logo_url} alt={org.name} onError={handleImgError} />
         ) : (
           <Network />
@@ -135,6 +133,7 @@ export function Sidebar() {
           >
             <div className="sidebar__org-icon">
               {currentOrganization?.logo_url && !logoError ? (
+                // eslint-disable-next-line @next/next/no-img-element -- user-uploaded URL from any host
                 <img
                   src={currentOrganization.logo_url}
                   alt={currentOrganization.name}

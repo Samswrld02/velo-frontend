@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { Search, Loader2 } from "lucide-react";
@@ -12,6 +12,8 @@ import type { Ticket, Contact, User } from "@/api/types";
 
 const DEBOUNCE_MS = 300;
 const PER_PAGE = 5;
+
+const subscribeNoop = () => () => {};
 
 export function GlobalSearch() {
   const router = useRouter();
@@ -26,7 +28,12 @@ export function GlobalSearch() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const resultRefs = useRef<Map<number, HTMLLIElement>>(new Map());
 
-  const [isMac, setIsMac] = useState(true);
+  // Detect macOS for shortcut badge (server renders the Mac variant)
+  const isMac = useSyncExternalStore(
+    subscribeNoop,
+    () => navigator.platform.toUpperCase().includes("MAC"),
+    () => true,
+  );
 
   // Debounce search input
   useEffect(() => {
@@ -64,11 +71,6 @@ export function GlobalSearch() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Detect macOS for shortcut badge
-  useEffect(() => {
-    setIsMac(navigator.platform.toUpperCase().includes("MAC"));
-  }, []);
-
   // Scroll active result into view
   useEffect(() => {
     if (activeIndex >= 0) {
@@ -100,9 +102,9 @@ export function GlobalSearch() {
     staleTime: 10_000,
   });
 
-  const tickets = ticketsData?.data ?? [];
-  const contacts = contactsData?.data ?? [];
-  const users = isAdmin ? (usersData?.data ?? []) : [];
+  const tickets = useMemo(() => ticketsData?.data ?? [], [ticketsData]);
+  const contacts = useMemo(() => contactsData?.data ?? [], [contactsData]);
+  const users = useMemo(() => (isAdmin ? (usersData?.data ?? []) : []), [isAdmin, usersData]);
   const isLoading = ticketsLoading || contactsLoading || (isAdmin && usersLoading);
 
   // Build flat list of results for keyboard navigation
@@ -111,11 +113,14 @@ export function GlobalSearch() {
     | { type: "contact"; item: Contact }
     | { type: "user"; item: User };
 
-  const results: ResultItem[] = [
-    ...tickets.map((item) => ({ type: "ticket" as const, item })),
-    ...contacts.map((item) => ({ type: "contact" as const, item })),
-    ...users.map((item) => ({ type: "user" as const, item })),
-  ];
+  const results: ResultItem[] = useMemo(
+    () => [
+      ...tickets.map((item) => ({ type: "ticket" as const, item })),
+      ...contacts.map((item) => ({ type: "contact" as const, item })),
+      ...users.map((item) => ({ type: "user" as const, item })),
+    ],
+    [tickets, contacts, users],
+  );
 
   const totalResults = results.length;
   const hasResults = totalResults > 0;

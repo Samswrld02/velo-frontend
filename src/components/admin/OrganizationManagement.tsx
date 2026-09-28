@@ -440,6 +440,7 @@ export function OrganizationManagement() {
                 <TableRow key={org.id}>
                   <TableCell>
                     {org.logo_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- user-uploaded URL from any host
                       <img
                         src={org.logo_url}
                         alt={org.name}
