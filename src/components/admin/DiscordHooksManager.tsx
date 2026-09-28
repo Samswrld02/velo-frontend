@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, type ChangeEvent } from "react";
+import { useState, useCallback, type ChangeEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pencil, Save } from "lucide-react";
@@ -41,9 +41,12 @@ export function DiscordHooksManager() {
   );
   const [editingCriticalRole, setEditingCriticalRole] = useState(false);
 
-  useEffect(() => {
-    setCriticalRoleId(currentOrganization?.discord_critical_role_id ?? "");
-  }, [currentOrganization?.discord_critical_role_id]);
+  const orgCriticalRoleId = currentOrganization?.discord_critical_role_id ?? "";
+  const [prevOrgCriticalRoleId, setPrevOrgCriticalRoleId] = useState(orgCriticalRoleId);
+  if (prevOrgCriticalRoleId !== orgCriticalRoleId) {
+    setPrevOrgCriticalRoleId(orgCriticalRoleId);
+    setCriticalRoleId(orgCriticalRoleId);
+  }
 
   const { data: inboxes, isLoading } = useQuery({
     queryKey: ["admin", "inboxes"],

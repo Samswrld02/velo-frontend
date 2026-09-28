@@ -31,8 +31,11 @@ export function useCollaborativeEditor(
 ): CollaborativeEditorState | null {
   const [state, setState] = useState<CollaborativeEditorState | null>(null);
 
+  const userId = currentUser?.id;
+  const userName = currentUser?.name;
+
   useEffect(() => {
-    if (!currentUser || !channel) return;
+    if (!userId || userName === undefined || !channel) return;
 
     const doc = new Y.Doc();
 
@@ -42,12 +45,14 @@ export function useCollaborativeEditor(
       ticketId,
       editorType,
       {
-        id: currentUser.id,
-        name: currentUser.name,
-        color: getUserColor(currentUser.id),
+        id: userId,
+        name: userName,
+        color: getUserColor(userId),
       },
     );
 
+    // Publishing the provider created for this channel is the point of the effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState({
       ydoc: doc,
       awareness: provider.awareness,
@@ -59,7 +64,7 @@ export function useCollaborativeEditor(
       doc.destroy();
       setState(null);
     };
-  }, [ticketId, editorType, currentUser?.id, currentUser?.name, channel]);
+  }, [ticketId, editorType, userId, userName, channel]);
 
   return state;
 }

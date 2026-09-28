@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useEffect, useMemo } from "react"
+import { useState, useCallback, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -73,13 +73,16 @@ export default function SettingsPage() {
   )
 
   // Resolved org template preview
+  const signatureTemplate = currentOrganization?.signature_template
   const resolvedTemplate = useMemo(() => {
-    if (!currentOrganization?.signature_template || !user) return null
-    return resolveTemplate(currentOrganization.signature_template, user)
-  }, [currentOrganization?.signature_template, user])
+    if (!signatureTemplate || !user) return null
+    return resolveTemplate(signatureTemplate, user)
+  }, [signatureTemplate, user])
 
-  // Sync local state when user data changes
-  useEffect(() => {
+  // Sync local state when user data changes (state adjusted during render, not in an effect)
+  const [syncedUser, setSyncedUser] = useState(user)
+  if (user !== syncedUser) {
+    setSyncedUser(user)
     if (user) {
       setName(user.name)
       setFunctionTitle(user.function_title ?? "")
@@ -92,7 +95,7 @@ export default function SettingsPage() {
       setNotifClosed(notifs?.ticket_closed ?? true)
       setNotifSlaWarning(notifs?.sla_warning ?? true)
     }
-  }, [user])
+  }
 
   const profileMutation = useMutation({
     mutationFn: (data: Parameters<typeof updateProfile>[1]) =>

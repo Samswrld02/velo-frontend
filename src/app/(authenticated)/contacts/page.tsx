@@ -19,7 +19,6 @@ import { deleteContact, getContacts } from "@/api/contacts";
 import type { Contact } from "@/api/types";
 import { ContactSheet } from "@/components/contacts/ContactSheet";
 import { PriorityBadge } from "@/components/tickets/PriorityBadge";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -53,8 +52,6 @@ export default function ContactsPage() {
     const timer = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 300);
     return () => clearTimeout(timer);
   }, [search]);
-
-  useEffect(() => { setPage(1); }, [showFlagged]);
 
   const { data, isLoading, error: contactsError } = useQuery({
     queryKey: ["contacts", currentOrganization?.id, debouncedSearch, showFlagged, page],
@@ -91,7 +88,7 @@ export default function ContactsPage() {
   const handleDeleteDialogChange = useCallback((open: boolean) => { setConfirmDeleteOpen(open); if (!open) setDeletingContact(null); }, []);
   const handleCancelDelete = useCallback(() => { setConfirmDeleteOpen(false); }, []);
   const handleSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); }, []);
-  const handleToggleFlagged = useCallback(() => { setShowFlagged((prev) => !prev); }, []);
+  const handleToggleFlagged = useCallback(() => { setShowFlagged((prev) => !prev); setPage(1); }, []);
   const handlePrevPage = useCallback(() => { setPage((p) => Math.max(1, p - 1)); }, []);
   const handleNextPage = useCallback(() => { setPage((p) => p + 1); }, []);
 

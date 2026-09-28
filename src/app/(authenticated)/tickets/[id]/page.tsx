@@ -164,6 +164,8 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     privateChannel.listen("MessageCreated", handleMessageCreated);
 
     const channel = echo.join(`ticket.${id}`) as unknown as PresenceChannel;
+    // Exposing the joined presence channel to the editors is the point of this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPresenceChannel(channel);
 
     channel
