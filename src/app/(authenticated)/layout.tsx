@@ -57,7 +57,7 @@ export default function AuthenticatedLayout({
         <div className="app-shell__banner">
           <NotificationNudge />
         </div>
-        <main className="app-shell__content">{children}</main>
+        <main id="main-content" className="app-shell__content">{children}</main>
       </div>
     </div>
   )

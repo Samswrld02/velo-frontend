@@ -22,11 +22,11 @@ export function Header({ onCreateTicket }: HeaderProps) {
       {/* Actions */}
       <div className="app-header__actions">
         <div className="app-header__icon-group">
-          <button className="app-header__icon-btn">
-            <Bell />
+          <button className="app-header__icon-btn" aria-label="Notificaties">
+            <Bell aria-hidden="true" />
           </button>
-          <button className="app-header__icon-btn">
-            <LayoutGrid />
+          <button className="app-header__icon-btn" aria-label="App-menu">
+            <LayoutGrid aria-hidden="true" />
           </button>
         </div>
 
@@ -37,11 +37,11 @@ export function Header({ onCreateTicket }: HeaderProps) {
           </button>
         )}
 
-        <div className="app-header__avatar">
-          <Avatar size="sm">
+        <button className="app-header__avatar" aria-label="Gebruikersprofiel">
+          <Avatar size="sm" aria-hidden="true">
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
-        </div>
+        </button>
       </div>
     </header>
   )

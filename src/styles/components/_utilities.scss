@@ -16,6 +16,32 @@
   border: 0;
 }
 
+// --- Skip-to-content link (visible on focus) ---
+.skip-to-content {
+  @include visually-hidden;
+
+  &:focus-visible {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    width: auto;
+    height: auto;
+    padding: var(--space-1) var(--space-2);
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: nowrap;
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    z-index: 9999;
+    text-decoration: none;
+    box-shadow: var(--shadow-lg);
+  }
+}
+
 // --- Icon system ---
 .icon {
   display: inline-block;
