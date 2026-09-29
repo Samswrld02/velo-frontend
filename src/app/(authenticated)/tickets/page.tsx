@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import echo from "@/lib/echo";
+import { getInboxFilter } from "@/lib/ticketQueue";
 import { toast } from "sonner";
 import { Download, Plus, ChevronLeft, ChevronRight, History } from "lucide-react";
 import { TicketList } from "@/components/tickets/TicketList";
@@ -118,7 +119,8 @@ export default function TicketsPage() {
       initializedOrgIdRef.current = activeOrgId;
       return;
     }
-    if (selectedInboxId !== "all" && inboxes.length > 0 && !inboxes.some((i) => i.id === selectedInboxId)) {
+    const inboxFilter = getInboxFilter(selectedInboxId);
+    if (inboxFilter && inboxes.length > 0 && !inboxes.some((i) => i.id === inboxFilter)) {
       setSelectedInboxId("all");
     }
   }, [activeOrgId, inboxes, selectedInboxId]);
@@ -289,7 +291,7 @@ export default function TicketsPage() {
   });
 
   const currentFilterConfig = useMemo<SavedViewFilterConfig>(() => ({
-    ...(selectedInboxId !== "all" ? { inbox_id: selectedInboxId } : {}),
+    ...(getInboxFilter(selectedInboxId) ? { inbox_id: getInboxFilter(selectedInboxId) } : {}),
     ...(statusFilter.length > 0 ? { status: statusFilter } : {}),
     ...(priorityFilter.length > 0 ? { priority: priorityFilter } : {}),
     ...(assigneeFilter !== "all" && assigneeFilter !== "mine"
@@ -347,7 +349,7 @@ export default function TicketsPage() {
 
   const handleSetDefault = useCallback(
     (id: string, isDefault: boolean) => {
-      const inboxId = selectedInboxId === "all" ? null : selectedInboxId;
+      const inboxId = getInboxFilter(selectedInboxId) ?? null;
       updateSavedViewMutation.mutate({
         id,
         is_default: isDefault,
@@ -367,7 +369,7 @@ export default function TicketsPage() {
   // Auto-apply default saved view on inbox switch
   useEffect(() => {
     if (!savedViews.length) return;
-    const contextKey = selectedInboxId === "all" ? null : selectedInboxId;
+    const contextKey = getInboxFilter(selectedInboxId) ?? null;
     const defaultView = savedViews.find(
       (v) => v.is_default && v.default_inbox_id === contextKey,
     );
@@ -383,7 +385,8 @@ export default function TicketsPage() {
 
   const ticketParams = useMemo(() => {
     const params: Parameters<typeof getTickets>[0] = { sort: effectiveSort, page, per_page: 25 };
-    if (selectedInboxId && selectedInboxId !== "all") params.inbox_id = selectedInboxId;
+    const inboxFilter = getInboxFilter(selectedInboxId);
+    if (inboxFilter) params.inbox_id = inboxFilter;
     if (statusFilter.length > 0) params.status = statusFilter;
     if (priorityFilter.length > 0) params.priority = priorityFilter;
     if (debouncedSearch) params.search = debouncedSearch;
