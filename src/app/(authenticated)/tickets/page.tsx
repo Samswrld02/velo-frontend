@@ -440,7 +440,7 @@ export default function TicketsPage() {
   const handlePriorityChange = useCallback((priorities: string[]) => { setPriorityFilter(priorities); setPage(1); }, []);
   const handleAssigneeChange = useCallback((value: string) => { setAssigneeFilter(value); setPage(1); }, []);
   const handleSearchChange = useCallback((value: string) => { setSearchInput(value); setPage(1); }, []);
-  const hasActiveFilters = debouncedSearch !== "" || statusFilter.length > 0 || priorityFilter.length > 0 || assigneeFilter !== "all" || myQueueActive;
+  const hasActiveFilters = debouncedSearch !== "" || statusFilter.length > 0 || priorityFilter.length > 0 || assigneeFilter !== "all";
 
   const handleCreateTicket = useCallback(() => { setShowNewTicket(true); }, []);
 
@@ -455,9 +455,9 @@ export default function TicketsPage() {
     setStatusFilter([]);
     setPriorityFilter([]);
     setAssigneeFilter("all");
-    setMyQueueActive(false);
+    setMyQueueActive(isMyQueueDefaultForInbox(selectedInboxId));
     setPage(1);
-  }, []);
+  }, [selectedInboxId]);
 
   const handleTicketSelect = useCallback((ticket: Ticket) => { router.push(`/tickets/${ticket.id}`); }, [router]);
 
@@ -760,6 +760,7 @@ export default function TicketsPage() {
           loading={ticketsLoading && !ticketsData}
           selectedIds={selectedIds}
           isFiltered={hasActiveFilters}
+          isMyQueue={myQueueActive}
           onSelect={handleTicketSelect}
           onToggleSelect={handleToggleSelect}
           onToggleAll={handleToggleAll}
