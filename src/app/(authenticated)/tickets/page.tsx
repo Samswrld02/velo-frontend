@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import echo from "@/lib/echo";
-import { getInboxFilter } from "@/lib/ticketQueue";
+import { ALL_INBOXES_ID, MY_TICKETS_ID, getInboxFilter, isMyQueueDefaultForInbox } from "@/lib/ticketQueue";
 import { toast } from "sonner";
 import { Download, Plus, ChevronLeft, ChevronRight, History } from "lucide-react";
 import { TicketList } from "@/components/tickets/TicketList";
@@ -76,7 +76,7 @@ export default function TicketsPage() {
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [priorityFilter, setPriorityFilter] = useState<string[]>([]);
   const [assigneeFilter, setAssigneeFilter] = useState("all");
-  const [selectedInboxId, setSelectedInboxId] = useState<string>("all");
+  const [selectedInboxId, setSelectedInboxId] = useState<string>(MY_TICKETS_ID);
   const [page, setPage] = useState(1);
   const [showNewTicket, setShowNewTicket] = useState(false);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
@@ -113,8 +113,9 @@ export default function TicketsPage() {
       const stored = typeof window !== "undefined"
         ? localStorage.getItem(`tickets.inbox.${activeOrgId}`)
         : null;
-      const initialId = stored === "all" || (stored && inboxes.some((i) => i.id === stored))
-        ? stored : "all";
+      const isVirtualTab = stored === MY_TICKETS_ID || stored === ALL_INBOXES_ID;
+      const initialId = isVirtualTab || (stored && inboxes.some((i) => i.id === stored))
+        ? stored : MY_TICKETS_ID;
       setSelectedInboxId(initialId);
       initializedOrgIdRef.current = activeOrgId;
       return;
@@ -124,6 +125,11 @@ export default function TicketsPage() {
       setSelectedInboxId("all");
     }
   }, [activeOrgId, inboxes, selectedInboxId]);
+
+  // "Mijn tickets" opens in my queue mode, "Alle tickets" and inbox tabs show every ticket
+  useEffect(() => {
+    setMyQueueActive(isMyQueueDefaultForInbox(selectedInboxId));
+  }, [selectedInboxId]);
 
   // Persist selected inbox per org
   useEffect(() => {
@@ -368,7 +374,7 @@ export default function TicketsPage() {
 
   // Auto-apply default saved view on inbox switch
   useEffect(() => {
-    if (!savedViews.length) return;
+    if (!savedViews.length || selectedInboxId === MY_TICKETS_ID) return;
     const contextKey = getInboxFilter(selectedInboxId) ?? null;
     const defaultView = savedViews.find(
       (v) => v.is_default && v.default_inbox_id === contextKey,
@@ -702,8 +708,15 @@ export default function TicketsPage() {
       <nav aria-label="Inbox selectie" className="tickets-page__inbox-nav">
         <button
           type="button"
-          onClick={() => handleInboxChange("all")}
-          className={cn("tickets-page__inbox-tab", selectedInboxId === "all" && "tickets-page__inbox-tab--active")}
+          onClick={() => handleInboxChange(MY_TICKETS_ID)}
+          className={cn("tickets-page__inbox-tab", selectedInboxId === MY_TICKETS_ID && "tickets-page__inbox-tab--active")}
+        >
+          Mijn tickets
+        </button>
+        <button
+          type="button"
+          onClick={() => handleInboxChange(ALL_INBOXES_ID)}
+          className={cn("tickets-page__inbox-tab", selectedInboxId === ALL_INBOXES_ID && "tickets-page__inbox-tab--active")}
         >
           Alle tickets
         </button>
