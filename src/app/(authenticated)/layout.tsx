@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { useAuth } from "@/contexts/AuthContext"
-import { Sidebar } from "@/components/layout/Sidebar"
-import { Header } from "@/components/layout/Header"
-import { NotificationNudge } from "@/components/notifications/NotificationNudge"
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { Header } from "@/components/layout/Header";
+import { NotificationNudge } from "@/components/notifications/NotificationNudge";
+import { useOrganization } from "@/contexts/OrganizationContext";
 
 function AppShellSkeleton() {
   return (
@@ -28,26 +29,27 @@ function AppShellSkeleton() {
         </main>
       </div>
     </div>
-  )
+  );
 }
 
 export default function AuthenticatedLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth()
-  const router = useRouter()
+  const { user, loading } = useAuth();
+  const { currentOrganization } = useOrganization();
+  const router = useRouter();
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace("/login")
+      router.replace("/login");
     }
-  }, [user, loading, router])
+  }, [user, loading, router]);
 
-  if (loading) return <AppShellSkeleton />
+  if (loading || !currentOrganization) return <AppShellSkeleton />;
 
-  if (!user) return null
+  if (!user) return null;
 
   return (
     <div className="app-shell">
@@ -57,8 +59,10 @@ export default function AuthenticatedLayout({
         <div className="app-shell__banner">
           <NotificationNudge />
         </div>
-        <main id="main-content" className="app-shell__content">{children}</main>
+        <main id="main-content" className="app-shell__content">
+          {children}
+        </main>
       </div>
     </div>
-  )
+  );
 }
