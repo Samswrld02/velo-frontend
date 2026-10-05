@@ -210,8 +210,6 @@ export default function DashboardPage() {
     staleTime: 60_000,
   });
 
-  console.log(activities);
-
   const {
     data: myStats,
     isLoading: myStatsLoading,
