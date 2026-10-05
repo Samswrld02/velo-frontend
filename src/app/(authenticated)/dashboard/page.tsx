@@ -42,10 +42,7 @@ import {
   getDashboardActivityFeed,
   getMyDashboardStats,
 } from "@/api/dashboard";
-import type {
-  DashboardActivity,
-  DashboardTrendPoint,
-} from "@/api/types";
+import type { DashboardActivity, DashboardTrendPoint } from "@/api/types";
 
 const EVENT_LABELS: Record<string, string> = {
   status_changed: "Status gewijzigd",
@@ -62,14 +59,35 @@ const EVENT_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, { bg: string; icon: string }> = {
-  status: { bg: "dash-activity__icon--status", icon: "dash-activity__icon-svg--status" },
-  priority: { bg: "dash-activity__icon--priority", icon: "dash-activity__icon-svg--priority" },
-  assignee: { bg: "dash-activity__icon--assignee", icon: "dash-activity__icon-svg--assignee" },
+  status: {
+    bg: "dash-activity__icon--status",
+    icon: "dash-activity__icon-svg--status",
+  },
+  priority: {
+    bg: "dash-activity__icon--priority",
+    icon: "dash-activity__icon-svg--priority",
+  },
+  assignee: {
+    bg: "dash-activity__icon--assignee",
+    icon: "dash-activity__icon-svg--assignee",
+  },
   tag: { bg: "dash-activity__icon--tag", icon: "dash-activity__icon-svg--tag" },
-  message: { bg: "dash-activity__icon--message", icon: "dash-activity__icon-svg--message" },
-  trello: { bg: "dash-activity__icon--trello", icon: "dash-activity__icon-svg--trello" },
-  contact: { bg: "dash-activity__icon--contact", icon: "dash-activity__icon-svg--contact" },
-  other: { bg: "dash-activity__icon--other", icon: "dash-activity__icon-svg--other" },
+  message: {
+    bg: "dash-activity__icon--message",
+    icon: "dash-activity__icon-svg--message",
+  },
+  trello: {
+    bg: "dash-activity__icon--trello",
+    icon: "dash-activity__icon-svg--trello",
+  },
+  contact: {
+    bg: "dash-activity__icon--contact",
+    icon: "dash-activity__icon-svg--contact",
+  },
+  other: {
+    bg: "dash-activity__icon--other",
+    icon: "dash-activity__icon-svg--other",
+  },
 };
 
 function getActivityType(eventType: string): string {
@@ -87,7 +105,7 @@ function getActivityDescription(activity: DashboardActivity): string {
   const d = (activity.details ?? {}) as Record<string, unknown>;
   switch (activity.event_type) {
     case "status_changed":
-      return `${d.oldStatus ?? "?"} → ${d.newStatus ?? "?"}`;
+      return `${d.old_value ?? "?"} → ${d.new_value ?? "?"}`;
     case "priority_changed":
       return `${d.oldPriority ?? "?"} → ${d.newPriority ?? "?"}`;
     case "assignee_added":
@@ -113,18 +131,32 @@ function getActivityDescription(activity: DashboardActivity): string {
   }
 }
 
-function ActivityIcon({ type, className }: { type: string; className?: string }) {
+function ActivityIcon({
+  type,
+  className,
+}: {
+  type: string;
+  className?: string;
+}) {
   const colors = TYPE_COLORS[type] ?? TYPE_COLORS.other;
   const iconClass = `dash-activity__icon-svg ${colors.icon} ${className ?? ""}`;
   switch (type) {
-    case "status": return <CheckCircle className={iconClass} />;
-    case "priority": return <AlertTriangle className={iconClass} />;
-    case "assignee": return <User className={iconClass} />;
-    case "tag": return <Ticket className={iconClass} />;
-    case "message": return <MessageSquare className={iconClass} />;
-    case "trello": return <Bot className={iconClass} />;
-    case "contact": return <User className={iconClass} />;
-    default: return <Mail className={iconClass} />;
+    case "status":
+      return <CheckCircle className={iconClass} />;
+    case "priority":
+      return <AlertTriangle className={iconClass} />;
+    case "assignee":
+      return <User className={iconClass} />;
+    case "tag":
+      return <Ticket className={iconClass} />;
+    case "message":
+      return <MessageSquare className={iconClass} />;
+    case "trello":
+      return <Bot className={iconClass} />;
+    case "contact":
+      return <User className={iconClass} />;
+    default:
+      return <Mail className={iconClass} />;
   }
 }
 
@@ -134,52 +166,95 @@ export default function DashboardPage() {
   const { currentOrganization } = useOrganization();
   const orgId = currentOrganization?.id;
 
-  const { data: stats, isLoading: statsLoading, error: statsError } = useQuery({
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    error: statsError,
+  } = useQuery({
     queryKey: ["dashboard-stats", orgId],
     queryFn: getDashboardStats,
     enabled: !!orgId,
     staleTime: 60_000,
   });
 
-  const { data: trend, isLoading: trendLoading, error: trendError } = useQuery({
+  const {
+    data: trend,
+    isLoading: trendLoading,
+    error: trendError,
+  } = useQuery({
     queryKey: ["dashboard-trend", orgId],
     queryFn: getDashboardTrend,
     enabled: !!orgId,
     staleTime: 60_000,
   });
 
-  const { data: agentStats, isLoading: agentsLoading, error: agentsError } = useQuery({
+  const {
+    data: agentStats,
+    isLoading: agentsLoading,
+    error: agentsError,
+  } = useQuery({
     queryKey: ["dashboard-agent-stats", orgId],
     queryFn: getDashboardAgentStats,
     enabled: !!orgId,
     staleTime: 60_000,
   });
 
-  const { data: activities, isLoading: activitiesLoading, error: activitiesError } = useQuery({
+  const {
+    data: activities,
+    isLoading: activitiesLoading,
+    error: activitiesError,
+  } = useQuery({
     queryKey: ["dashboard-activity", orgId],
     queryFn: getDashboardActivityFeed,
     enabled: !!orgId,
     staleTime: 60_000,
   });
 
-  const { data: myStats, isLoading: myStatsLoading, error: myStatsError } = useQuery({
+  console.log(activities);
+
+  const {
+    data: myStats,
+    isLoading: myStatsLoading,
+    error: myStatsError,
+  } = useQuery({
     queryKey: ["dashboard-my-stats", orgId],
     queryFn: getMyDashboardStats,
     enabled: !!orgId,
     staleTime: 60_000,
   });
 
-  useEffect(() => { if (statsError) toast.error("Fout bij ophalen van statistieken"); }, [statsError]);
-  useEffect(() => { if (trendError) toast.error("Fout bij ophalen van trendgegevens"); }, [trendError]);
-  useEffect(() => { if (agentsError) toast.error("Fout bij ophalen van agentstatistieken"); }, [agentsError]);
-  useEffect(() => { if (activitiesError) toast.error("Fout bij ophalen van activiteiten"); }, [activitiesError]);
-  useEffect(() => { if (myStatsError) toast.error("Fout bij ophalen van persoonlijke statistieken"); }, [myStatsError]);
+  useEffect(() => {
+    if (statsError) toast.error("Fout bij ophalen van statistieken");
+  }, [statsError]);
+  useEffect(() => {
+    if (trendError) toast.error("Fout bij ophalen van trendgegevens");
+  }, [trendError]);
+  useEffect(() => {
+    if (agentsError) toast.error("Fout bij ophalen van agentstatistieken");
+  }, [agentsError]);
+  useEffect(() => {
+    if (activitiesError) toast.error("Fout bij ophalen van activiteiten");
+  }, [activitiesError]);
+  useEffect(() => {
+    if (myStatsError)
+      toast.error("Fout bij ophalen van persoonlijke statistieken");
+  }, [myStatsError]);
 
-  const isLoading = statsLoading || trendLoading || agentsLoading || activitiesLoading || myStatsLoading;
+  const isLoading =
+    statsLoading ||
+    trendLoading ||
+    agentsLoading ||
+    activitiesLoading ||
+    myStatsLoading;
 
   const totalTickets = useMemo(() => {
     if (!stats) return 0;
-    return stats.new_count + stats.in_progress_count + stats.resolved_count + stats.closed_count;
+    return (
+      stats.new_count +
+      stats.in_progress_count +
+      stats.resolved_count +
+      stats.closed_count
+    );
   }, [stats]);
 
   const trendChartData = useMemo(() => {
@@ -198,16 +273,22 @@ export default function DashboardPage() {
     }));
   }, [myStats]);
 
-  const tooltipContentStyle = useMemo<CSSProperties>(() => ({
-    backgroundColor: "var(--color-surface-container)",
-    border: "1px solid var(--glass-border-white)",
-    borderRadius: "var(--radius-lg)",
-    color: "var(--color-foreground)",
-  }), []);
+  const tooltipContentStyle = useMemo<CSSProperties>(
+    () => ({
+      backgroundColor: "var(--color-surface-container)",
+      border: "1px solid var(--glass-border-white)",
+      borderRadius: "var(--radius-lg)",
+      color: "var(--color-foreground)",
+    }),
+    [],
+  );
 
-  const tooltipLabelStyle = useMemo<CSSProperties>(() => ({
-    color: "var(--color-foreground)",
-  }), []);
+  const tooltipLabelStyle = useMemo<CSSProperties>(
+    () => ({
+      color: "var(--color-foreground)",
+    }),
+    [],
+  );
 
   const formatHours = useCallback((value: number | null | undefined) => {
     return value != null ? `${value.toFixed(1)}u` : "—";
@@ -251,17 +332,20 @@ export default function DashboardPage() {
     );
   }
 
-  const slaPercent = totalTickets > 0
-    ? ((stats?.sla_breached_count ?? 0) / totalTickets * 100).toFixed(1)
-    : "0.0";
+  const slaPercent =
+    totalTickets > 0
+      ? (((stats?.sla_breached_count ?? 0) / totalTickets) * 100).toFixed(1)
+      : "0.0";
 
   const slaBreachingSoon = stats?.sla_breaching_soon_count ?? 0;
   const slaComplianceRate = stats?.sla_compliance_rate;
   const slaProjectedRate = stats?.sla_projected_compliance_rate;
-  const complianceDrop = slaComplianceRate != null && slaProjectedRate != null
-    ? Math.round((slaComplianceRate - slaProjectedRate) * 10) / 10
-    : null;
-  const showLossAversion = slaBreachingSoon > 0 && complianceDrop != null && complianceDrop > 0;
+  const complianceDrop =
+    slaComplianceRate != null && slaProjectedRate != null
+      ? Math.round((slaComplianceRate - slaProjectedRate) * 10) / 10
+      : null;
+  const showLossAversion =
+    slaBreachingSoon > 0 && complianceDrop != null && complianceDrop > 0;
 
   return (
     <div className="dash-page">
@@ -282,13 +366,15 @@ export default function DashboardPage() {
             </div>
             <div className="dash__loss-aversion-body">
               <h3 className="dash__loss-aversion-title">
-                {slaBreachingSoon} {slaBreachingSoon === 1 ? "ticket dreigt" : "tickets dreigen"} de SLA te overschrijden
+                {slaBreachingSoon}{" "}
+                {slaBreachingSoon === 1 ? "ticket dreigt" : "tickets dreigen"}{" "}
+                de SLA te overschrijden
               </h3>
               <p className="dash__loss-aversion-desc">
                 Zonder actie daalt je SLA-nalevingspercentage van{" "}
                 <strong>{slaComplianceRate}%</strong> naar{" "}
-                <strong>{slaProjectedRate}%</strong>{" "}
-                (−{complianceDrop} procentpunt) binnen 2 uur.
+                <strong>{slaProjectedRate}%</strong> (−{complianceDrop}{" "}
+                procentpunt) binnen 2 uur.
               </p>
             </div>
           </section>
@@ -301,7 +387,9 @@ export default function DashboardPage() {
             <header className="dash__card-header">
               <div>
                 <h3 className="dash__card-title">Mijn Prestaties</h3>
-                <p className="dash__card-desc">Jouw persoonlijke statistieken deze week</p>
+                <p className="dash__card-desc">
+                  Jouw persoonlijke statistieken deze week
+                </p>
               </div>
               <div className="dash__badge dash__badge--personal">
                 <Activity className="dash__badge-icon" />
@@ -312,39 +400,85 @@ export default function DashboardPage() {
               <div className="dash__personal-kpis">
                 <div className="dash__kpi-tile dash__kpi-tile--assigned">
                   <Ticket className="dash__kpi-tile-icon" />
-                  <span className="dash__kpi-tile-value">{myStats?.assigned_this_week ?? 0}</span>
-                  <span className="dash__kpi-tile-label">Toegewezen deze week</span>
+                  <span className="dash__kpi-tile-value">
+                    {myStats?.assigned_this_week ?? 0}
+                  </span>
+                  <span className="dash__kpi-tile-label">
+                    Toegewezen deze week
+                  </span>
                 </div>
                 <div className="dash__kpi-tile dash__kpi-tile--resolved">
                   <CheckCircle className="dash__kpi-tile-icon" />
-                  <span className="dash__kpi-tile-value">{myStats?.resolved_this_week ?? 0}</span>
-                  <span className="dash__kpi-tile-label">Opgelost deze week</span>
+                  <span className="dash__kpi-tile-value">
+                    {myStats?.resolved_this_week ?? 0}
+                  </span>
+                  <span className="dash__kpi-tile-label">
+                    Opgelost deze week
+                  </span>
                 </div>
                 <div className="dash__kpi-tile dash__kpi-tile--rate">
                   <TrendingUp className="dash__kpi-tile-icon" />
                   <span className="dash__kpi-tile-value">
-                    {myStats?.resolution_rate != null ? `${myStats.resolution_rate}%` : "—"}
+                    {myStats?.resolution_rate != null
+                      ? `${myStats.resolution_rate}%`
+                      : "—"}
                   </span>
                   <span className="dash__kpi-tile-label">Oplossingsgraad</span>
                 </div>
                 <div className="dash__kpi-tile dash__kpi-tile--response">
                   <Clock className="dash__kpi-tile-icon" />
-                  <span className="dash__kpi-tile-value">{formatHours(myStats?.avg_response_time_hours)}</span>
+                  <span className="dash__kpi-tile-value">
+                    {formatHours(myStats?.avg_response_time_hours)}
+                  </span>
                   <span className="dash__kpi-tile-label">Gem. responstijd</span>
                 </div>
               </div>
               <div className="dash__personal-chart">
-                <h4 className="dash__personal-chart-title">Toegewezen vs opgelost deze week</h4>
+                <h4 className="dash__personal-chart-title">
+                  Toegewezen vs opgelost deze week
+                </h4>
                 <div className="dash__personal-chart-wrap">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={myStatsChartData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                      <XAxis dataKey="label" tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-                      <Tooltip contentStyle={tooltipContentStyle} labelStyle={tooltipLabelStyle} />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="var(--color-border)"
+                      />
+                      <XAxis
+                        dataKey="label"
+                        tick={{
+                          fill: "var(--color-muted-foreground)",
+                          fontSize: 11,
+                        }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        tick={{
+                          fill: "var(--color-muted-foreground)",
+                          fontSize: 11,
+                        }}
+                        axisLine={false}
+                        tickLine={false}
+                        allowDecimals={false}
+                      />
+                      <Tooltip
+                        contentStyle={tooltipContentStyle}
+                        labelStyle={tooltipLabelStyle}
+                      />
                       <Legend />
-                      <Bar dataKey="assigned" name="Toegewezen" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="resolved" name="Opgelost" fill="var(--color-success)" radius={[4, 4, 0, 0]} />
+                      <Bar
+                        dataKey="assigned"
+                        name="Toegewezen"
+                        fill="var(--color-primary)"
+                        radius={[4, 4, 0, 0]}
+                      />
+                      <Bar
+                        dataKey="resolved"
+                        name="Opgelost"
+                        fill="var(--color-success)"
+                        radius={[4, 4, 0, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -359,7 +493,9 @@ export default function DashboardPage() {
               <header className="dash__card-header">
                 <div>
                   <h3 className="dash__card-title">Ticket Trend</h3>
-                  <p className="dash__card-desc">Aangemaakt vs opgelost — laatste 14 dagen</p>
+                  <p className="dash__card-desc">
+                    Aangemaakt vs opgelost — laatste 14 dagen
+                  </p>
                 </div>
                 <div className="dash__badge dash__badge--live">
                   <span className="dash__badge-dot dash__badge-dot--pulse" />
@@ -370,25 +506,87 @@ export default function DashboardPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={trendChartData}>
                     <defs>
-                      <linearGradient id="colorCreated" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0} />
+                      <linearGradient
+                        id="colorCreated"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="5%"
+                          stopColor="var(--color-primary)"
+                          stopOpacity={0.3}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor="var(--color-primary)"
+                          stopOpacity={0}
+                        />
                       </linearGradient>
-                      <linearGradient id="colorResolved" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--color-secondary)" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="var(--color-secondary)" stopOpacity={0} />
+                      <linearGradient
+                        id="colorResolved"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="5%"
+                          stopColor="var(--color-secondary)"
+                          stopOpacity={0.3}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor="var(--color-secondary)"
+                          stopOpacity={0}
+                        />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                    <XAxis dataKey="label" tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="var(--color-border)"
+                    />
+                    <XAxis
+                      dataKey="label"
+                      tick={{
+                        fill: "var(--color-muted-foreground)",
+                        fontSize: 11,
+                      }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{
+                        fill: "var(--color-muted-foreground)",
+                        fontSize: 11,
+                      }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
                     <Tooltip
                       contentStyle={tooltipContentStyle}
                       labelStyle={tooltipLabelStyle}
                     />
                     <Legend />
-                    <Area type="monotone" dataKey="created" name="Aangemaakt" stroke="var(--color-primary)" fillOpacity={1} fill="url(#colorCreated)" strokeWidth={2} />
-                    <Area type="monotone" dataKey="resolved" name="Opgelost" stroke="var(--color-secondary)" fillOpacity={1} fill="url(#colorResolved)" strokeWidth={2} />
+                    <Area
+                      type="monotone"
+                      dataKey="created"
+                      name="Aangemaakt"
+                      stroke="var(--color-primary)"
+                      fillOpacity={1}
+                      fill="url(#colorCreated)"
+                      strokeWidth={2}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="resolved"
+                      name="Opgelost"
+                      stroke="var(--color-secondary)"
+                      fillOpacity={1}
+                      fill="url(#colorResolved)"
+                      strokeWidth={2}
+                    />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -401,19 +599,27 @@ export default function DashboardPage() {
             <div className="dash__kpi-grid">
               <div className="dash__kpi-tile dash__kpi-tile--critical">
                 <span className="dash__kpi-tile-label">Kritiek</span>
-                <span className="dash__kpi-tile-value">{String(stats?.sla_breached_count ?? 0).padStart(2, "0")}</span>
+                <span className="dash__kpi-tile-value">
+                  {String(stats?.sla_breached_count ?? 0).padStart(2, "0")}
+                </span>
               </div>
               <div className="dash__kpi-tile dash__kpi-tile--high">
                 <span className="dash__kpi-tile-label">Nieuw</span>
-                <span className="dash__kpi-tile-value">{String(stats?.new_count ?? 0).padStart(2, "0")}</span>
+                <span className="dash__kpi-tile-value">
+                  {String(stats?.new_count ?? 0).padStart(2, "0")}
+                </span>
               </div>
               <div className="dash__kpi-tile dash__kpi-tile--medium">
                 <span className="dash__kpi-tile-label">In behandeling</span>
-                <span className="dash__kpi-tile-value">{String(stats?.in_progress_count ?? 0).padStart(2, "0")}</span>
+                <span className="dash__kpi-tile-value">
+                  {String(stats?.in_progress_count ?? 0).padStart(2, "0")}
+                </span>
               </div>
               <div className="dash__kpi-tile dash__kpi-tile--low">
                 <span className="dash__kpi-tile-label">Opgelost</span>
-                <span className="dash__kpi-tile-value">{String(stats?.resolved_count ?? 0).padStart(2, "0")}</span>
+                <span className="dash__kpi-tile-value">
+                  {String(stats?.resolved_count ?? 0).padStart(2, "0")}
+                </span>
               </div>
             </div>
           </section>
@@ -432,8 +638,18 @@ export default function DashboardPage() {
               <>
                 <div className="dash__agents-stack">
                   {agentStats.slice(0, 5).map((agent) => (
-                    <div key={agent.agent_id} className="dash__agent-avatar" title={agent.agent_name}>
-                      <span>{agent.agent_name.split(" ").map(n => n[0]).join("").slice(0, 2)}</span>
+                    <div
+                      key={agent.agent_id}
+                      className="dash__agent-avatar"
+                      title={agent.agent_name}
+                    >
+                      <span>
+                        {agent.agent_name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")
+                          .slice(0, 2)}
+                      </span>
                     </div>
                   ))}
                   {agentStats.length > 5 && (
@@ -451,7 +667,12 @@ export default function DashboardPage() {
                 <User className="dash__empty-icon" />
                 <p className="dash__empty-text">Geen agents</p>
                 {isAdmin && (
-                  <Button size="sm" variant="outline" className="dash__empty-cta" onClick={handleManageAgents}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="dash__empty-cta"
+                    onClick={handleManageAgents}
+                  >
                     Agents beheren
                   </Button>
                 )}
@@ -467,14 +688,18 @@ export default function DashboardPage() {
               <div className="dash__metric">
                 <Zap className="dash__metric-icon" />
                 <div>
-                  <span className="dash__metric-value">{formatHours(stats?.avg_response_time_hours)}</span>
+                  <span className="dash__metric-value">
+                    {formatHours(stats?.avg_response_time_hours)}
+                  </span>
                   <span className="dash__metric-label">Gem. responstijd</span>
                 </div>
               </div>
               <div className="dash__metric">
                 <TrendingUp className="dash__metric-icon" />
                 <div>
-                  <span className="dash__metric-value">{formatHours(stats?.avg_resolution_time_hours)}</span>
+                  <span className="dash__metric-value">
+                    {formatHours(stats?.avg_resolution_time_hours)}
+                  </span>
                   <span className="dash__metric-label">Gem. oplostijd</span>
                 </div>
               </div>
@@ -492,7 +717,12 @@ export default function DashboardPage() {
           <section className="dash__cell dash__cell--8 dash__card">
             <div className="dash__card-header">
               <h3 className="dash__card-title">Activiteiten</h3>
-              <button className="dash__link-btn" onClick={handleViewAllActivities}>Alle bekijken</button>
+              <button
+                className="dash__link-btn"
+                onClick={handleViewAllActivities}
+              >
+                Alle bekijken
+              </button>
             </div>
             <div className="dash-activity">
               {activities && activities.length > 0 ? (
@@ -506,16 +736,21 @@ export default function DashboardPage() {
                       </div>
                       <div className="dash-activity__body">
                         <p className="dash-activity__label">
-                          {EVENT_LABELS[activity.event_type] ?? activity.event_type}
+                          {EVENT_LABELS[activity.event_type] ??
+                            activity.event_type}
                         </p>
                         <p className="dash-activity__desc">
                           {getActivityDescription(activity)}
-                          {activity.ticket_number && ` • #${activity.ticket_number}`}
+                          {activity.ticket_number &&
+                            ` • #${activity.ticket_number}`}
                         </p>
                       </div>
                       <div className="dash-activity__meta">
                         <span className="dash-activity__time">
-                          {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true, locale: nl })}
+                          {formatDistanceToNow(new Date(activity.created_at), {
+                            addSuffix: true,
+                            locale: nl,
+                          })}
                         </span>
                       </div>
                     </div>
@@ -525,7 +760,12 @@ export default function DashboardPage() {
                 <div className="dash__empty">
                   <Mail className="dash__empty-icon" />
                   <p className="dash__empty-text">Geen recente activiteiten</p>
-                  <Button size="sm" variant="outline" className="dash__empty-cta" onClick={handleViewAllActivities}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="dash__empty-cta"
+                    onClick={handleViewAllActivities}
+                  >
                     Ga naar tickets
                   </Button>
                 </div>
@@ -539,16 +779,27 @@ export default function DashboardPage() {
             {agentStats && agentStats.length > 0 ? (
               <div className="dash__agent-list">
                 {agentStats.map((agent) => {
-                  const pct = agent.assigned_count > 0
-                    ? Math.round((agent.resolved_count / agent.assigned_count) * 100)
-                    : 0;
+                  const pct =
+                    agent.assigned_count > 0
+                      ? Math.round(
+                          (agent.resolved_count / agent.assigned_count) * 100,
+                        )
+                      : 0;
                   return (
                     <div key={agent.agent_id} className="dash__agent-row">
                       <div className="dash__agent-avatar dash__agent-avatar--sm">
-                        <span>{agent.agent_name.split(" ").map(n => n[0]).join("").slice(0, 2)}</span>
+                        <span>
+                          {agent.agent_name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")
+                            .slice(0, 2)}
+                        </span>
                       </div>
                       <div className="dash__agent-row-info">
-                        <span className="dash__agent-row-name">{agent.agent_name}</span>
+                        <span className="dash__agent-row-name">
+                          {agent.agent_name}
+                        </span>
                         <span className="dash__agent-row-stat">
                           {agent.resolved_count}/{agent.assigned_count} opgelost
                         </span>
@@ -563,7 +814,12 @@ export default function DashboardPage() {
                 <User className="dash__empty-icon" />
                 <p className="dash__empty-text">Geen agents</p>
                 {isAdmin && (
-                  <Button size="sm" variant="outline" className="dash__empty-cta" onClick={handleManageAgents}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="dash__empty-cta"
+                    onClick={handleManageAgents}
+                  >
                     Agents beheren
                   </Button>
                 )}

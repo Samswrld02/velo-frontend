@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 
 const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   new_ticket: "Nieuw ticket",
@@ -40,6 +41,7 @@ export function NotificationBell({ className }: { className?: string }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const orgId = currentOrganization?.id;
+  const { user } = useAuth();
 
   const { data, error } = useQuery({
     queryKey: ["notifications", orgId],
@@ -68,6 +70,39 @@ export function NotificationBell({ className }: { className?: string }) {
       channel.stopListening("NotificationCreated", handleNotificationCreated);
     };
   }, [orgId, queryClient]);
+
+  //handle notifications for assigned tickets
+  useEffect(() => {
+    if (!echo || !user?.id) return;
+    const channel = echo.private(`user.${user.id}`); // user channel from the backend
+    function handleAssigned(payload: {
+      ticket_id?: string;
+      ticket_number?: number;
+      subject?: string;
+    }) {
+      queryClient.invalidateQueries({ queryKey: ["notifications", orgId] });
+
+      //handle toast
+      toast.info(
+        payload.ticket_number
+          ? `Ticket #${payload.ticket_number} aan jou toegewezen`
+          : "Ticket aan jou toegewezen",
+        {
+          description: payload.subject ?? undefined,
+          action: payload.ticket_id
+            ? {
+                label: "Openen",
+                onClick: () => router.push(`/tickets/${payload.ticket_id}`),
+              }
+            : undefined,
+        },
+      );
+    }
+    channel.listen(".AssignedTicket", handleAssigned);
+    return () => {
+      channel.stopListening(".AssignedTicket", handleAssigned);
+    };
+  }, [user?.id, orgId, queryClient, router]);
 
   const unreadCount = data?.unread_count ?? 0;
   const notifications = data?.data ?? [];
@@ -246,9 +281,7 @@ export function NotificationBell({ className }: { className?: string }) {
         </div>
         <ScrollArea className="notification-popover__scroll">
           {notifications.length === 0 ? (
-            <div className="notification-popover__empty">
-              Geen meldingen
-            </div>
+            <div className="notification-popover__empty">Geen meldingen</div>
           ) : (
             <div className="notification-list">
               {notifications.map((notification) => (
@@ -286,7 +319,8 @@ export function NotificationBell({ className }: { className?: string }) {
                   </div>
                   {notification.subject && (
                     <p className="notification-item__subject">
-                      {notification.type !== "deal_rot" && notification.ticket_number
+                      {notification.type !== "deal_rot" &&
+                      notification.ticket_number
                         ? `#${notification.ticket_number} — `
                         : ""}
                       {notification.subject}
