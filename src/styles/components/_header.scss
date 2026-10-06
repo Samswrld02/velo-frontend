@@ -272,3 +272,10 @@
   .app-header { padding: 0 var(--space-6); }
   .app-header__search-shortcut { display: none; }
 }
+
+@include below($bp-sm) {
+  .app-header { padding: 0 var(--space-3); gap: var(--space-2); }
+  .app-header__actions { gap: var(--space-1); }
+  .app-header__icon-group { gap: 0; padding-right: 0; margin-right: 0; border-right: 0; }
+  .app-header__search-input { padding-right: var(--space-3); }
+}

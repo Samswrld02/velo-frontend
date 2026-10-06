@@ -300,3 +300,10 @@
   :root { --sidebar-width: var(--sidebar-collapsed-width); }
   .app-shell__content { padding: var(--space-6); }
 }
+
+@include below($bp-sm) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .app-shell__skel-sidebar { display: none; }
+  .app-shell__main { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .app-shell__content { padding: var(--space-4); }
+}

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { decls, allDecls, mediaQueries, LG_DOWN, MD_DOWN, MD_ONLY } from "./cssContract";
+import { decls, allDecls, mediaQueries, LG_DOWN, MD_DOWN, MD_ONLY, SM } from "./cssContract";
 
 describe("basis app-shell", () => {
   it("header staat in de flow, niet fixed", () => {
@@ -63,5 +63,35 @@ describe("md 768–1023", () => {
     expect(decls(".app-shell__content", MD_DOWN).padding).toBe("var(--space-6)");
     expect(decls(".app-header", MD_DOWN).padding).toBe("0 var(--space-6)");
     expect(decls(".app-header__search-shortcut", MD_DOWN).display).toBe("none");
+  });
+});
+
+describe("sm < 768", () => {
+  it("shell één kolom, skeleton-sidebar weg", () => {
+    expect(decls(".app-shell", SM)["grid-template-columns"]).toBe("minmax(0, 1fr)");
+    expect(decls(".app-shell__skel-sidebar", SM).display).toBe("none");
+  });
+  it("content laat ruimte voor de balk onderin (incl. safe-area)", () => {
+    expect(decls(".app-shell__main", SM)["padding-bottom"]).toBe("calc(64px + env(safe-area-inset-bottom, 0px))");
+  });
+  it("sidebar is een vaste balk onderin", () => {
+    const s = decls(".sidebar", SM);
+    expect(s.position).toBe("fixed");
+    expect(s.bottom).toBe("0");
+    expect(s["flex-direction"]).toBe("row");
+    expect(s.height).toBe("calc(64px + env(safe-area-inset-bottom, 0px))");
+    expect(s["overflow-x"]).toBe("auto");
+  });
+  it("labels in de balk visueel verborgen, niet display: none", () => {
+    const label = decls(".sidebar__item > span:not(.notification-bell__badge)", SM);
+    expect(label.position).toBe("absolute");
+    expect(label.display).toBeUndefined();
+  });
+  it("nav en footer liggen horizontaal", () => {
+    expect(decls(".sidebar__nav", SM)["flex-direction"]).toBe("row");
+    expect(decls(".sidebar__footer", SM)["flex-direction"]).toBe("row");
+  });
+  it("header compacter", () => {
+    expect(decls(".app-header", SM).padding).toBe("0 var(--space-3)");
   });
 });
