@@ -37,7 +37,7 @@
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: var(--space-6);
-    auto-rows: minmax(11.25rem, auto);
+    grid-auto-rows: minmax(11.25rem, auto);
   }
 
   &__cell {
@@ -620,4 +620,31 @@
     font-size: 0.625rem;
     color: var(--color-muted-foreground);
   }
+}
+
+// =============================================================================
+// Responsive
+// =============================================================================
+@include below($bp-lg) {
+  .dash__grid { grid-auto-flow: row dense; }
+  .dash__cell--8 { grid-column: span 12; }
+  .dash__cell--4 { grid-column: span 6; }
+  .dash__cell--row-2 { grid-row: auto; }
+  .dash__chart-wrap { min-height: 280px; }
+}
+
+@include below($bp-md) {
+  .dash__personal-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+@include below($bp-sm) {
+  .dash__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .dash__cell--4,
+  .dash__cell--8,
+  .dash__cell--12 { grid-column: 1 / -1; }
+  .dash__card { padding: var(--space-4); }
+  .dash__card-header { flex-wrap: wrap; gap: var(--space-2); }
+  .dash__chart-wrap { min-height: 220px; }
+  .dash-activity__item { flex-wrap: wrap; }
+  .dash-activity__meta { width: 100%; padding-left: 3.25rem; }
 }

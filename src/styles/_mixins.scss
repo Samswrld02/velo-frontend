@@ -132,3 +132,26 @@
     pointer-events: none;
   }
 }
+
+// --- Breakpoints ---
+$bp-sm: 768px;   // < 768 = mobiel
+$bp-md: 1024px;  // 768–1023 = tablet
+$bp-lg: 1280px;  // 1024–1279 = kleine laptop
+
+@mixin below($bp) {
+  @media (max-width: $bp - 1px) { @content; }
+}
+
+@mixin between($min, $max) {
+  @media (min-width: $min) and (max-width: $max - 1px) { @content; }
+}
+
+// Visueel verbergen, toegankelijk houden voor screenreaders
+@mixin visually-hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

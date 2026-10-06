@@ -1,3 +1,5 @@
+@use "mixins" as *;
+
 // =============================================================================
 // Layout System — Deep Indigo Atmospheric
 // =============================================================================
@@ -5,7 +7,7 @@
 // --- App Shell ---
 .app-shell {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
   background:
     var(--gradient-ambient-1),
@@ -13,7 +15,7 @@
     var(--color-background);
 
   &--collapsed {
-    grid-template-columns: var(--sidebar-collapsed-width) 1fr;
+    grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
   }
 }
 
@@ -21,12 +23,12 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  min-width: 0;
   overflow: hidden;
 }
 
 .app-shell__banner {
   flex-shrink: 0;
-  margin-top: var(--header-height);
 }
 
 .app-shell__content {
@@ -284,4 +286,24 @@
   backdrop-filter: blur(var(--glass-blur-heavy));
   -webkit-backdrop-filter: blur(var(--glass-blur-heavy));
   border-bottom: 1px solid var(--glass-border);
+}
+
+// =============================================================================
+// Responsive
+// =============================================================================
+@include below($bp-lg) {
+  :root { --sidebar-width: 256px; }
+  .app-shell__content { padding: var(--space-8); }
+}
+
+@include below($bp-md) {
+  :root { --sidebar-width: var(--sidebar-collapsed-width); }
+  .app-shell__content { padding: var(--space-6); }
+}
+
+@include below($bp-sm) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .app-shell__skel-sidebar { display: none; }
+  .app-shell__main { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .app-shell__content { padding: var(--space-4); }
 }
