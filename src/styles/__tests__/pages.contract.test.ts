@@ -54,3 +54,14 @@ describe("sm < 768 tickets", () => {
     expect(decls(".ticket-table .ticket-row--border-critical", SM)["border-left-color"]).toBe("var(--color-destructive)");
   });
 });
+
+describe("sm < 768 detail + dashboard", () => {
+  it("ticketdetail: tabs scrollen, submit-rij wrapt", () => {
+    expect(decls(".ticket-detail .tabs-list--line", SM)["overflow-x"]).toBe("auto");
+    expect(decls(".ticket-detail__submit-row", SM)["flex-wrap"]).toBe("wrap");
+  });
+  it("dashboard één kolom", () => {
+    expect(decls(".dash__grid", SM)["grid-template-columns"]).toBe("minmax(0, 1fr)");
+    expect(decls(".dash__cell--4", SM)["grid-column"]).toBe("1/-1");
+  });
+});

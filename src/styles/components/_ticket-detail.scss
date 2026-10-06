@@ -558,3 +558,16 @@
 @include below($bp-md) {
   .ticket-detail__grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+@include below($bp-sm) {
+  .ticket-detail__header { margin-bottom: var(--space-5); gap: var(--space-2); }
+  .ticket-detail__subject { font-size: var(--text-xl); }
+  .ticket-detail .tabs-list--line {
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+  .ticket-detail .tabs-trigger { white-space: nowrap; }
+  .ticket-detail__submit-row { flex-wrap: wrap; }
+  .ticket-detail .email-message__header { flex-wrap: wrap; }
+}

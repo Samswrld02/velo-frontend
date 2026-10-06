@@ -636,3 +636,15 @@
 @include below($bp-md) {
   .dash__personal-body { grid-template-columns: minmax(0, 1fr); }
 }
+
+@include below($bp-sm) {
+  .dash__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .dash__cell--4,
+  .dash__cell--8,
+  .dash__cell--12 { grid-column: 1 / -1; }
+  .dash__card { padding: var(--space-4); }
+  .dash__card-header { flex-wrap: wrap; gap: var(--space-2); }
+  .dash__chart-wrap { min-height: 220px; }
+  .dash-activity__item { flex-wrap: wrap; }
+  .dash-activity__meta { width: 100%; padding-left: 3.25rem; }
+}
