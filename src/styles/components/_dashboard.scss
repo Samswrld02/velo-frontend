@@ -37,7 +37,7 @@
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: var(--space-6);
-    auto-rows: minmax(11.25rem, auto);
+    grid-auto-rows: minmax(11.25rem, auto);
   }
 
   &__cell {
