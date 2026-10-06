@@ -554,3 +554,7 @@
 @include below($bp-lg) {
   .ticket-detail__grid { grid-template-columns: minmax(0, 1fr) 320px; }
 }
+
+@include below($bp-md) {
+  .ticket-detail__grid { grid-template-columns: minmax(0, 1fr); }
+}

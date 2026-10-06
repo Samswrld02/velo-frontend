@@ -1,5 +1,27 @@
 @use "../mixins" as *;
 
+// Smalle sidebar met alleen iconen (gebruikt door .sidebar--collapsed en tablet)
+@mixin sidebar-rail {
+  align-items: center;
+
+  .sidebar__org-switcher { padding: 0 var(--space-2); }
+  .sidebar__org-info,
+  .sidebar__org-chevron,
+  .sidebar__section-label,
+  .sidebar__user-info { display: none; }
+  .sidebar__item {
+    justify-content: center;
+    padding: var(--space-2);
+    margin: 0;
+
+    > span:not(.notification-bell__badge) { @include visually-hidden-label; }
+  }
+  .sidebar__user {
+    justify-content: center;
+    padding: var(--space-2);
+  }
+}
+
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -252,23 +274,14 @@
   // --- Collapsed ---
   &--collapsed {
     width: var(--sidebar-collapsed-width);
-    align-items: center;
     padding: var(--space-6) 0;
-
-    .sidebar__org-switcher { padding: 0 var(--space-2); }
-    .sidebar__org-info,
-    .sidebar__org-chevron { display: none; }
-    .sidebar__item {
-      justify-content: center;
-      padding: var(--space-2);
-      margin: 0;
-      span { display: none; }
-    }
-    .sidebar__section-label { display: none; }
-    .sidebar__user {
-      justify-content: center;
-      padding: var(--space-2);
-    }
-    .sidebar__user-info { display: none; }
+    @include sidebar-rail;
   }
+}
+
+// =============================================================================
+// Responsive
+// =============================================================================
+@include between($bp-sm, $bp-md) {
+  .sidebar { @include sidebar-rail; }
 }

@@ -295,3 +295,8 @@
   :root { --sidebar-width: 256px; }
   .app-shell__content { padding: var(--space-8); }
 }
+
+@include below($bp-md) {
+  :root { --sidebar-width: var(--sidebar-collapsed-width); }
+  .app-shell__content { padding: var(--space-6); }
+}

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { decls, allDecls, mediaQueries, LG_DOWN } from "./cssContract";
+import { decls, allDecls, mediaQueries, LG_DOWN, MD_DOWN, MD_ONLY } from "./cssContract";
 
 describe("basis app-shell", () => {
   it("header staat in de flow, niet fixed", () => {
@@ -42,5 +42,26 @@ describe("lg < 1280", () => {
   it("sidebar 256px en minder content-padding", () => {
     expect(decls(":root", LG_DOWN)["--sidebar-width"]).toBe("256px");
     expect(decls(".app-shell__content", LG_DOWN).padding).toBe("var(--space-8)");
+  });
+});
+
+describe("md 768–1023", () => {
+  it("media queries bestaan", () => {
+    expect(mediaQueries()).toEqual(expect.arrayContaining([MD_DOWN, MD_ONLY]));
+  });
+  it("sidebar wordt icon-rail van 80px", () => {
+    expect(decls(":root", MD_DOWN)["--sidebar-width"]).toBe("var(--sidebar-collapsed-width)");
+    expect(decls(".sidebar .sidebar__item", MD_ONLY)["justify-content"]).toBe("center");
+  });
+  it("rail-labels visueel verborgen, niet display: none", () => {
+    const label = decls(".sidebar .sidebar__item > span:not(.notification-bell__badge)", MD_ONLY);
+    expect(label.position).toBe("absolute");
+    expect(label.clip).toBe("rect(0 0 0 0)");
+    expect(label.display).toBeUndefined();
+  });
+  it("content- en header-padding kleiner, ⌘K-hint weg", () => {
+    expect(decls(".app-shell__content", MD_DOWN).padding).toBe("var(--space-6)");
+    expect(decls(".app-header", MD_DOWN).padding).toBe("0 var(--space-6)");
+    expect(decls(".app-header__search-shortcut", MD_DOWN).display).toBe("none");
   });
 });
