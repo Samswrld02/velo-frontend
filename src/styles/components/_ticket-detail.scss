@@ -547,3 +547,10 @@
     border: 1px solid var(--color-destructive-border);
   }
 }
+
+// =============================================================================
+// Responsive
+// =============================================================================
+@include below($bp-lg) {
+  .ticket-detail__grid { grid-template-columns: minmax(0, 1fr) 320px; }
+}

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { decls, allDecls } from "./cssContract";
+import { decls, allDecls, mediaQueries, LG_DOWN } from "./cssContract";
 
 describe("basis app-shell", () => {
   it("header staat in de flow, niet fixed", () => {
@@ -32,5 +32,15 @@ describe("basis app-shell", () => {
   it("dashboard-grid gebruikt grid-auto-rows (bugfix)", () => {
     expect(decls(".dash__grid")["grid-auto-rows"]).toBe("minmax(11.25rem, auto)");
     expect(allDecls().some((d) => d.prop === "auto-rows")).toBe(false);
+  });
+});
+
+describe("lg < 1280", () => {
+  it("media query bestaat", () => {
+    expect(mediaQueries()).toContain(LG_DOWN);
+  });
+  it("sidebar 256px en minder content-padding", () => {
+    expect(decls(":root", LG_DOWN)["--sidebar-width"]).toBe("256px");
+    expect(decls(".app-shell__content", LG_DOWN).padding).toBe("var(--space-8)");
   });
 });

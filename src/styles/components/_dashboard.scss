@@ -621,3 +621,14 @@
     color: var(--color-muted-foreground);
   }
 }
+
+// =============================================================================
+// Responsive
+// =============================================================================
+@include below($bp-lg) {
+  .dash__grid { grid-auto-flow: row dense; }
+  .dash__cell--8 { grid-column: span 12; }
+  .dash__cell--4 { grid-column: span 6; }
+  .dash__cell--row-2 { grid-row: auto; }
+  .dash__chart-wrap { min-height: 280px; }
+}

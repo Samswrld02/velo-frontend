@@ -287,3 +287,11 @@
   -webkit-backdrop-filter: blur(var(--glass-blur-heavy));
   border-bottom: 1px solid var(--glass-border);
 }
+
+// =============================================================================
+// Responsive
+// =============================================================================
+@include below($bp-lg) {
+  :root { --sidebar-width: 256px; }
+  .app-shell__content { padding: var(--space-8); }
+}
