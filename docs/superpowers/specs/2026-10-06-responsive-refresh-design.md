@@ -1,205 +1,119 @@
-# Responsive layout + visuele refresh — design
+# Mobile responsive layout (alleen CSS) — design
 
 - **Datum:** 2026-10-06
 - **Branch:** `mobile-friendly-velo`
-- **Mockup:** https://claude.ai/artifact/ARb5Ep4DJbqVCmDUPhyjCH (versie 5)
+- **Mockup:** https://claude.ai/artifact/ARb5Ep4DJbqVCmDUPhyjCH (versie 6)
 - **Status:** ter review
+- **Vervangt:** eerdere versie van deze spec (refresh + nieuwe componenten). Die aanpak is verworpen.
 
 ## 1. Doel
 
-De app moet logisch meeschalen van desktop tot telefoon. Bij het verkleinen van het scherm mag niets verspringen, overlappen of horizontaal scrollen. Tegelijk krijgt de app een rustigere, modernere uitstraling (zie mockup).
+De app moet logisch meeschalen van desktop tot telefoon: niets verspringt, overlapt of scrollt horizontaal. De **huidige styling blijft**: geen visuele refresh.
 
-**Harde eis: alle bestaande functionaliteit blijft werken.** Er wordt geen bestaande logica (hooks, queries, mutations, realtime, handlers, routing) herschreven. Elke functie die nu bereikbaar is, blijft op elke schermbreedte bereikbaar.
+## 2. Harde eisen
 
-## 2. Scope
+1. **Alleen SCSS-wijzigingen.** Geen enkel `.tsx`/`.ts`-bestand onder `src/` verandert (testbestanden uitgezonderd).
+2. **Alle functionaliteit blijft werken en bereikbaar** op elke breedte. Niets dat nu klikbaar is, wordt met `display: none` onbereikbaar gemaakt.
+3. **Desktop (≥ 1280px) ziet er hetzelfde uit als nu**, met twee bewuste uitzonderingen: de header staat in de flow i.p.v. `position: fixed`, en de zoekbalk is links uitgelijnd en krimpt mee (max 640px).
+4. Tekstlabels die op smalle schermen verdwijnen, worden **visueel verborgen** (blijven voor screenreaders), niet `display: none`.
 
-### In scope (deze iteratie)
-1. **App-shell** (`(authenticated)/layout.tsx`, `Sidebar`, `Header`, `GlobalSearch`): responsive gedrag + refresh. Dit raakt alle ingelogde pagina's.
-2. **Tickets-overzicht** (`tickets/page.tsx`, `TicketFilters`, `TicketList`, badges): responsive + refresh.
-3. **Ticketdetail** (`tickets/[id]/page.tsx`, `EmailThread(Message)`, `RichTextEditor`): responsive + refresh.
-4. **Dashboard** (`dashboard/page.tsx`): responsive + refresh.
-5. **Globale tokens** (`_tokens.scss`): nieuwe refresh-tokens.
+## 3. Scope
 
-### Buiten scope (latere iteratie)
-- Contacten, CRM, Admin, Integraties, Instellingen, auth-pagina's krijgen in deze iteratie **geen** eigen refresh. Ze krijgen wel de nieuwe app-shell. Ze mogen daardoor niet kapotgaan: dat wordt handmatig gecontroleerd (zie §8).
-- Dark mode.
-- Nieuwe features.
+**In scope:** app-shell (sidebar, header, zoekbalk), tickets-overzicht, ticketdetail, dashboard, plus het sticky element in admin dat op `--header-height` rekent.
 
-## 3. Aanpak: drie lagen, minimale markup-wijzigingen
+**Buiten scope:** responsive maken van Contacten, CRM, Admin-inhoud, Integraties, Instellingen, auth-pagina's. Die krijgen de nieuwe shell en mogen daardoor niet kapotgaan (handmatige controle, §7).
 
-| Laag | Wat | Raakt logica? |
-|---|---|---|
-| **A. Tokens** | Nieuwe tokens in `_tokens.scss` (`--canvas`, `--panel`, `--hairline`, `--hairline-strong`, `--ink`, `--ink-2`, `--ink-3`, `--hover`, `--r-sm/md/lg`, `--ring`, `--lift`) en breakpoint-mixins in `_mixins.scss`. | Nee |
-| **B. Refresh** | Bestaande component-SCSS aanpassen aan de nieuwe stijl. Classnames blijven gelijk. | Nee |
-| **C. Responsive** | Media queries per component-SCSS via de mixins. Header in de layout-flow i.p.v. `position: fixed`. | Nee, behalve de nieuwe onderdelen in §5 |
+## 4. Breakpoints
 
-Regel: **een bestaande className, prop, `data-*`-attribuut of event handler wordt niet hernoemd of verwijderd.** Nieuwe classes worden alleen toegevoegd.
-
-### Breakpoints
+In `_mixins.scss`:
 
 ```scss
-// _mixins.scss
-$bp-sm: 768px;   // < 768  = mobiel
-$bp-md: 1024px;  // 768–1023 = tablet
-$bp-lg: 1280px;  // 1024–1279 = kleine laptop, ≥ 1280 = desktop
+$bp-sm: 768px;
+$bp-md: 1024px;
+$bp-lg: 1280px;
+
 @mixin below($bp) { @media (max-width: $bp - 1px) { @content; } }
 @mixin between($min, $max) { @media (min-width: $min) and (max-width: $max - 1px) { @content; } }
+@mixin visually-hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 ```
 
-| Breedte | Sidebar | Header | Content-padding |
-|---|---|---|---|
-| ≥ 1280 | volledig, 320px (zoals nu) | zoekbalk links, max 640px | 28px / 32px |
-| 1024–1279 | 256px | idem | 32px |
-| 768–1023 | icon-rail (bestaande `--collapsed`-regels, 80px) | `⌘K`-hint verborgen | 24px |
-| < 768 | drawer (off-canvas) + menu-knop + bottom-nav | 12px padding | 16px |
+`_layout.scss` krijgt `@use "mixins" as *;` (heeft dat nu nog niet).
 
-### Afwijkingen t.o.v. mockup v5 (spec is leidend)
-De mockup verborg een paar onderdelen op kleine schermen. Om alle functionaliteit te behouden wijkt de implementatie daarvan af:
-- Checkbox en verwijderknop blijven zichtbaar op tablet en mobiel (mockup: verborgen).
-- App-menu- en avatar-knop in de header blijven zichtbaar op mobiel (mockup: verborgen).
-- Naam van de toegewezen agent blijft zichtbaar op mobiel, afgekapt (mockup: alleen avatar).
+## 5. Gedrag per breedte
 
-## 4. Gedrag per onderdeel
+### 5.1 Basis (alle breedtes)
+| Bestand | Wijziging |
+|---|---|
+| `_layout.scss` | `.app-shell`: `grid-template-columns: var(--sidebar-width) minmax(0, 1fr)` (ook `&--collapsed`). `.app-shell__main`: `min-width: 0`. `.app-shell__banner`: `margin-top` weg. |
+| `_header.scss` | `.app-header`: `position: fixed; top; left; right` → `position: relative; flex-shrink: 0`. `&__search-wrapper`: van `fixed` + `left: 50%; transform` → `position: static; flex: 1 1 auto; min-width: 0; max-width: 640px`. `&__search`: `width: 640px` → `width: 100%`. |
+| `_admin.scss:50` | `.admin-nav` `top: calc(var(--header-height) + var(--space-6))` → `top: var(--space-6)`. |
+| `_dashboard.scss:40` | Bugfix: `auto-rows` (ongeldig) → `grid-auto-rows`. |
 
-### 4.1 App-shell
-- `.app-shell`: `grid-template-columns: var(--sidebar-width) minmax(0, 1fr)` (voorkomt horizontaal overlopen door lange content).
-- `.app-header`: van `position: fixed; left: var(--sidebar-width)` naar `position: relative` in de flex-kolom van `.app-shell__main`. `.app-shell__banner` verliest `margin-top: var(--header-height)`.
-- **Zoekbalk** (`.app-header__search-wrapper`): van `fixed` + gecentreerd op de viewport naar `flex: 1; max-width: 640px; min-width: 0`, links uitgelijnd. De dropdown (`.app-header__search-dropdown`) staat al `absolute` t.o.v. `.app-header__search` en blijft dus correct.
-- **Refresh:** canvas-achtergrond, content als ingezet wit paneel (margin 8px, radius 12px). Op mobiel geen inzet.
-- **Sidebar op < 768:** `position: fixed`, `translateX(-100%)`, schuift in bij open. Backdrop sluit hem. In de drawer is de sidebar volledig (labels zichtbaar).
+De zoek-dropdown (`.app-header__search-dropdown`) staat al `absolute` t.o.v. `.app-header__search` en blijft correct.
 
-### 4.2 Header
-- Alle huidige knoppen (bel, app-menu, avatar) blijven op elke breedte zichtbaar. (Feit: deze drie knoppen hebben nu geen handler; ze blijven precies zoals ze zijn.)
-- Nieuw: menu-knop links, alleen zichtbaar < 768.
+### 5.2 lg: < 1280
+- `--sidebar-width: 256px`; content-padding `var(--space-8)`.
+- Ticketdetail: `grid-template-columns: minmax(0, 1fr) 320px`.
+- Dashboard: `.dash__cell--8` volle breedte, `.dash__cell--4` half, `--row-2` vervalt, `grid-auto-flow: row dense`; grafiek `min-height: 280px`.
 
-### 4.3 Tickets-overzicht
-- Header: actions wrappen; filters worden op < 768 een horizontaal scrollbare rij. Alle filters (wachtrij, zoeken, toegewezen, status, prioriteit, weergaven, opslaan), geschiedenis, export en "Nieuw ticket" blijven bereikbaar.
-- Inbox-tabs: horizontaal scrollbaar op < 768.
-- Tabel (≥ 1024): platte rijen met hairlines. Prioriteit `high`/`critical` als 3px lijn links.
-- **Verwijderknop:** op desktop subtiel tot hover, maar **altijd** zichtbaar bij `:focus-visible` en op touch-apparaten (`@media (hover: none)`).
-- Tablet (768–1023): kolom "Bijgewerkt" verborgen; toegewezen toont alleen avatar. **Checkbox- en actiekolom blijven zichtbaar.**
-- Mobiel (< 768): elke `<tr>` wordt via CSS grid een kaart. **Checkbox en verwijderknop blijven in de kaart zichtbaar**, zodat bulkselectie (`BulkActionBar`, samenvoegen) en verwijderen werken. Klik op de kaart opent het ticket (bestaande `handleRowClick`, die de checkbox al uitzondert).
-- Paginering: stapelt op mobiel.
-- Lege states en skeletons: ongewijzigd in gedrag, alleen stijl.
+### 5.3 md: 768–1023
+- Sidebar als icon-rail: `--sidebar-width: var(--sidebar-collapsed-width)` (80px). Zelfde regels als bestaande `.sidebar--collapsed`, maar labels via `visually-hidden-label`. Nieuwe `between($bp-sm, $bp-md)`-blok in `_sidebar.scss`; de collapsed-regels worden een mixin `sidebar-rail` die beide gebruiken.
+- Content-padding `var(--space-6)`; header-padding `0 var(--space-6)`; `⌘K`-hint verborgen.
+- Ticketfilters wrappen; zoekveld `flex: 1 1 180px`.
+- Tabel: alleen kolom 7 ("Bijgewerkt") verborgen. **Checkbox- en actiekolom blijven.**
+- Ticketdetail: één kolom; sidebar-kaarten (Details, Medewerkers, Tags) onder de thread.
+- Dashboard: Mijn Prestaties-grafiek onder de KPI's.
 
-### 4.4 Ticketdetail
-- ≥ 1280: `1fr 380px`; 1024–1279: `1fr 320px`; < 1024: één kolom met de Details-kaart bovenaan.
-- **Details-kaart inklapbaar < 1024**: standaard open op tablet, dicht op mobiel, op desktop altijd open en niet inklapbaar. Inklappen verbergt alleen visueel; alle velden (status, prioriteit, type, categorie, kanaal, aanvrager, inbox, data) blijven gemount zodat hun state/handlers ongemoeid blijven.
-- Tabs scrollen horizontaal op mobiel. De verzendrij (sjabloon + versturen) is sticky onderin de composer op mobiel.
-- Trello-knop: op mobiel alleen icoon (label in `<span>`, blijft als `aria-label` beschikbaar).
-- E-mailthread: één lijst met hairlines; interne notities amber. In-/uitklappen, acties-menu, Trello-actie en verwijderen werken zoals nu.
-- `AgentPresenceBanner`, live regions, `ReplySuggestions`, `TicketNotepad`, `AutomationLogTab`, collaborative editing (Yjs): geen wijziging behalve stijl.
+### 5.4 sm: < 768
+- **Sidebar wordt vaste balk onderin** (`position: fixed; bottom: 0; height: 64px + safe-area`; `flex-direction: row`). Org-switcher (icoon), alle nav-links incl. Admin, `NotificationBell` en gebruikersmenu blijven als iconen. Labels visueel verborgen. Horizontaal scrollbaar als het niet past. `.app-shell__main` krijgt `padding-bottom` gelijk aan de balkhoogte.
+- `.app-shell__skel-sidebar` verborgen (skeleton).
+- Header: padding `0 var(--space-3)`; alle knoppen blijven zichtbaar; icon-group zonder scheidingslijn.
+- Tickets: header-actions wrappen; filters en inbox-tabs horizontaal scrollbaar; `Nieuw ticket` rechts.
+- **Tabel → kaarten** (zelfde `<tr>`/`<td>`): `table`/`tbody` `display: block`, `thead` verborgen, `tr` `display: flex; flex-wrap: wrap` met prioriteitsrand links. Volgorde via `order`: checkbox, #nummer, bijgewerkt (rechts), verwijderen, onderwerp (volle breedte, 2 regels), status, prioriteit, toegewezen (rechts). **Checkbox en verwijderknop blijven zichtbaar.**
+- Paginering stapelt.
+- Ticketdetail: kleinere titel, tabs horizontaal scrollbaar, submit-rij en e-mailheader wrappen.
+- Dashboard: één kolom; activiteit-tijd onder de tekst.
 
-### 4.5 Dashboard
-- Bugfix: `auto-rows` → `grid-auto-rows` (is nu een ongeldige CSS-eigenschap).
-- ≥ 1280: huidige 12-koloms bento. 1024–1279 en 768–1023: `--8` volle breedte, `--4` half, `grid-auto-flow: dense`, geen `row-span`. < 768: één kolom.
-- Mijn Prestaties: grafiek onder KPI's vanaf < 1024.
-- Recharts blijft; alleen kleuren/raster rustiger (via props die nu al bestaan: `stroke`, `fill`).
+## 6. Teststrategie (TDD)
 
-### 4.6 Overige pagina's
-- `_admin.scss:50` gebruikt `top: calc(var(--header-height) + var(--space-6))` voor een sticky element. Door de header-wijziging wordt dat `top: var(--space-6)`.
+Omdat alleen CSS verandert, wordt het gedrag vastgelegd met **CSS-contracttests** op de gecompileerde CSS. Per wijziging eerst de test (rood), dan de SCSS (groen).
 
-## 5. Nieuwe code (de enige logica-toevoegingen)
+**Harnas:** `src/styles/__tests__/cssContract.ts`
+- `sass.compile("src/styles/globals.scss")` → `postcss.parse` (beide al dependencies).
+- `decls(selector, media?)`: alle declaraties voor een selector, optioneel binnen een media query.
+- Testbestanden draaien met `// @vitest-environment node`.
 
-| Onderdeel | Bestand | Verantwoordelijkheid |
-|---|---|---|
-| `MobileNavProvider` + `useMobileNav()` | `src/contexts/MobileNavContext.tsx` | `isOpen`, `open()`, `close()`, `toggle()`. Sluit automatisch bij `pathname`-wijziging en bij `Escape`. |
-| Menu-knop | `Header.tsx` | `<button class="app-header__menu-btn" aria-label="Menu openen" aria-expanded aria-controls="app-sidebar">` roept `open()` aan. |
-| Sidebar-drawer | `Sidebar.tsx` | Krijgt `id="app-sidebar"` en class `sidebar--open` bij `isOpen`. Bestaande inhoud ongewijzigd. |
-| Backdrop | `layout.tsx` | `<div class="sidebar-backdrop" aria-hidden>` sluit bij klik. |
-| `BottomNav` | `src/components/layout/BottomNav.tsx` | Hergebruikt `NAV_LINKS` (verhuist naar `src/components/layout/navLinks.ts`) voor Dashboard, Tickets, Contacten, CRM + "Meer" (opent drawer). Actieve link via dezelfde `match()`. |
-| `CollapsibleCard` | `src/components/tickets/CollapsibleCard.tsx` | Kop + inklapknop (`aria-expanded`, `aria-controls`); `defaultOpen` per breakpoint via `matchMedia`; op ≥ 1024 altijd open. Children blijven altijd gemount (`hidden` op de body). |
-| `useMediaQuery` | `src/hooks/useMediaQuery.ts` | SSR-veilig (`false` op de server), luistert naar `change`. |
+**Contracten (minimaal):**
+- `.app-header` heeft geen `position: fixed`; `.app-shell__banner` geen `margin-top`.
+- `.app-header__search-wrapper` niet `fixed`, `max-width: 640px`; `.app-header__search` `width: 100%`.
+- `.app-shell` `grid-template-columns` bevat `minmax(0, 1fr)`.
+- `.admin-nav` `top` bevat geen `--header-height`.
+- `.dash__grid` heeft `grid-auto-rows`, geen `auto-rows`.
+- Media queries `(max-width: 1279px)`, `(max-width: 1023px)`, `(max-width: 767px)` en `(min-width: 768px) and (max-width: 1023px)` bestaan.
+- Binnen `(max-width: 767px)`: `.sidebar` `position: fixed` en `bottom: 0`; `.ticket-table thead` `display: none`.
+- **Bereikbaarheid:** in geen enkele media query krijgen `.ticket-row__cell--checkbox`, `.ticket-row__cell--actions`, `.sidebar__item`, `.sidebar__user`, `.sidebar__org-switcher`, `.notification-bell`, `.app-header__icon-btn`, `.app-header__avatar`, `.tickets-page__cta`, `.tickets-page__action-btn` `display: none`.
+- **Labels toegankelijk:** `.sidebar__item > span:not(.notification-bell__badge)` krijgt binnen de rail- en sm-query `position: absolute` + `clip`, geen `display: none`.
 
-`NAV_LINKS` verplaatsen is een pure verhuizing: dezelfde array, dezelfde `match()`-functies, `Sidebar` importeert hem.
+**Bewijs dat logica niet veranderd is:** `git diff --stat master -- 'src/**/*.ts' 'src/**/*.tsx'` toont alleen testbestanden.
 
-## 6. Functionaliteit die behouden moet blijven (regressielijst)
+**Na elke taak:** `npm test` (40 bestaande + nieuwe tests groen), `npm run lint`, `npm run build`.
 
-Deze lijst is het contract. Elk item wordt óf door een test gedekt (T), óf handmatig gecontroleerd (H) op 1440 / 1100 / 800 / 390px.
+## 7. Handmatige verificatie (eind)
 
-**App-shell**
-- [ ] Redirect naar `/login` zonder user; skeleton tijdens laden (T)
-- [ ] Organisatie wisselen via org-switcher (H)
-- [ ] Alle nav-links + actieve state, Admin alleen voor admins (T)
-- [ ] `NotificationBell`: teller, popover, markeren als gelezen (H)
-- [ ] Gebruikersmenu: Instellingen, Uitloggen + toast (H)
-- [ ] `NotificationNudge`-banner (H)
-- [ ] GlobalSearch: typen, dropdown, toetsenbord (↑↓ Enter Esc), `⌘K`/`Ctrl+K`, resultaten tickets/contacten/gebruikers (H)
-- [ ] Skip-link "Sla navigatie over" (H)
-
-**Tickets-overzicht**
-- [ ] Inbox-tabs incl. "Mijn tickets" / "Alle tickets" + tellers (H)
-- [ ] Filters: wachtrij-toggle, zoeken, toegewezen, status, prioriteit, opgeslagen weergaven (toepassen/hernoemen/verwijderen/standaard/delen), weergave opslaan (H)
-- [ ] Rij-klik opent ticket; checkbox-klik opent níet (T)
-- [ ] Selecteren, alles selecteren, `BulkActionBar` (status, prioriteit, toewijzen, tags, samenvoegen) (T voor zichtbaarheid/handlers, H voor flow)
-- [ ] Verwijderen met bevestiging (T)
-- [ ] Export, bewerkingsgeschiedenis + ongedaan maken (H)
-- [ ] Nieuw ticket (sheet), paginering (H)
-- [ ] Realtime updates via Echo (H)
-- [ ] Ongelezen-markering (T)
-
-**Ticketdetail**
-- [ ] Terug-knop (incl. fix uit 531f9bf: terug na openen via e-mail) (H)
-- [ ] Trello-modal (H)
-- [ ] Tabs: thread / notitieblok / automatisering (H)
-- [ ] E-mailthread in-/uitklappen, acties, verwijderen (H)
-- [ ] Antwoord + interne notitie, sjablonen, handtekening, versturen, AI-suggesties, collaborative editing (H)
-- [ ] Alle Details-velden wijzigen + AI-badges (H); velden blijven gemount bij inklappen (T)
-- [ ] Toewijzen (incl. toast uit 6f7da95), tags (H)
-- [ ] Presence-banner en live regions (H)
-
-**Dashboard**
-- [ ] Alle kaarten, grafieken, "Alle bekijken", "Agents beheren" (H)
-
-## 7. TDD-strategie
-
-Volgorde per taak: **eerst een falende test (rood), dan minimale code (groen), dan refactor.** Geen productiecode zonder voorafgaande falende test, behalve pure stijlwijzigingen die onder de CSS-contracttests vallen.
-
-### 7.1 Karakteriseringstests (vóór elke wijziging)
-Leggen het huidige gedrag vast, zodat een regressie direct faalt. Deze moeten groen zijn op de huidige code:
-- `Sidebar`: rendert alle `NAV_LINKS`, actieve class op basis van `pathname`, Admin-link alleen bij `isAdmin`.
-- `Header`: rendert zoekveld, bel, app-menu, avatar.
-- `TicketList`: rendert checkbox en verwijderknop per rij; rij-klik roept `onSelect` aan; checkbox-klik niet; `onDelete` wordt aangeroepen; `ticket-row--unread` bij `!is_read`; lege states (gefilterd / mijn wachtrij / leeg).
-
-Mocks volgens bestaand patroon (`vi.mock`, zie `DealCard.test.tsx`): `next/navigation`, `AuthContext`, `OrganizationContext`.
-
-### 7.2 Gedragstests voor nieuwe code
-- `useMediaQuery`: geeft de match terug en reageert op `change`.
-- `MobileNavProvider`: open/close/toggle; sluit bij `pathname`-wijziging; sluit bij `Escape`.
-- `Header`: menu-knop heeft `aria-expanded` en opent de drawer.
-- `Sidebar`: krijgt `sidebar--open` en `id="app-sidebar"`.
-- `BottomNav`: rendert links, actieve state via `match()`, "Meer" opent de drawer.
-- `CollapsibleCard`: toggle, `aria-expanded`, children blijven gemount, op desktop niet inklapbaar.
-
-### 7.3 CSS-contracttests
-jsdom rendert geen layout, dus de belangrijkste CSS-afspraken worden getest op de gecompileerde CSS (`sass.compile` + `postcss.parse`, beide al dependencies):
-- `.app-header` heeft geen `position: fixed`.
-- `.app-shell__banner` heeft geen `margin-top: var(--header-height)`.
-- Er bestaan media queries voor 767px, 1023px en 1279px.
-- Binnen `max-width: 767px` wordt `.ticket-row__cell--checkbox` en `.ticket-row__cell--actions` **niet** verborgen.
-- `.dash__grid` gebruikt `grid-auto-rows`, niet `auto-rows`.
-- `_admin.scss` sticky `top` gebruikt geen `--header-height` meer.
-
-### 7.4 Verificatie na elke taak
-`npm test` (alle 40 bestaande + nieuwe tests groen), `npm run lint`, `npm run build`. Aan het eind: `npm run test:a11y` en de handmatige regressielijst (§6) op vier breedtes.
+In de echte app op 1440 / 1100 / 800 / 390px:
+- Org wisselen, gebruikersmenu (instellingen, uitloggen), meldingen-popover: openen correct, ook vanuit de balk onderin (dropdowns moeten naar boven uitklappen).
+- GlobalSearch: typen, dropdown, toetsenbord, `⌘K`.
+- Tickets: inbox-tabs, alle filters, opgeslagen weergaven, rij openen, checkbox (opent niet), bulkacties, samenvoegen, verwijderen, export, geschiedenis, nieuw ticket, paginering.
+- Ticketdetail: terug, Trello, tabs, thread in-/uitklappen en acties, antwoord/notitie, sjabloon, versturen, alle Details-velden, medewerkers, tags.
+- Dashboard: alle kaarten en grafieken, "Alle bekijken".
+- Overige pagina's (Contacten, CRM, Admin, Integraties, Instellingen): geen overlap met de header of de balk onderin; admin-nav sticky op juiste hoogte.
+- `npm run test:a11y`.
 
 ## 8. Risico's
 
 | Risico | Mitigatie |
 |---|---|
-| Header uit `fixed` verschuift elementen die op `--header-height` rekenen | Alle gebruikers gevonden (`_layout.scss`, `_header.scss`, `_admin.scss`); contracttest |
-| Portals (dropdown/popover/select/dialog/sheet) afgesneden door `overflow: hidden` op het paneel | Base UI rendert portals naar `body`; handmatig controleren |
-| Overige pagina's (CRM-pipeline, contacten-tabel, admin) lopen over op smalle schermen | `minmax(0, 1fr)` op de shell; handmatige controle; eigen refresh volgt later |
-| `matchMedia` in SSR / tests | `useMediaQuery` SSR-veilig; in tests gemockt |
-| Body-scroll achter open drawer op iOS | `overflow: hidden` op `.app-shell__content` zolang drawer open is |
-
-## 9. Volgorde van uitvoering (globaal; het plan detailleert)
-1. Karakteriseringstests (groen op huidige code).
-2. Breakpoint-mixins + tokens + CSS-contracttest-harnas.
-3. App-shell: header in de flow, zoekbalk, grid-fix, admin-sticky.
-4. `useMediaQuery`, `MobileNavProvider`, menu-knop, drawer, backdrop, `BottomNav`.
-5. Refresh app-shell (sidebar, header).
-6. Tickets-overzicht: refresh + responsive (tabel → kaarten).
-7. Ticketdetail: refresh + responsive + `CollapsibleCard`.
-8. Dashboard: bugfix + refresh + responsive.
-9. Volledige verificatie (§7.4) en handmatige regressielijst (§6).
+| Dropdowns vanuit de balk onderin (gebruikersmenu `side="right"`, org `side="bottom"`) vallen buiten beeld | Base UI positioneert met collision-detectie; handmatig controleren. Als het niet omklapt, is een CSS-oplossing niet mogelijk en melden we dat vóór we iets aan `.tsx` doen. |
+| Overige pagina's lopen over op smalle schermen | `minmax(0, 1fr)` op de shell; buiten scope maar handmatig gecontroleerd |
+| Fixed balk onderin overlapt content | `padding-bottom` op `.app-shell__main` |
+| Ticketdetail "Details" niet inklapbaar op mobiel | Bewuste keuze (CSS-only); staat onder de thread |
