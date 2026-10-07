@@ -23,6 +23,7 @@ import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
 import type { PresenceChannel } from "laravel-echo";
 import type { TicketNotepadEntry, EmailTemplate } from "@/api/types";
 import { getProfiles } from "@/api/profiles";
+import { useMentionableUsers } from "@/hooks/useMentionableUsers";
 import {
   getTicket,
   updateTicket,
@@ -193,6 +194,7 @@ export default function TicketDetailPage({
     queryKey: ["profiles"],
     queryFn: getProfiles,
   });
+  const { data: mentionableUsers = [] } = useMentionableUsers();
 
   const timelineItems = useMemo(
     () => buildTimeline({ messages, notes: notepadEntries, activity }),
@@ -847,9 +849,11 @@ export default function TicketDetailPage({
                     <RichTextEditor
                       content={noteBody}
                       onChange={handleNoteChange}
-                      placeholder="Typ je interne notitie..."
+                      placeholder="Typ je interne notitie... (@ om een collega te vermelden)"
                       ydoc={noteCollab?.ydoc}
                       awareness={noteCollab?.awareness}
+                      mentionUsers={mentionableUsers}
+                      currentUserId={user?.id}
                     />
                     <div className="ticket-detail__submit-row">
                       <Button
