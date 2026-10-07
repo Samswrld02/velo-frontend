@@ -119,6 +119,13 @@ describe("TicketTimeline", () => {
     expect(container.querySelector("#timeline-item-m0")?.nextElementSibling).toHaveClass("ticket-timeline__collapsed");
     fireEvent.click(expand);
     expect(container.querySelectorAll(".ticket-timeline__item")).toHaveLength(12);
+
+    // Weer inklappen kan ook, de knop staat op dezelfde plek.
+    const collapse = screen.getByRole("button", { name: "Eerdere items verbergen" });
+    expect(container.querySelector("#timeline-item-m0")?.nextElementSibling).toHaveClass("ticket-timeline__collapsed");
+    fireEvent.click(collapse);
+    expect(container.querySelectorAll(".ticket-timeline__item")).toHaveLength(6);
+    expect(screen.getByRole("button", { name: "6 eerdere items tonen" })).toBeInTheDocument();
     unmount();
 
     const linked = render(
@@ -126,5 +133,6 @@ describe("TicketTimeline", () => {
     );
     expect(linked.container.querySelectorAll(".ticket-timeline__item")).toHaveLength(12);
     expect(within(linked.container).queryByRole("button", { name: /eerdere items tonen/ })).toBeNull();
+    expect(within(linked.container).queryByRole("button", { name: "Eerdere items verbergen" })).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { AtSign, ChevronDown, Lock, Mail, Reply, StickyNote } from "lucide-react";
+import { AtSign, ChevronDown, ChevronUp, Lock, Mail, Reply, StickyNote } from "lucide-react";
 import { EmailThreadMessage } from "@/components/tickets/EmailThreadMessage";
 import { TimelineEvent } from "@/components/tickets/TimelineEvent";
 import { TimelineNotepadNote } from "@/components/tickets/TimelineNotepadNote";
@@ -78,7 +78,9 @@ export function TicketTimeline({
   const highlightedIndex = filtered.findIndex((item) => item.id === highlightedId);
   const hiddenCount = filtered.length - 1 - VISIBLE_AT_END;
   const highlightIsHidden = highlightedIndex > 0 && highlightedIndex < filtered.length - VISIBLE_AT_END;
-  const collapsed = !expanded && filtered.length > COLLAPSE_THRESHOLD && !highlightIsHidden;
+  // Inklappen kan alleen als de lijst lang genoeg is en het gelinkte item dan niet verdwijnt.
+  const collapsible = filtered.length > COLLAPSE_THRESHOLD && !highlightIsHidden;
+  const collapsed = collapsible && !expanded;
 
   const visible = useMemo(
     () => (collapsed ? [filtered[0], ...filtered.slice(-VISIBLE_AT_END)] : filtered),
@@ -141,11 +143,16 @@ export function TicketTimeline({
                     onDeleteMessage={onDeleteMessage}
                   />
                 </li>
-                {collapsed && item === visible[0] && (
+                {collapsible && item === visible[0] && (
                   <li className="ticket-timeline__collapsed">
-                    <button type="button" className="email-thread__expand-btn" onClick={() => setExpanded(true)}>
-                      <ChevronDown className="icon icon--sm" />
-                      {`${hiddenCount} eerdere items tonen`}
+                    <button
+                      type="button"
+                      className="email-thread__expand-btn"
+                      aria-expanded={!collapsed}
+                      onClick={() => setExpanded(collapsed)}
+                    >
+                      {collapsed ? <ChevronDown className="icon icon--sm" /> : <ChevronUp className="icon icon--sm" />}
+                      {collapsed ? `${hiddenCount} eerdere items tonen` : "Eerdere items verbergen"}
                     </button>
                   </li>
                 )}
