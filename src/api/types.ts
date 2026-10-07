@@ -175,6 +175,7 @@ export interface Notification {
   id: string;
   type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning" | "sla_first_response_breached" | "deal_rot" | "ticket_mention";
   ticket_id: string | null;
+  ticket_notepad_entry_id: string | null;
   inbox_id: string | null;
   crm_deal_id: string | null;
   user_id: string | null;
@@ -191,6 +192,9 @@ export interface MentionBroadcastPayload {
   ticket_number: number | null;
   subject: string | null;
   mentioned_by: string;
+  entry_id: string;
+  /** Leesbare preview van de notitie, met @Naam in plaats van het opslagformaat. */
+  preview: string;
 }
 
 export interface EmailTemplate {

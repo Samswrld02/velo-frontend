@@ -71,3 +71,26 @@
   color: var(--color-primary);
   font-weight: var(--font-weight-medium);
 }
+
+// Notitie waar een mention-link naartoe wijst: kort oplichten.
+.notepad-entry--highlighted {
+  animation: notepad-entry-highlight 2.4s var(--ease-out);
+}
+
+@keyframes notepad-entry-highlight {
+  0%,
+  40% {
+    box-shadow: 0 0 0 2px var(--color-primary), var(--shadow-glow);
+  }
+
+  100% {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notepad-entry--highlighted {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--color-primary);
+  }
+}

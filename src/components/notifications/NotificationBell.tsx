@@ -17,6 +17,7 @@ import {
 } from "@/api/notifications";
 import type { NotificationsResponse } from "@/api/notifications";
 import type { MentionBroadcastPayload, Notification } from "@/api/types";
+import { notepadEntryHref } from "@/lib/mentions";
 import {
   Popover,
   PopoverTrigger,
@@ -107,10 +108,11 @@ export function NotificationBell({ className }: { className?: string }) {
           ? `${payload.mentioned_by} heeft je vermeld in ticket #${payload.ticket_number}`
           : `${payload.mentioned_by} heeft je vermeld in een ticket`,
         {
-          description: payload.subject ?? undefined,
+          description: payload.preview || payload.subject || undefined,
           action: {
-            label: "Openen",
-            onClick: () => router.push(`/tickets/${payload.ticket_id}`),
+            label: "Bekijk notitie",
+            onClick: () =>
+              router.push(notepadEntryHref(payload.ticket_id, payload.entry_id)),
           },
         },
       );
@@ -240,6 +242,14 @@ export function NotificationBell({ className }: { className?: string }) {
       }
       if (notification.type === "deal_rot") {
         router.push("/crm");
+      } else if (
+        notification.type === "ticket_mention" &&
+        notification.ticket_id &&
+        notification.ticket_notepad_entry_id
+      ) {
+        router.push(
+          notepadEntryHref(notification.ticket_id, notification.ticket_notepad_entry_id),
+        );
       } else if (notification.ticket_id) {
         router.push(`/tickets/${notification.ticket_id}`);
       }

@@ -7,6 +7,7 @@ import {
   deserializeMentions,
   extractMentionIds,
   parseMentions,
+  notepadEntryHref,
   type MentionableUser,
 } from "../mentions";
 
@@ -113,5 +114,11 @@ describe("parseMentions", () => {
       { type: "mention", name: "Jan Jansen", id: "u1" },
       { type: "text", text: "!" },
     ]);
+  });
+});
+
+describe("notepadEntryHref", () => {
+  it("linkt naar het notitieblok met de juiste notitie", () => {
+    expect(notepadEntryHref("t1", "e1")).toBe("/tickets/t1?tab=notepad&entry=e1");
   });
 });

@@ -138,3 +138,8 @@ export function parseMentions(stored: string): MentionSegment[] {
   }
   return segments;
 }
+
+/** Link die het Notitieblok opent en direct naar de genoemde notitie springt. */
+export function notepadEntryHref(ticketId: string, entryId: string): string {
+  return `/tickets/${ticketId}?tab=notepad&entry=${entryId}`;
+}

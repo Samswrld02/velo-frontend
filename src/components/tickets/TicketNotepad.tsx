@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef, type ChangeEvent, type KeyboardEvent } from "react";
+import { useState, useCallback, useEffect, useRef, type ChangeEvent, type KeyboardEvent } from "react";
 import {
   DndContext,
   closestCenter,
@@ -57,6 +57,8 @@ interface TicketNotepadProps {
   onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
   onDelete: (entryId: string) => void;
   onReorder: (entryIds: string[]) => void;
+  /** Notitie waar een mention-link naartoe wijst: wordt in beeld gescrold en kort opgelicht. */
+  highlightedEntryId?: string;
 }
 
 function NotepadEntryIcon({
@@ -104,11 +106,12 @@ function MentionContent({ content }: { content: string }) {
 
 interface SortableEntryProps {
   entry: TicketNotepadEntry;
+  isHighlighted: boolean;
   onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
   onDelete: (entryId: string) => void;
 }
 
-function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
+function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEntryProps) {
   const isText = entry.entry_type === "text";
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(() => toEditableState(entry).text);
@@ -129,6 +132,13 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
     transform: CSS.Transform.toString(transform),
     transition,
   };
+
+  useEffect(() => {
+    if (!isHighlighted) return;
+    document
+      .getElementById(`notepad-entry-${entry.id}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [isHighlighted, entry.id]);
 
   const resetToSaved = useCallback(() => {
     const saved = toEditableState(entry);
@@ -188,10 +198,12 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
   return (
     <div
       ref={setNodeRef}
+      id={`notepad-entry-${entry.id}`}
       style={style}
       className={cn(
         "notepad-entry",
         isDragging && "notepad-entry--dragging",
+        isHighlighted && "notepad-entry--highlighted",
         `notepad-entry--${entry.entry_type}`,
       )}
     >
@@ -314,6 +326,7 @@ export function TicketNotepad({
   onUpdate,
   onDelete,
   onReorder,
+  highlightedEntryId,
 }: TicketNotepadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -391,6 +404,7 @@ export function TicketNotepad({
                 <SortableEntry
                   key={entry.id}
                   entry={entry}
+                  isHighlighted={entry.id === highlightedEntryId}
                   onUpdate={onUpdate}
                   onDelete={onDelete}
                 />
