@@ -16,7 +16,7 @@ import {
   deleteNotification,
 } from "@/api/notifications";
 import type { NotificationsResponse } from "@/api/notifications";
-import type { Notification } from "@/api/types";
+import type { MentionBroadcastPayload, Notification } from "@/api/types";
 import {
   Popover,
   PopoverTrigger,
@@ -99,9 +99,28 @@ export function NotificationBell({ className }: { className?: string }) {
         },
       );
     }
+    function handleMentioned(payload: MentionBroadcastPayload) {
+      queryClient.invalidateQueries({ queryKey: ["notifications", orgId] });
+
+      toast.info(
+        payload.ticket_number
+          ? `${payload.mentioned_by} heeft je vermeld in ticket #${payload.ticket_number}`
+          : `${payload.mentioned_by} heeft je vermeld in een ticket`,
+        {
+          description: payload.subject ?? undefined,
+          action: {
+            label: "Openen",
+            onClick: () => router.push(`/tickets/${payload.ticket_id}`),
+          },
+        },
+      );
+    }
+
     channel.listen(".AssignedTicket", handleAssigned);
+    channel.listen(".MentionedInNote", handleMentioned);
     return () => {
       channel.stopListening(".AssignedTicket", handleAssigned);
+      channel.stopListening(".MentionedInNote", handleMentioned);
     };
   }, [user?.id, orgId, queryClient, router]);
 

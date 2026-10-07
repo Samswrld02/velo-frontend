@@ -185,6 +185,14 @@ export interface Notification {
   created_at: string;
 }
 
+/** Realtime payload van het MentionedInNote-event op het private user-channel. */
+export interface MentionBroadcastPayload {
+  ticket_id: string;
+  ticket_number: number | null;
+  subject: string | null;
+  mentioned_by: string;
+}
+
 export interface EmailTemplate {
   id: string;
   name: string;
