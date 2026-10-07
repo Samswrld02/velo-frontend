@@ -356,6 +356,12 @@ export function NotificationBell({ className }: { className?: string }) {
                       {notification.subject}
                     </p>
                   )}
+                  {notification.type === "ticket_mention" &&
+                    notification.preview && (
+                      <p className="notification-item__preview">
+                        {notification.preview}
+                      </p>
+                    )}
                   {notification.customer_name && (
                     <p className="notification-item__customer">
                       {notification.type === "ticket_mention"

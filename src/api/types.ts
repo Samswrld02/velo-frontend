@@ -181,6 +181,8 @@ export interface Notification {
   user_id: string | null;
   customer_name: string | null;
   subject: string | null;
+  /** Bij ticket_mention: de notitietekst op het moment van vermelden. */
+  preview: string | null;
   ticket_number: number | null;
   is_read: boolean;
   created_at: string;
