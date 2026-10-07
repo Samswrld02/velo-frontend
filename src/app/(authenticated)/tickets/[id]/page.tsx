@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useCallback, useEffect, useRef, useId } from "react";
+import { use, useState, useCallback, useEffect, useMemo, useRef, useId } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
@@ -22,10 +22,12 @@ import { useOrganization } from "@/contexts/OrganizationContext";
 import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
 import type { PresenceChannel } from "laravel-echo";
 import type { TicketNotepadEntry, EmailTemplate } from "@/api/types";
+import { getProfiles } from "@/api/profiles";
 import {
   getTicket,
   updateTicket,
   getTicketNotepadEntries,
+  getTicketActivity,
   createNotepadEntry,
   updateNotepadEntry,
   deleteNotepadEntry,
@@ -62,7 +64,8 @@ import {
 import { StatusBadge } from "@/components/tickets/StatusBadge";
 import { PriorityBadge } from "@/components/tickets/PriorityBadge";
 import { SlaDeadlineBadge } from "@/components/tickets/SlaDeadlineBadge";
-import { EmailThread } from "@/components/tickets/EmailThread";
+import { TicketTimeline } from "@/components/tickets/TicketTimeline";
+import { buildTimeline, parseTicketLink } from "@/lib/timeline";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 import type { RichTextEditorHandle } from "@/components/tickets/RichTextEditor";
 import { ReplySuggestions } from "@/components/tickets/ReplySuggestions";
@@ -98,11 +101,11 @@ export default function TicketDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string; entry?: string }>;
+  searchParams: Promise<{ tab?: string; entry?: string; message?: string }>;
 }) {
   const { id } = use(params);
-  // Deep link vanuit een @-mention: ?tab=notepad&entry={entryId}
-  const { tab: tabParam, entry: linkedEntryId } = use(searchParams);
+  // Deep link vanuit een melding: ?tab=timeline&entry={id} of &message={id}
+  const link = parseTicketLink(use(searchParams));
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -111,14 +114,20 @@ export default function TicketDetailPage({
   const [replyBody, setReplyBody] = useState("");
   const [noteBody, setNoteBody] = useState("");
   const [composerTab, setComposerTab] = useState<string>("reply");
-  const [mainTab, setMainTab] = useState<string>(
-    tabParam === "notepad" ? "notepad" : "thread",
+  const [mainTab, setMainTab] = useState<string>(link.tab);
+  const [timelineHighlightId, setTimelineHighlightId] = useState(
+    link.tab === "timeline" ? link.highlightedId : undefined,
   );
-  const [lastLinkedEntryId, setLastLinkedEntryId] = useState(linkedEntryId);
-  // Nieuwe mention-link terwijl dit ticket al open is: opnieuw naar het notitieblok.
-  if (linkedEntryId !== lastLinkedEntryId) {
-    setLastLinkedEntryId(linkedEntryId);
-    if (tabParam === "notepad") setMainTab("notepad");
+  const [notepadHighlightId, setNotepadHighlightId] = useState(
+    link.tab === "notepad" ? link.highlightedId : undefined,
+  );
+  const [lastLink, setLastLink] = useState(link);
+  // Nieuwe link terwijl dit ticket al open is (bijv. tweede melding): opnieuw naar het juiste item.
+  if (link.tab !== lastLink.tab || link.highlightedId !== lastLink.highlightedId) {
+    setLastLink(link);
+    setMainTab(link.tab);
+    if (link.tab === "timeline") setTimelineHighlightId(link.highlightedId);
+    if (link.tab === "notepad") setNotepadHighlightId(link.highlightedId);
   }
   const [trelloOpen, setTrelloOpen] = useState(false);
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
@@ -175,6 +184,25 @@ export default function TicketDetailPage({
     queryFn: () => getTicketNotepadEntries(id),
   });
 
+  const { data: activity = [] } = useQuery({
+    queryKey: ["ticket-activity", id],
+    queryFn: () => getTicketActivity(id),
+  });
+
+  const { data: profiles = [] } = useQuery({
+    queryKey: ["profiles"],
+    queryFn: getProfiles,
+  });
+
+  const timelineItems = useMemo(
+    () => buildTimeline({ messages, notes: notepadEntries, activity }),
+    [messages, notepadEntries, activity],
+  );
+  const authorNames = useMemo(
+    () => Object.fromEntries(profiles.map((profile) => [profile.id, profile.name])),
+    [profiles],
+  );
+
   const { data: assignees = [] } = useQuery({
     queryKey: ["ticket-assignees", id],
     queryFn: () => getTicketAssignees(id),
@@ -206,6 +234,7 @@ export default function TicketDetailPage({
     function handleMessageCreated() {
       queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
+      queryClient.invalidateQueries({ queryKey: ["ticket-activity", id] });
       if (justSentRef.current) {
         justSentRef.current = false;
         if (justSentTimeoutRef.current) {
@@ -258,6 +287,7 @@ export default function TicketDetailPage({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["ticket-activity", id] });
     },
     onError: () => {
       toast.error("Kon ticket niet bijwerken");
@@ -316,6 +346,7 @@ export default function TicketDetailPage({
     mutationFn: (userId: string) => addTicketAssignee(id, userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] });
+      queryClient.invalidateQueries({ queryKey: ["ticket-activity", id] });
       announcePolite("Medewerker toegevoegd aan ticket");
     },
     onError: () => {
@@ -327,6 +358,7 @@ export default function TicketDetailPage({
     mutationFn: (assigneeId: string) => removeTicketAssignee(id, assigneeId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] });
+      queryClient.invalidateQueries({ queryKey: ["ticket-activity", id] });
       announcePolite("Medewerker verwijderd van ticket");
     },
     onError: () => {
@@ -615,6 +647,10 @@ export default function TicketDetailPage({
   const handleMainTabChange = useCallback((value: string | null) => {
     if (value) setMainTab(value);
   }, []);
+  const handleOpenInNotepad = useCallback((entryId: string) => {
+    setNotepadHighlightId(entryId);
+    setMainTab("notepad");
+  }, []);
 
   if (isLoadingTicket) {
     return (
@@ -691,22 +727,22 @@ export default function TicketDetailPage({
         <div className="ticket-detail__main">
           <Tabs value={mainTab} onValueChange={handleMainTabChange}>
             <TabsList variant="line">
-              <TabsTrigger value="thread">E-mailthread</TabsTrigger>
+              <TabsTrigger value="timeline">Tijdlijn</TabsTrigger>
               <TabsTrigger value="notepad">Notitieblok</TabsTrigger>
               <TabsTrigger value="automation">Automatisering</TabsTrigger>
             </TabsList>
 
             <TabsContent
-              value="thread"
+              value="timeline"
               className="stack stack--gap-4 ticket-detail__tab-panel"
             >
               {/* Email Thread */}
               <div className="ticket-detail__card">
                 <div className="ticket-detail__card-header">
                   <Mail className="ticket-detail__card-header-icon" />
-                  <h2 className="ticket-detail__card-heading">Berichten</h2>
+                  <h2 className="ticket-detail__card-heading">Tijdlijn</h2>
                   <span className="ticket-detail__card-header-count">
-                    ({messages.length})
+                    ({timelineItems.length})
                   </span>
                 </div>
                 {isLoadingMessages ? (
@@ -715,8 +751,11 @@ export default function TicketDetailPage({
                     <Skeleton className="ticket-detail__skel-message" />
                   </div>
                 ) : (
-                  <EmailThread
-                    messages={messages}
+                  <TicketTimeline
+                    items={timelineItems}
+                    authorNames={authorNames}
+                    highlightedId={timelineHighlightId}
+                    onOpenInNotepad={handleOpenInNotepad}
                     onTrelloClick={handleTrelloClick}
                     onDeleteMessage={handleDeleteMessage}
                   />
@@ -839,7 +878,7 @@ export default function TicketDetailPage({
                 </h3>
                 <TicketNotepad
                   entries={notepadEntries}
-                  highlightedEntryId={linkedEntryId}
+                  highlightedEntryId={notepadHighlightId}
                   onAdd={handleNotepadAdd}
                   onUpdate={handleNotepadUpdate}
                   onDelete={handleNotepadDelete}
