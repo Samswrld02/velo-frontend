@@ -1,0 +1,73 @@
+@use "../mixins" as *;
+
+// =============================================================================
+// Mention — @-collega's in kladblok-notities
+// =============================================================================
+
+.mention-textarea {
+  position: relative;
+  width: 100%;
+
+  &__dropdown {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    left: 0;
+    z-index: var(--z-dropdown);
+    width: min(320px, 100%);
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    border-radius: var(--radius-lg);
+    background: var(--color-popover);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    color: var(--color-popover-foreground);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--text-sm);
+    animation: popover-in var(--duration-fast) var(--ease-out);
+  }
+
+  &__option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    padding: var(--space-1) var(--space-1-5);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+    @include transition-fast(background-color);
+
+    &--active {
+      background: var(--color-accent);
+      color: var(--color-accent-foreground);
+    }
+  }
+
+  &__option-name {
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__option-email {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  &__status {
+    padding: var(--space-1-5);
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+}
+
+.notepad-entry__mention {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-bg);
+  border: 1px solid var(--color-primary-border);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
