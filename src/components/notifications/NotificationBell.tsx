@@ -16,7 +16,8 @@ import {
   deleteNotification,
 } from "@/api/notifications";
 import type { NotificationsResponse } from "@/api/notifications";
-import type { Notification } from "@/api/types";
+import type { MentionBroadcastPayload, Notification } from "@/api/types";
+import { notepadEntryHref } from "@/lib/mentions";
 import {
   Popover,
   PopoverTrigger,
@@ -34,6 +35,7 @@ const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   sla_warning: "SLA dreigt te verlopen",
   sla_first_response_breached: "Eerste reactie SLA geschonden",
   deal_rot: "Deal koelt af",
+  ticket_mention: "Je bent vermeld",
 };
 
 export function NotificationBell({ className }: { className?: string }) {
@@ -98,9 +100,29 @@ export function NotificationBell({ className }: { className?: string }) {
         },
       );
     }
+    function handleMentioned(payload: MentionBroadcastPayload) {
+      queryClient.invalidateQueries({ queryKey: ["notifications", orgId] });
+
+      toast.info(
+        payload.ticket_number
+          ? `${payload.mentioned_by} heeft je vermeld in ticket #${payload.ticket_number}`
+          : `${payload.mentioned_by} heeft je vermeld in een ticket`,
+        {
+          description: payload.preview || payload.subject || undefined,
+          action: {
+            label: "Bekijk notitie",
+            onClick: () =>
+              router.push(notepadEntryHref(payload.ticket_id, payload.entry_id)),
+          },
+        },
+      );
+    }
+
     channel.listen(".AssignedTicket", handleAssigned);
+    channel.listen(".MentionedInNote", handleMentioned);
     return () => {
       channel.stopListening(".AssignedTicket", handleAssigned);
+      channel.stopListening(".MentionedInNote", handleMentioned);
     };
   }, [user?.id, orgId, queryClient, router]);
 
@@ -220,6 +242,14 @@ export function NotificationBell({ className }: { className?: string }) {
       }
       if (notification.type === "deal_rot") {
         router.push("/crm");
+      } else if (
+        notification.type === "ticket_mention" &&
+        notification.ticket_id &&
+        notification.ticket_notepad_entry_id
+      ) {
+        router.push(
+          notepadEntryHref(notification.ticket_id, notification.ticket_notepad_entry_id),
+        );
       } else if (notification.ticket_id) {
         router.push(`/tickets/${notification.ticket_id}`);
       }
@@ -326,9 +356,17 @@ export function NotificationBell({ className }: { className?: string }) {
                       {notification.subject}
                     </p>
                   )}
+                  {notification.type === "ticket_mention" &&
+                    notification.preview && (
+                      <p className="notification-item__preview">
+                        {notification.preview}
+                      </p>
+                    )}
                   {notification.customer_name && (
                     <p className="notification-item__customer">
-                      {notification.customer_name}
+                      {notification.type === "ticket_mention"
+                        ? `Door ${notification.customer_name}`
+                        : notification.customer_name}
                     </p>
                   )}
                   <p className="notification-item__time">

@@ -95,10 +95,14 @@ function TrelloIcon({ className }: { className?: string }) {
 
 export default function TicketDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string; entry?: string }>;
 }) {
   const { id } = use(params);
+  // Deep link vanuit een @-mention: ?tab=notepad&entry={entryId}
+  const { tab: tabParam, entry: linkedEntryId } = use(searchParams);
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -107,7 +111,15 @@ export default function TicketDetailPage({
   const [replyBody, setReplyBody] = useState("");
   const [noteBody, setNoteBody] = useState("");
   const [composerTab, setComposerTab] = useState<string>("reply");
-  const [mainTab, setMainTab] = useState<string>("thread");
+  const [mainTab, setMainTab] = useState<string>(
+    tabParam === "notepad" ? "notepad" : "thread",
+  );
+  const [lastLinkedEntryId, setLastLinkedEntryId] = useState(linkedEntryId);
+  // Nieuwe mention-link terwijl dit ticket al open is: opnieuw naar het notitieblok.
+  if (linkedEntryId !== lastLinkedEntryId) {
+    setLastLinkedEntryId(linkedEntryId);
+    if (tabParam === "notepad") setMainTab("notepad");
+  }
   const [trelloOpen, setTrelloOpen] = useState(false);
   const [trelloMessageId, setTrelloMessageId] = useState<string | undefined>();
   const [viewingAgents, setViewingAgents] = useState<PresenceUser[]>([]);
@@ -827,6 +839,7 @@ export default function TicketDetailPage({
                 </h3>
                 <TicketNotepad
                   entries={notepadEntries}
+                  highlightedEntryId={linkedEntryId}
                   onAdd={handleNotepadAdd}
                   onUpdate={handleNotepadUpdate}
                   onDelete={handleNotepadDelete}
