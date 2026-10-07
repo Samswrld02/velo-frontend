@@ -30,6 +30,13 @@ import {
 } from "lucide-react";
 import type { TicketNotepadEntry } from "@/api/types";
 import { Button } from "@/components/ui/button";
+import { MentionTextarea } from "@/components/tickets/MentionTextarea";
+import {
+  deserializeMentions,
+  parseMentions,
+  serializeMentions,
+  type MentionableUser,
+} from "@/lib/mentions";
 import { cn } from "@/lib/utils";
 
 const SUPPORTED_LANGUAGES = [
@@ -69,6 +76,32 @@ function NotepadEntryIcon({
   }
 }
 
+/** Opgeslagen content → wat de gebruiker in de textarea ziet (mentions alleen bij tekst). */
+function toEditableState(entry: TicketNotepadEntry): {
+  text: string;
+  mentions: MentionableUser[];
+} {
+  const content = entry.content ?? "";
+  if (entry.entry_type !== "text") return { text: content, mentions: [] };
+  return deserializeMentions(content);
+}
+
+function MentionContent({ content }: { content: string }) {
+  return (
+    <>
+      {parseMentions(content).map((segment, index) =>
+        segment.type === "mention" ? (
+          <span key={index} className="notepad-entry__mention" data-user-id={segment.id}>
+            @{segment.name}
+          </span>
+        ) : (
+          <span key={index}>{segment.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 interface SortableEntryProps {
   entry: TicketNotepadEntry;
   onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
@@ -76,8 +109,12 @@ interface SortableEntryProps {
 }
 
 function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
+  const isText = entry.entry_type === "text";
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(entry.content ?? "");
+  const [value, setValue] = useState(() => toEditableState(entry).text);
+  const [mentions, setMentions] = useState<MentionableUser[]>(
+    () => toEditableState(entry).mentions,
+  );
 
   const {
     attributes,
@@ -93,12 +130,25 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
     transition,
   };
 
+  const resetToSaved = useCallback(() => {
+    const saved = toEditableState(entry);
+    setValue(saved.text);
+    setMentions(saved.mentions);
+  }, [entry]);
+
   const handleBlur = useCallback(() => {
     setEditing(false);
-    if (value !== (entry.content ?? "")) {
-      onUpdate(entry.id, { content: value });
+    const content = isText ? serializeMentions(value, mentions) : value;
+    if (content !== (entry.content ?? "")) {
+      onUpdate(entry.id, { content });
     }
-  }, [value, entry.id, entry.content, onUpdate]);
+  }, [isText, value, mentions, entry.id, entry.content, onUpdate]);
+
+  const handleMention = useCallback((user: MentionableUser) => {
+    setMentions((current) =>
+      current.some((m) => m.id === user.id) ? current : [...current, user],
+    );
+  }, []);
 
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -109,9 +159,10 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
 
   const handleStartEditing = useCallback(() => {
     if (entry.entry_type === "text" || entry.entry_type === "code") {
+      resetToSaved();
       setEditing(true);
     }
-  }, [entry.entry_type]);
+  }, [entry.entry_type, resetToSaved]);
 
   const handleDelete = useCallback(() => {
     onDelete(entry.id);
@@ -121,10 +172,10 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
     (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setEditing(false);
-        setValue(entry.content ?? "");
+        resetToSaved();
       }
     },
-    [entry.content],
+    [resetToSaved],
   );
 
   const handleLanguageChange = useCallback(
@@ -174,7 +225,19 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
           )}
         </div>
 
-        {editing ? (
+        {editing && isText ? (
+          <MentionTextarea
+            value={value}
+            onChange={setValue}
+            onMention={handleMention}
+            onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
+            autoFocus
+            aria-label="Notitie bewerken, typ @ om een collega te vermelden"
+            className="notepad-entry__textarea"
+            rows={Math.max(3, (value.match(/\n/g) ?? []).length + 1)}
+          />
+        ) : editing ? (
           <textarea
             value={value}
             onChange={handleChange}
@@ -198,7 +261,11 @@ function SortableEntry({ entry, onUpdate, onDelete }: SortableEntryProps) {
                   !entry.content && "notepad-entry__display--empty",
                 )}
               >
-                {entry.content || "Klik om te bewerken..."}
+                {!entry.content
+                  ? "Klik om te bewerken..."
+                  : isText
+                    ? <MentionContent content={entry.content} />
+                    : entry.content}
               </div>
             )}
           </>
