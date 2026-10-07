@@ -1,0 +1,51 @@
+@use "../mixins" as *;
+
+// =============================================================================
+// Geen organisatie — melding i.p.v. eeuwige skeleton
+// =============================================================================
+
+.no-organization {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-surface);
+
+  &__card {
+    @include card-surface;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 440px;
+    padding: var(--space-8) var(--space-6);
+    border-radius: var(--radius-2xl);
+    text-align: center;
+  }
+
+  &__icon {
+    width: 40px;
+    height: 40px;
+    color: var(--color-primary);
+  }
+
+  &__title {
+    font-family: var(--font-headline);
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+
+  &__text {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+}
