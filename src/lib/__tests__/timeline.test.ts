@@ -6,6 +6,7 @@ import {
   filterTimeline,
   groupByDay,
   hasMention,
+  messageAuthorName,
   type TimelineItem,
 } from "../timeline";
 import type { TicketActivity, TicketMessage, TicketNotepadEntry } from "@/api/types";
@@ -247,5 +248,14 @@ describe("describeActivity", () => {
     expect(describeActivity({ ...activity("a", "assignee_added", at(5, 9)), actor_name: null }))
       .toBe("Iemand heeft een collega toegewezen");
     expect(describeActivity(activity("a", "iets_onbekends", at(5, 9)))).toBe("Sam: iets onbekends");
+  });
+});
+
+describe("messageAuthorName", () => {
+  it("geeft de naam van de afzender, of een nette terugval", () => {
+    expect(messageAuthorName(message("m1", at(5, 9), { author: { id: "c1", name: "Petra Bakker", email: "p@b.nl" } as TicketMessage["author"] }))).toBe("Petra Bakker");
+    expect(messageAuthorName(message("m2", at(5, 9), { author: { id: "c2", name: null, email: "p@b.nl" } as TicketMessage["author"] }))).toBe("p@b.nl");
+    expect(messageAuthorName(message("m3", at(5, 9), { author_type: "system" }))).toBe("Systeem");
+    expect(messageAuthorName(message("m4", at(5, 9)))).toBe("Onbekend");
   });
 });

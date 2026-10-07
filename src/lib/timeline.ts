@@ -176,3 +176,15 @@ export function describeActivity(activity: TicketActivity): string {
       return `${actor}: ${activity.event_type.replace(/_/g, " ")}`;
   }
 }
+
+/** Naam van de afzender van een bericht, met een nette terugval. */
+export function messageAuthorName(message: TicketMessage): string {
+  if (message.author_type === "system") return "Systeem";
+  const author = message.author as { name?: string | null; email?: string | null } | null;
+  return author?.name || author?.email || "Onbekend";
+}
+
+/** Tijd van een item als "09:41". */
+export function formatTime(iso: string): string {
+  return format(new Date(iso), "HH:mm");
+}
