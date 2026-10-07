@@ -7,6 +7,7 @@ import {
   groupByDay,
   hasMention,
   messageAuthorName,
+  parseTicketLink,
   type TimelineItem,
 } from "../timeline";
 import type { TicketActivity, TicketMessage, TicketNotepadEntry } from "@/api/types";
@@ -257,5 +258,22 @@ describe("messageAuthorName", () => {
     expect(messageAuthorName(message("m2", at(5, 9), { author: { id: "c2", name: null, email: "p@b.nl" } as TicketMessage["author"] }))).toBe("p@b.nl");
     expect(messageAuthorName(message("m3", at(5, 9), { author_type: "system" }))).toBe("Systeem");
     expect(messageAuthorName(message("m4", at(5, 9)))).toBe("Onbekend");
+  });
+});
+
+describe("parseTicketLink", () => {
+  it("opent standaard de tijdlijn zonder highlight", () => {
+    expect(parseTicketLink({})).toEqual({ tab: "timeline", highlightedId: undefined });
+  });
+
+  it("licht een notitie of bericht op in de tijdlijn", () => {
+    expect(parseTicketLink({ tab: "timeline", entry: "e1" })).toEqual({ tab: "timeline", highlightedId: "e1" });
+    expect(parseTicketLink({ tab: "timeline", message: "m1" })).toEqual({ tab: "timeline", highlightedId: "m1" });
+  });
+
+  it("ondersteunt oude notitieblok-links en andere tabs", () => {
+    expect(parseTicketLink({ tab: "notepad", entry: "e1" })).toEqual({ tab: "notepad", highlightedId: "e1" });
+    expect(parseTicketLink({ tab: "automation" })).toEqual({ tab: "automation", highlightedId: undefined });
+    expect(parseTicketLink({ tab: "onzin" })).toEqual({ tab: "timeline", highlightedId: undefined });
   });
 });

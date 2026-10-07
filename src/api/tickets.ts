@@ -4,6 +4,7 @@ import type {
   TicketTag,
   TicketNotepadEntry,
   TicketAssignee,
+  TicketActivity,
   PaginatedResponse,
 } from "./types";
 
@@ -188,6 +189,13 @@ export async function reorderNotepadEntries(
   await api.patch(`/tickets/${ticketId}/notepad/reorder`, {
     entries: entryIds,
   });
+}
+
+// --- Activity ---
+
+export async function getTicketActivity(ticketId: string): Promise<TicketActivity[]> {
+  const { data } = await api.get(`/tickets/${ticketId}/activity`);
+  return Array.isArray(data) ? data : data.data ?? [];
 }
 
 // --- Assignees ---

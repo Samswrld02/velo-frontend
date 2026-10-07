@@ -188,3 +188,14 @@ export function messageAuthorName(message: TicketMessage): string {
 export function formatTime(iso: string): string {
   return format(new Date(iso), "HH:mm");
 }
+
+export type TicketTab = "timeline" | "notepad" | "automation";
+
+/** Leest ?tab=…&entry=…&message=… uit een link (bijv. vanuit een melding). */
+export function parseTicketLink(params: { tab?: string; entry?: string; message?: string }): {
+  tab: TicketTab;
+  highlightedId: string | undefined;
+} {
+  const tab: TicketTab = params.tab === "notepad" || params.tab === "automation" ? params.tab : "timeline";
+  return { tab, highlightedId: params.entry ?? params.message };
+}
