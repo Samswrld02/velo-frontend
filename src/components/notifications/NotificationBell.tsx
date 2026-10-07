@@ -34,6 +34,7 @@ const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   sla_warning: "SLA dreigt te verlopen",
   sla_first_response_breached: "Eerste reactie SLA geschonden",
   deal_rot: "Deal koelt af",
+  ticket_mention: "Je bent vermeld",
 };
 
 export function NotificationBell({ className }: { className?: string }) {
@@ -328,7 +329,9 @@ export function NotificationBell({ className }: { className?: string }) {
                   )}
                   {notification.customer_name && (
                     <p className="notification-item__customer">
-                      {notification.customer_name}
+                      {notification.type === "ticket_mention"
+                        ? `Door ${notification.customer_name}`
+                        : notification.customer_name}
                     </p>
                   )}
                   <p className="notification-item__time">
