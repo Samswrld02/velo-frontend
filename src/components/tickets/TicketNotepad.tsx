@@ -31,9 +31,9 @@ import {
 import type { TicketNotepadEntry } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { MentionTextarea } from "@/components/tickets/MentionTextarea";
+import { MentionText } from "@/components/tickets/MentionText";
 import {
   deserializeMentions,
-  parseMentions,
   serializeMentions,
   type MentionableUser,
 } from "@/lib/mentions";
@@ -86,22 +86,6 @@ function toEditableState(entry: TicketNotepadEntry): {
   const content = entry.content ?? "";
   if (entry.entry_type !== "text") return { text: content, mentions: [] };
   return deserializeMentions(content);
-}
-
-function MentionContent({ content }: { content: string }) {
-  return (
-    <>
-      {parseMentions(content).map((segment, index) =>
-        segment.type === "mention" ? (
-          <span key={index} className="notepad-entry__mention" data-user-id={segment.id}>
-            @{segment.name}
-          </span>
-        ) : (
-          <span key={index}>{segment.text}</span>
-        ),
-      )}
-    </>
-  );
 }
 
 interface SortableEntryProps {
@@ -276,7 +260,7 @@ function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEnt
                 {!entry.content
                   ? "Klik om te bewerken..."
                   : isText
-                    ? <MentionContent content={entry.content} />
+                    ? <MentionText content={entry.content} />
                     : entry.content}
               </div>
             )}
