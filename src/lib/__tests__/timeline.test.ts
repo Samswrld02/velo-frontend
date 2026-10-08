@@ -5,6 +5,7 @@ import {
   collapsedItems,
   countByFilter,
   describeActivity,
+  emailSnippet,
   filterTimeline,
   groupByDay,
   hasMention,
@@ -286,6 +287,32 @@ describe("describeActivity", () => {
     expect(describeActivity({ ...activity("a", "assignee_added", at(5, 9)), actor_name: null }))
       .toBe("Iemand heeft een collega toegewezen");
     expect(describeActivity(activity("a", "iets_onbekends", at(5, 9)))).toBe("Sam: iets onbekends");
+  });
+});
+
+describe("emailSnippet", () => {
+  it("haalt HTML weg en voegt witruimte samen", () => {
+    expect(emailSnippet("<p>Hallo   <b>Jan</b></p><p>Tot  ziens</p>")).toBe("Hallo Jan Tot ziens");
+  });
+
+  it("knipt af na maxLength met een beletselteken", () => {
+    expect(emailSnippet("<p>abcdefghij</p>", 5)).toBe("abcde…");
+    expect(emailSnippet("<p>abcde</p>", 5)).toBe("abcde");
+  });
+
+  it("laat de handtekening weg", () => {
+    expect(emailSnippet("Bericht<br>--<br>Sam")).toBe("Bericht");
+    expect(emailSnippet("Bericht<br>___<br>Disclaimer")).toBe("Bericht");
+    expect(emailSnippet("Bericht<br>— Sam")).toBe("Bericht");
+  });
+
+  it("knipt bij de eerste handtekening als er meerdere zijn", () => {
+    expect(emailSnippet("Een<br>___<br>Twee<br>--<br>Drie")).toBe("Een");
+    expect(emailSnippet("Een<br>--<br>Twee<br>___<br>Drie")).toBe("Een");
+  });
+
+  it("houdt een streepje midden in een zin", () => {
+    expect(emailSnippet("<p>Prijs -- nu laag</p>")).toBe("Prijs -- nu laag");
   });
 });
 

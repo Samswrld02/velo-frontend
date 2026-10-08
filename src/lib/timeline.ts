@@ -253,6 +253,38 @@ export function messageAuthorName(message: TicketMessage): string {
   return author?.name || author?.email || "Onbekend";
 }
 
+/** Regels waarmee een e-mailhandtekening begint. */
+const SIGNATURE_MARKERS = ["\n--\n", "\n-- \n", "\n___", "\n— "];
+
+/** Vervangt HTML-tags door tekst. Einde van een alinea of <br> wordt een nieuwe regel. */
+function htmlToText(html: string): string {
+  let text = html.replace(/<br\s*\/?>/gi, "\n");
+  text = text.replace(/<\/(?:p|div|li|h[1-6]|tr|blockquote)>/gi, "\n");
+  text = text.replace(/<[^>]*>/g, " ");
+  return text;
+}
+
+/** Knipt de tekst af bij de eerste handtekening. Zonder handtekening blijft alles staan. */
+function removeSignature(text: string): string {
+  let cutAt = text.length;
+  for (const marker of SIGNATURE_MARKERS) {
+    const index = text.indexOf(marker);
+    if (index >= 0 && index < cutAt) cutAt = index;
+  }
+  return text.slice(0, cutAt);
+}
+
+/** Korte preview van een e-mail: zonder HTML en handtekening, maximaal `maxLength` tekens. */
+export function emailSnippet(html: string, maxLength = 100): string {
+  const text = htmlToText(html);
+  // Eerst de handtekening weghalen: daarna zijn de nieuwe regels weg en vinden we hem niet meer.
+  const withoutSignature = removeSignature(text);
+  const cleaned = withoutSignature.replace(/\s+/g, " ").trim();
+
+  if (cleaned.length <= maxLength) return cleaned;
+  return cleaned.slice(0, maxLength) + "…";
+}
+
 /** Tijd van een item als "09:41". */
 export function formatTime(iso: string): string {
   return format(new Date(iso), "HH:mm");
