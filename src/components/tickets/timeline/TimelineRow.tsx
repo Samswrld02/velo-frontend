@@ -83,19 +83,15 @@ function TimelineRowContent({
 }: TimelineRowProps) {
   switch (item.kind) {
     case "email":
-    case "internal_note": {
-      let handleTrelloClick: (() => void) | undefined;
-      if (onTrelloClick) handleTrelloClick = () => onTrelloClick(item.message.id);
-
+    case "internal_note":
       return (
         <EmailThreadMessage
           message={item.message}
           defaultExpanded={expanded}
-          onTrelloClick={handleTrelloClick}
+          onTrelloClick={onTrelloClick}
           onDelete={onDeleteMessage}
         />
       );
-    }
     case "notepad_note":
       return (
         <TimelineNotepadNote
