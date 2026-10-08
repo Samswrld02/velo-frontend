@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import { TicketTimeline } from "../TicketTimeline";
+import { TicketTimeline } from "../timeline/TicketTimeline";
 import { buildTimeline } from "@/lib/timeline";
 import type { TicketActivity, TicketMessage, TicketNotepadEntry } from "@/api/types";
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { TimelineNotepadNote } from "../TimelineNotepadNote";
+import { TimelineNotepadNote } from "../timeline/TimelineNotepadNote";
 import type { TicketMessage, TicketNotepadEntry } from "@/api/types";
 
 const localIso = (hour: number, minute: number) => new Date(2026, 9, 5, hour, minute).toISOString();

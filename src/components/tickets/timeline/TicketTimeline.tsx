@@ -2,9 +2,9 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { AtSign, ChevronDown, ChevronUp, Lock, Mail, Reply, StickyNote } from "lucide-react";
-import { EmailThreadMessage } from "@/components/tickets/EmailThreadMessage";
-import { TimelineEvent } from "@/components/tickets/TimelineEvent";
-import { TimelineNotepadNote } from "@/components/tickets/TimelineNotepadNote";
+import { EmailThreadMessage } from "@/components/tickets/timeline/EmailThreadMessage";
+import { TimelineEvent } from "@/components/tickets/timeline/TimelineEvent";
+import { TimelineNotepadNote } from "@/components/tickets/timeline/TimelineNotepadNote";
 import {
   countByFilter,
   filterTimeline,

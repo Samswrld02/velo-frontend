@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { TimelineEvent } from "../TimelineEvent";
+import { TimelineEvent } from "../timeline/TimelineEvent";
 
 describe("TimelineEvent", () => {
   it("toont de gebeurtenis als zin met tijd", () => {

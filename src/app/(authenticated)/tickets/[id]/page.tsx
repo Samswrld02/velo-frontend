@@ -65,7 +65,7 @@ import {
 import { StatusBadge } from "@/components/tickets/StatusBadge";
 import { PriorityBadge } from "@/components/tickets/PriorityBadge";
 import { SlaDeadlineBadge } from "@/components/tickets/SlaDeadlineBadge";
-import { TicketTimeline } from "@/components/tickets/TicketTimeline";
+import { TicketTimeline } from "@/components/tickets/timeline/TicketTimeline";
 import { buildTimeline, parseTicketLink } from "@/lib/timeline";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 import type { RichTextEditorHandle } from "@/components/tickets/RichTextEditor";
