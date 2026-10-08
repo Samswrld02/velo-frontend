@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   buildTimeline,
+  canCollapse,
+  collapsedItems,
   countByFilter,
   describeActivity,
   filterTimeline,
@@ -197,6 +199,41 @@ describe("filterTimeline en countByFilter", () => {
 
   it("telt per filter", () => {
     expect(countByFilter(items)).toEqual({ all: 5, emails: 1, notes: 3, mentions: 1, activity: 1 });
+  });
+});
+
+describe("canCollapse en collapsedItems", () => {
+  const twelve = buildTimeline({
+    messages: Array.from({ length: 12 }, (_, i) => message(`m${i}`, at(5, 8 + i))),
+    notes: [],
+    activity: [],
+  });
+
+  it("klapt pas in vanaf 9 items", () => {
+    expect(canCollapse(twelve.slice(0, 8))).toBe(false);
+    expect(canCollapse(twelve.slice(0, 9))).toBe(true);
+  });
+
+  it("klapt niet in als het gelinkte item in het verborgen stuk valt", () => {
+    expect(canCollapse(twelve, "m1")).toBe(false);
+    expect(canCollapse(twelve, "m6")).toBe(false);
+  });
+
+  it("klapt wel in als het gelinkte item zichtbaar blijft of niet bestaat", () => {
+    expect(canCollapse(twelve, "m0")).toBe(true);
+    expect(canCollapse(twelve, "m7")).toBe(true);
+    expect(canCollapse(twelve, "bestaat-niet")).toBe(true);
+  });
+
+  it("houdt het eerste item en de laatste 5 over", () => {
+    expect(ids(collapsedItems(twelve))).toEqual([
+      "email:m0",
+      "email:m7",
+      "email:m8",
+      "email:m9",
+      "email:m10",
+      "email:m11",
+    ]);
   });
 });
 

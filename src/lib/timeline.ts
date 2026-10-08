@@ -149,6 +149,35 @@ export function countByFilter(items: TimelineItem[]): Record<TimelineFilter, num
   };
 }
 
+/** Vanaf dit aantal items klapt het midden van de tijdlijn in. */
+export const COLLAPSE_THRESHOLD = 8;
+/** Zoveel items blijven onderaan zichtbaar als de tijdlijn ingeklapt is. */
+export const VISIBLE_AT_END = 5;
+
+/**
+ * Mag deze lijst ingeklapt worden?
+ * Ingeklapt tonen we alleen het eerste item en de laatste 5.
+ * Uitzondering: als het item uit een melding in dat verborgen stuk valt, klappen we niet in.
+ */
+export function canCollapse(items: TimelineItem[], highlightedId?: string): boolean {
+  const isLongEnough = items.length > COLLAPSE_THRESHOLD;
+  if (!isLongEnough) return false;
+
+  const highlightedIndex = items.findIndex((item) => item.id === highlightedId);
+  const firstHiddenIndex = 1;
+  const lastHiddenIndex = items.length - VISIBLE_AT_END - 1;
+  const highlightIsInHiddenPart = highlightedIndex >= firstHiddenIndex && highlightedIndex <= lastHiddenIndex;
+
+  return !highlightIsInHiddenPart;
+}
+
+/** De ingeklapte lijst: het eerste item en de laatste 5. */
+export function collapsedItems(items: TimelineItem[]): TimelineItem[] {
+  const first = items[0];
+  const lastFew = items.slice(-VISIBLE_AT_END);
+  return [first, ...lastFew];
+}
+
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
