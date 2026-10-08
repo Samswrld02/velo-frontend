@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useCallback, useEffect, useMemo, useRef, useId } from "react";
+import { use, useState, useCallback, useEffect, useRef, useId } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
@@ -22,13 +22,10 @@ import { useOrganization } from "@/contexts/OrganizationContext";
 import { useCollaborativeEditor } from "@/hooks/useCollaborativeEditor";
 import type { PresenceChannel } from "laravel-echo";
 import type { TicketNotepadEntry, EmailTemplate } from "@/api/types";
-import { getProfiles } from "@/api/profiles";
 import { useMentionableUsers } from "@/hooks/useMentionableUsers";
 import {
   getTicket,
   updateTicket,
-  getTicketNotepadEntries,
-  getTicketActivity,
   createNotepadEntry,
   updateNotepadEntry,
   deleteNotepadEntry,
@@ -38,7 +35,6 @@ import {
   removeTicketAssignee,
 } from "@/api/tickets";
 import {
-  getMessages,
   sendReply,
   createInternalNote,
   deleteMessage,
@@ -66,7 +62,8 @@ import { StatusBadge } from "@/components/tickets/StatusBadge";
 import { PriorityBadge } from "@/components/tickets/PriorityBadge";
 import { SlaDeadlineBadge } from "@/components/tickets/SlaDeadlineBadge";
 import { TicketTimeline } from "@/components/tickets/timeline/TicketTimeline";
-import { buildTimeline, parseTicketLink } from "@/lib/timeline";
+import { useTicketTimeline } from "@/components/tickets/timeline/useTicketTimeline";
+import { parseTicketLink } from "@/lib/timeline";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 import type { RichTextEditorHandle } from "@/components/tickets/RichTextEditor";
 import { ReplySuggestions } from "@/components/tickets/ReplySuggestions";
@@ -175,35 +172,9 @@ export default function TicketDetailPage({
     queryFn: () => getTicket(id),
   });
 
-  const { data: messages = [], isLoading: isLoadingMessages } = useQuery({
-    queryKey: ["ticket-messages", id],
-    queryFn: () => getMessages(id),
-  });
-
-  const { data: notepadEntries = [] } = useQuery({
-    queryKey: ["ticket-notepad", id],
-    queryFn: () => getTicketNotepadEntries(id),
-  });
-
-  const { data: activity = [] } = useQuery({
-    queryKey: ["ticket-activity", id],
-    queryFn: () => getTicketActivity(id),
-  });
-
-  const { data: profiles = [] } = useQuery({
-    queryKey: ["profiles"],
-    queryFn: getProfiles,
-  });
+  const timeline = useTicketTimeline(id);
+  const { messages, notepadEntries } = timeline;
   const { data: mentionableUsers = [] } = useMentionableUsers();
-
-  const timelineItems = useMemo(
-    () => buildTimeline({ messages, notes: notepadEntries, activity }),
-    [messages, notepadEntries, activity],
-  );
-  const authorNames = useMemo(
-    () => Object.fromEntries(profiles.map((profile) => [profile.id, profile.name])),
-    [profiles],
-  );
 
   const { data: assignees = [] } = useQuery({
     queryKey: ["ticket-assignees", id],
@@ -744,18 +715,18 @@ export default function TicketDetailPage({
                   <Mail className="ticket-detail__card-header-icon" />
                   <h2 className="ticket-detail__card-heading">Tijdlijn</h2>
                   <span className="ticket-detail__card-header-count">
-                    ({timelineItems.length})
+                    ({timeline.items.length})
                   </span>
                 </div>
-                {isLoadingMessages ? (
+                {timeline.isLoading ? (
                   <div className="stack stack--gap-3 ticket-detail__card-body">
                     <Skeleton className="ticket-detail__skel-message" />
                     <Skeleton className="ticket-detail__skel-message" />
                   </div>
                 ) : (
                   <TicketTimeline
-                    items={timelineItems}
-                    authorNames={authorNames}
+                    items={timeline.items}
+                    authorNames={timeline.authorNames}
                     highlightedId={timelineHighlightId}
                     onOpenInNotepad={handleOpenInNotepad}
                     onTrelloClick={handleTrelloClick}
