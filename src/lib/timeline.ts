@@ -40,12 +40,17 @@ const KIND_ORDER: Record<TimelineItem["kind"], number> = {
 
 const MENTION_SPAN = /data-type="mention"/;
 
-/** Een notitie met mentions staat op het moment van (eerste) vermelding, anders op de laatste bewerking. */
+/** Een notitie met mentions staat op het moment van de eerste vermelding, anders op de laatste bewerking. */
 function notepadNoteTime(entry: TicketNotepadEntry): string {
-  const mentionTimes = (entry.mentions ?? []).map((m) => m.mentioned_at).sort();
-  return mentionTimes[0] ?? entry.updated_at;
+  const mentions = entry.mentions ?? [];
+  if (mentions.length === 0) return entry.updated_at;
+
+  const mentionTimes = mentions.map((mention) => mention.mentioned_at);
+  mentionTimes.sort();
+  return mentionTimes[0];
 }
 
+/** De laatste e-mail die vóór `time` binnenkwam. `emails` moet op tijd gesorteerd zijn. */
 function lastEmailBefore(emails: TicketMessage[], time: string): TicketMessage | null {
   let match: TicketMessage | null = null;
   for (const email of emails) {
@@ -54,9 +59,25 @@ function lastEmailBefore(emails: TicketMessage[], time: string): TicketMessage |
   return match;
 }
 
+/** Sorteerfunctie: eerst op tijd, bij gelijke tijd op soort (zie KIND_ORDER). */
 function byTime(a: TimelineItem, b: TimelineItem): number {
-  const diff = new Date(a.at).getTime() - new Date(b.at).getTime();
-  return diff !== 0 ? diff : KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
+  const timeDifference = new Date(a.at).getTime() - new Date(b.at).getTime();
+  if (timeDifference !== 0) return timeDifference;
+  return KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
+}
+
+/** Een bericht is een e-mail (public) of een interne notitie (internal). */
+function messageToItem(message: TicketMessage): TimelineItem {
+  if (message.visibility === "internal") {
+    return { kind: "internal_note", id: message.id, at: message.created_at, message };
+  }
+  return { kind: "email", id: message.id, at: message.created_at, message };
+}
+
+/** Alleen tekstnotities met inhoud komen in de tijdlijn (geen bestanden of lege notities). */
+function isVisibleNote(entry: TicketNotepadEntry): boolean {
+  const content = entry.content ?? "";
+  return entry.entry_type === "text" && content.trim() !== "";
 }
 
 /** Voegt e-mails, interne notities, notitieblok-notities en systeemregels samen tot één chronologische lijst. */
@@ -65,28 +86,30 @@ export function buildTimeline(sources: {
   notes: TicketNotepadEntry[];
   activity: TicketActivity[];
 }): TimelineItem[] {
-  const emails = sources.messages
-    .filter((m) => m.visibility === "public")
-    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  // Gesorteerde e-mails, zodat we per notitie kunnen opzoeken op welke e-mail die reageert.
+  const emails = sources.messages.filter((message) => message.visibility === "public");
+  emails.sort((a, b) => a.created_at.localeCompare(b.created_at));
 
-  const items: TimelineItem[] = [
-    ...sources.messages.map((message): TimelineItem =>
-      message.visibility === "internal"
-        ? { kind: "internal_note", id: message.id, at: message.created_at, message }
-        : { kind: "email", id: message.id, at: message.created_at, message },
-    ),
-    ...sources.notes
-      .filter((entry) => entry.entry_type === "text" && (entry.content ?? "").trim() !== "")
-      .map((entry): TimelineItem => {
-        const time = notepadNoteTime(entry);
-        return { kind: "notepad_note", id: entry.id, at: time, entry, repliesTo: lastEmailBefore(emails, time) };
-      }),
-    ...sources.activity
-      .filter((activity) => !DUPLICATE_EVENT_TYPES.has(activity.event_type))
-      .map((activity): TimelineItem => ({ kind: "event", id: activity.id, at: activity.created_at, activity })),
-  ];
+  const items: TimelineItem[] = [];
 
-  return items.sort(byTime);
+  for (const message of sources.messages) {
+    items.push(messageToItem(message));
+  }
+
+  for (const entry of sources.notes) {
+    if (!isVisibleNote(entry)) continue;
+    const time = notepadNoteTime(entry);
+    const repliesTo = lastEmailBefore(emails, time);
+    items.push({ kind: "notepad_note", id: entry.id, at: time, entry, repliesTo });
+  }
+
+  for (const activity of sources.activity) {
+    if (DUPLICATE_EVENT_TYPES.has(activity.event_type)) continue;
+    items.push({ kind: "event", id: activity.id, at: activity.created_at, activity });
+  }
+
+  items.sort(byTime);
+  return items;
 }
 
 export function hasMention(item: TimelineItem): boolean {
@@ -95,25 +118,34 @@ export function hasMention(item: TimelineItem): boolean {
   return false;
 }
 
-const FILTERS: Record<TimelineFilter, (item: TimelineItem) => boolean> = {
-  all: () => true,
-  emails: (item) => item.kind === "email",
-  notes: (item) => item.kind === "internal_note" || item.kind === "notepad_note",
-  mentions: hasMention,
-  activity: (item) => item.kind === "event",
-};
-
-export function filterTimeline(items: TimelineItem[], filter: TimelineFilter): TimelineItem[] {
-  return items.filter(FILTERS[filter]);
+/** Hoort dit item bij het gekozen filter? */
+export function matchesFilter(item: TimelineItem, filter: TimelineFilter): boolean {
+  switch (filter) {
+    case "emails":
+      return item.kind === "email";
+    case "notes":
+      return item.kind === "internal_note" || item.kind === "notepad_note";
+    case "mentions":
+      return hasMention(item);
+    case "activity":
+      return item.kind === "event";
+    default:
+      return true;
+  }
 }
 
+export function filterTimeline(items: TimelineItem[], filter: TimelineFilter): TimelineItem[] {
+  return items.filter((item) => matchesFilter(item, filter));
+}
+
+/** Aantal items per filter, voor de tellers op de filterknoppen. */
 export function countByFilter(items: TimelineItem[]): Record<TimelineFilter, number> {
   return {
     all: items.length,
-    emails: items.filter(FILTERS.emails).length,
-    notes: items.filter(FILTERS.notes).length,
-    mentions: items.filter(FILTERS.mentions).length,
-    activity: items.filter(FILTERS.activity).length,
+    emails: filterTimeline(items, "emails").length,
+    notes: filterTimeline(items, "notes").length,
+    mentions: filterTimeline(items, "mentions").length,
+    activity: filterTimeline(items, "activity").length,
   };
 }
 
@@ -144,27 +176,32 @@ export function groupByDay(items: TimelineItem[], now: Date = new Date()): Timel
   return days;
 }
 
+/** Haalt een tekstveld uit `activity.details`, of de terugval als het er niet (als tekst) in staat. */
+function detail(activity: TicketActivity, key: string, fallback: string): string {
+  const value = activity.details?.[key];
+  if (typeof value === "string") return value;
+  return fallback;
+}
+
 /** Leesbare zin voor een systeemregel, bijv. "Sam heeft Jan Jansen toegewezen". */
 export function describeActivity(activity: TicketActivity): string {
   const actor = activity.actor_name || "Iemand";
-  const d = activity.details ?? {};
-  const text = (key: string) => (typeof d[key] === "string" ? (d[key] as string) : null);
 
   switch (activity.event_type) {
     case "status_changed":
-      return `${actor} heeft de status gewijzigd van ${text("old_value") ?? "?"} naar ${text("new_value") ?? "?"}`;
+      return `${actor} heeft de status gewijzigd van ${detail(activity, "old_value", "?")} naar ${detail(activity, "new_value", "?")}`;
     case "priority_changed":
-      return `${actor} heeft de prioriteit gewijzigd van ${text("old_value") ?? "?"} naar ${text("new_value") ?? "?"}`;
+      return `${actor} heeft de prioriteit gewijzigd van ${detail(activity, "old_value", "?")} naar ${detail(activity, "new_value", "?")}`;
     case "assignee_added":
-      return `${actor} heeft ${text("assignee_name") ?? "een collega"} toegewezen`;
+      return `${actor} heeft ${detail(activity, "assignee_name", "een collega")} toegewezen`;
     case "assignee_removed":
-      return `${actor} heeft ${text("assignee_name") ?? "een collega"} niet langer toegewezen`;
+      return `${actor} heeft ${detail(activity, "assignee_name", "een collega")} niet langer toegewezen`;
     case "assignees_removed":
       return `${actor} heeft alle toewijzingen verwijderd`;
     case "tag_added":
-      return `${actor} heeft de tag ${text("tag_name") ?? "?"} toegevoegd`;
+      return `${actor} heeft de tag ${detail(activity, "tag_name", "?")} toegevoegd`;
     case "tag_removed":
-      return `${actor} heeft de tag ${text("tag_name") ?? "?"} verwijderd`;
+      return `${actor} heeft de tag ${detail(activity, "tag_name", "?")} verwijderd`;
     case "ticket_merged":
     case "tickets_merged_into":
       return `${actor} heeft tickets samengevoegd`;
@@ -172,8 +209,11 @@ export function describeActivity(activity: TicketActivity): string {
       return `${actor} heeft het ticket hersteld`;
     case "classification_overridden":
       return `${actor} heeft de automatische classificatie aangepast`;
-    default:
-      return `${actor}: ${activity.event_type.replace(/_/g, " ")}`;
+    default: {
+      // Onbekend type: "sla_breached" wordt "sla breached".
+      const readableType = activity.event_type.replaceAll("_", " ");
+      return `${actor}: ${readableType}`;
+    }
   }
 }
 
@@ -196,6 +236,12 @@ export function parseTicketLink(params: { tab?: string; entry?: string; message?
   tab: TicketTab;
   highlightedId: string | undefined;
 } {
-  const tab: TicketTab = params.tab === "notepad" || params.tab === "automation" ? params.tab : "timeline";
-  return { tab, highlightedId: params.entry ?? params.message };
+  // Onbekende of ontbrekende tab: dan de tijdlijn.
+  let tab: TicketTab = "timeline";
+  if (params.tab === "notepad") tab = "notepad";
+  if (params.tab === "automation") tab = "automation";
+
+  // Een melding linkt naar een notitie (entry) of naar een bericht (message).
+  const highlightedId = params.entry ?? params.message;
+  return { tab, highlightedId };
 }
