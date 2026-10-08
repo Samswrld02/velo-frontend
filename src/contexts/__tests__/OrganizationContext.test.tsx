@@ -340,4 +340,38 @@ describe("OrganizationProvider", () => {
     });
     expect(document.documentElement.style.getPropertyValue("--color-primary")).toBe("");
   });
+
+  it("blijft laden na het inloggen tot de organisaties voor deze gebruiker zijn opgehaald", async () => {
+    // Bug van 5 oktober: er was één render met gebruiker, zonder organisatie en met loading=false.
+    // Pagina's deden dan API-calls zonder X-Organization-Id.
+    authState.user = null;
+    let resolveOrgs: (orgs: Organization[]) => void = () => {};
+    mockGetOrganizations.mockReturnValue(new Promise<Organization[]>((resolve) => { resolveOrgs = resolve; }));
+
+    const renders: { hasUser: boolean; loading: boolean; hasOrg: boolean }[] = [];
+    function RecordingConsumer() {
+      const { currentOrganization, loading } = useOrganization();
+      renders.push({ hasUser: authState.user !== null, loading, hasOrg: currentOrganization !== null });
+      return null;
+    }
+
+    const { rerender } = render(<OrganizationProvider><RecordingConsumer /></OrganizationProvider>);
+
+    authState.user = { id: "user-1", name: "Test", email: "t@t.com", is_admin: false, email_signature: null, preferences: null, created_at: "", updated_at: "" };
+    rerender(<OrganizationProvider><RecordingConsumer /></OrganizationProvider>);
+
+    await act(async () => resolveOrgs([makeOrg()]));
+
+    const rendersWithUser = renders.filter((r) => r.hasUser);
+    expect(rendersWithUser.some((r) => !r.loading && !r.hasOrg)).toBe(false);
+    expect(rendersWithUser.at(-1)).toEqual({ hasUser: true, loading: false, hasOrg: true });
+  });
+
+  it("is klaar met laden als de gebruiker geen organisaties heeft", async () => {
+    mockGetOrganizations.mockResolvedValue([]);
+    render(<OrganizationProvider><TestConsumer /></OrganizationProvider>);
+
+    await waitFor(() => expect(screen.getByTestId("loading").textContent).toBe("false"));
+    expect(screen.getByTestId("current-org").textContent).toBe("none");
+  });
 });

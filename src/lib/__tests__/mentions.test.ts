@@ -118,7 +118,7 @@ describe("parseMentions", () => {
 });
 
 describe("notepadEntryHref", () => {
-  it("linkt naar het notitieblok met de juiste notitie", () => {
-    expect(notepadEntryHref("t1", "e1")).toBe("/tickets/t1?tab=notepad&entry=e1");
+  it("linkt naar de notitie in de tijdlijn", () => {
+    expect(notepadEntryHref("t1", "e1")).toBe("/tickets/t1?tab=timeline&entry=e1");
   });
 });

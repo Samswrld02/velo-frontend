@@ -71,7 +71,10 @@ export function OrganizationProvider({
   const [currentOrganization, setCurrentOrganizationState] =
     useState<Organization | null>(null);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Voor welke gebruiker de organisaties zijn opgehaald. `loading` wordt hiervan afgeleid,
+  // zodat er na het inloggen geen render is met een gebruiker maar zonder (opgehaalde) organisatie.
+  const [loadedForUserId, setLoadedForUserId] = useState<string | null>(null);
+  const loading = user !== null && loadedForUserId !== user.id;
 
   const applyBrandColors = useCallback((org: Organization) => {
     if (org.brand_colors?.primary) {
@@ -90,12 +93,12 @@ export function OrganizationProvider({
       setCurrentOrganizationState(null);
       localStorage.removeItem("currentOrganizationId");
       document.documentElement.style.removeProperty("--color-primary");
-      setLoading(false);
+      setLoadedForUserId(null);
       return;
     }
 
     let cancelled = false;
-    setLoading(true);
+    const userId = user.id;
     getOrganizations()
       .then((orgs) => {
         if (cancelled) return;
@@ -119,7 +122,7 @@ export function OrganizationProvider({
         toast.error("Fout bij ophalen van organisaties.");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadedForUserId(userId);
       });
 
     return () => {

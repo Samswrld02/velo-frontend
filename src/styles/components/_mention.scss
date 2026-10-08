@@ -94,3 +94,14 @@
     box-shadow: 0 0 0 2px var(--color-primary);
   }
 }
+
+// Popup van de mention-suggesties in de rich text editor (Tiptap), zwevend onder de cursor.
+.mention-suggestion-popup {
+  position: fixed;
+  z-index: var(--z-popover);
+
+  .mention-textarea__dropdown {
+    position: static;
+    width: 280px;
+  }
+}

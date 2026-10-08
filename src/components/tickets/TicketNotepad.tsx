@@ -31,9 +31,9 @@ import {
 import type { TicketNotepadEntry } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { MentionTextarea } from "@/components/tickets/MentionTextarea";
+import { MentionText } from "@/components/tickets/MentionText";
 import {
   deserializeMentions,
-  parseMentions,
   serializeMentions,
   type MentionableUser,
 } from "@/lib/mentions";
@@ -52,6 +52,7 @@ const SUPPORTED_LANGUAGES = [
 ] as const;
 
 interface TicketNotepadProps {
+  ticketId: string;
   entries: TicketNotepadEntry[];
   onAdd: (entryType: "text" | "code" | "file" | "image", file?: File) => void;
   onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
@@ -88,30 +89,15 @@ function toEditableState(entry: TicketNotepadEntry): {
   return deserializeMentions(content);
 }
 
-function MentionContent({ content }: { content: string }) {
-  return (
-    <>
-      {parseMentions(content).map((segment, index) =>
-        segment.type === "mention" ? (
-          <span key={index} className="notepad-entry__mention" data-user-id={segment.id}>
-            @{segment.name}
-          </span>
-        ) : (
-          <span key={index}>{segment.text}</span>
-        ),
-      )}
-    </>
-  );
-}
-
 interface SortableEntryProps {
+  ticketId: string;
   entry: TicketNotepadEntry;
   isHighlighted: boolean;
   onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
   onDelete: (entryId: string) => void;
 }
 
-function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEntryProps) {
+function SortableEntry({ ticketId, entry, isHighlighted, onUpdate, onDelete }: SortableEntryProps) {
   const isText = entry.entry_type === "text";
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(() => toEditableState(entry).text);
@@ -239,6 +225,7 @@ function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEnt
 
         {editing && isText ? (
           <MentionTextarea
+            ticketId={ticketId}
             value={value}
             onChange={setValue}
             onMention={handleMention}
@@ -276,7 +263,7 @@ function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEnt
                 {!entry.content
                   ? "Klik om te bewerken..."
                   : isText
-                    ? <MentionContent content={entry.content} />
+                    ? <MentionText content={entry.content} />
                     : entry.content}
               </div>
             )}
@@ -321,6 +308,7 @@ function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEnt
 }
 
 export function TicketNotepad({
+  ticketId,
   entries,
   onAdd,
   onUpdate,
@@ -403,6 +391,7 @@ export function TicketNotepad({
               {entries.map((entry) => (
                 <SortableEntry
                   key={entry.id}
+                  ticketId={ticketId}
                   entry={entry}
                   isHighlighted={entry.id === highlightedEntryId}
                   onUpdate={onUpdate}

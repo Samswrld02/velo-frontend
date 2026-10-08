@@ -30,6 +30,8 @@ type NativeTextareaProps = Omit<
 >;
 
 interface MentionTextareaProps extends NativeTextareaProps {
+  /** Ticket waarop je schrijft: bepaalt welke collega's je mag vermelden. */
+  ticketId: string;
   /** De tekst zoals de gebruiker hem ziet, met "@Naam" (niet het opslagformaat). */
   value: string;
   onChange: (value: string) => void;
@@ -42,6 +44,7 @@ interface MentionTextareaProps extends NativeTextareaProps {
  * Kiezen kan met muis of toetsenbord (↑ ↓ Enter/Tab, Esc sluit).
  */
 export function MentionTextarea({
+  ticketId,
   value,
   onChange,
   onMention,
@@ -58,7 +61,7 @@ export function MentionTextarea({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const { user: currentUser } = useAuth();
-  const { data: users = [], isLoading } = useMentionableUsers(mentionQuery !== null);
+  const { data: users = [], isLoading } = useMentionableUsers(ticketId, mentionQuery !== null);
 
   const suggestions = useMemo(
     () =>

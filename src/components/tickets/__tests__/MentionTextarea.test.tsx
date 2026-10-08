@@ -5,13 +5,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MentionTextarea } from "../MentionTextarea";
 import type { MentionableUser } from "@/lib/mentions";
 
-vi.mock("@/api/profiles", () => ({
-  getProfiles: vi.fn(async () => [
-    { id: "me", name: "Sam Zelf", email: "sam@velo.nl", active: true, deleted_at: null },
-    { id: "u1", name: "Jan Jansen", email: "jan@velo.nl", active: true, deleted_at: null },
-    { id: "u2", name: "Janneke de Vries", email: "janneke@velo.nl", active: true, deleted_at: null },
-    { id: "u3", name: "Oud Collega", email: "oud@velo.nl", active: false, deleted_at: null },
-  ]),
+// De backend geeft alleen collega's die het ticket mogen zien (en niet jezelf).
+const getMentionableUsers = vi.fn<(ticketId: string) => Promise<MentionableUser[]>>(async () => [
+  { id: "u1", name: "Jan Jansen", email: "jan@velo.nl" },
+  { id: "u2", name: "Janneke de Vries", email: "janneke@velo.nl" },
+]);
+
+vi.mock("@/api/tickets", () => ({
+  getMentionableUsers: (ticketId: string) => getMentionableUsers(ticketId),
 }));
 
 vi.mock("@/contexts/AuthContext", () => ({
@@ -22,7 +23,7 @@ function Harness({ onMention }: { onMention: (user: MentionableUser) => void }) 
   const [value, setValue] = useState("");
   return (
     <QueryClientProvider client={new QueryClient()}>
-      <MentionTextarea aria-label="Notitie" value={value} onChange={setValue} onMention={onMention} />
+      <MentionTextarea ticketId="t1" aria-label="Notitie" value={value} onChange={setValue} onMention={onMention} />
     </QueryClientProvider>
   );
 }
@@ -44,13 +45,23 @@ describe("MentionTextarea", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
-  it("toont gefilterde, actieve collega's maar niet jezelf", async () => {
+  it("vraagt de collega's op die op dit ticket vermeld mogen worden", async () => {
     render(<Harness onMention={onMention} />);
     type(screen.getByLabelText("Notitie") as HTMLTextAreaElement, "hoi @");
 
     expect(await screen.findByRole("option", { name: /Jan Jansen/ })).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /Sam Zelf/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /Oud Collega/ })).not.toBeInTheDocument();
+    expect(getMentionableUsers).toHaveBeenCalledWith("t1");
+  });
+
+  it("toont alleen collega's die de backend teruggeeft", async () => {
+    render(<Harness onMention={onMention} />);
+    type(screen.getByLabelText("Notitie") as HTMLTextAreaElement, "@");
+
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual([
+      expect.stringContaining("Jan Jansen"),
+      expect.stringContaining("Janneke de Vries"),
+    ]);
   });
 
   it("kiest met pijltje omlaag + Enter", async () => {

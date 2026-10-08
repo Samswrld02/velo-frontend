@@ -1,26 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getProfiles } from "@/api/profiles";
-import type { User } from "@/api/types";
-import type { MentionableUser } from "@/lib/mentions";
-
-/** Alleen actieve, niet-verwijderde collega's, teruggebracht tot wat een mention nodig heeft. */
-function toMentionableUsers(users: User[]): MentionableUser[] {
-  return users
-    .filter((user) => user.active && !user.deleted_at)
-    .map(({ id, name, email }) => ({ id, name, email }));
-}
+import { getMentionableUsers } from "@/api/tickets";
 
 /**
- * Collega's die je kunt @-pingen.
- * Deelt de ["profiles"]-cache met AssigneeSelector, dus meestal is er geen extra request.
+ * Collega's die je op dit ticket kunt @-pingen.
+ * De backend bepaalt wie dat mag (zelfde regel als bij het opslaan), dus de lijst
+ * toont nooit iemand die daarna geen melding zou krijgen.
+ * `enabled = false` wacht met ophalen tot iemand echt '@' typt.
  */
-export function useMentionableUsers(enabled = true) {
+export function useMentionableUsers(ticketId: string, enabled = true) {
   return useQuery({
-    queryKey: ["profiles"],
-    queryFn: getProfiles,
-    select: toMentionableUsers,
+    queryKey: ["mentionable-users", ticketId],
+    queryFn: () => getMentionableUsers(ticketId),
     staleTime: 5 * 60_000,
     enabled,
   });

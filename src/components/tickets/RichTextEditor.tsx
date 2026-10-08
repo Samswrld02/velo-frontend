@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useEditor, EditorContent, type AnyExtension } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
+import Mention from "@tiptap/extension-mention";
 import Collaboration from "@tiptap/extension-collaboration";
 import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
 import { cn } from "@/lib/utils";
+import type { MentionableUser } from "@/lib/mentions";
+import { createMentionSuggestion, MentionUserStore } from "@/components/tickets/mentionSuggestion";
 import {
   Bold,
   Italic,
@@ -35,6 +38,10 @@ interface RichTextEditorProps {
   ydoc?: Y.Doc;
   /** Yjs awareness instance for cursor synchronization. */
   awareness?: Awareness;
+  /** Collega's die je met "@" kunt vermelden. Zonder deze lijst staan mentions uit. */
+  mentionUsers?: MentionableUser[];
+  /** Jezelf laten we niet in de lijst zien. */
+  currentUserId?: string;
 }
 
 export function RichTextEditor({
@@ -45,7 +52,16 @@ export function RichTextEditor({
   onReady,
   ydoc,
   awareness,
+  mentionUsers,
+  currentUserId,
 }: RichTextEditorProps) {
+  // De editor wordt één keer opgebouwd; de store geeft de suggestion altijd de nieuwste collega's.
+  const [mentionStore] = useState(() => new MentionUserStore());
+  useEffect(() => {
+    mentionStore.update(mentionUsers ?? [], currentUserId);
+  }, [mentionStore, mentionUsers, currentUserId]);
+  const mentionsEnabled = mentionUsers !== undefined;
+
   const handleUpdate = useCallback(
     ({ editor }: { editor: { getHTML: () => string } }) => {
       onChange(editor.getHTML());
@@ -63,6 +79,15 @@ export function RichTextEditor({
       Placeholder.configure({ placeholder }),
     ];
 
+    if (mentionsEnabled) {
+      base.push(
+        Mention.configure({
+          HTMLAttributes: { class: "mention" },
+          suggestion: createMentionSuggestion(mentionStore),
+        }),
+      );
+    }
+
     if (ydoc) {
       base.push(
         Collaboration.configure({ document: ydoc }),
@@ -75,7 +100,7 @@ export function RichTextEditor({
     }
 
     return base;
-  }, [collaborative, ydoc, awareness, placeholder]);
+  }, [collaborative, ydoc, awareness, placeholder, mentionsEnabled, mentionStore]);
 
   const editor = useEditor({
     extensions,

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { NotificationNudge } from "@/components/notifications/NotificationNudge";
 import { useOrganization } from "@/contexts/OrganizationContext";
+import { NoOrganizationNotice } from "@/components/layout/NoOrganizationNotice";
+import { resolveShellState } from "@/lib/appShell";
 
 function AppShellSkeleton() {
   return (
@@ -37,9 +39,10 @@ export default function AuthenticatedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
-  const { currentOrganization } = useOrganization();
+  const { user, loading, isAdmin, logout } = useAuth();
+  const { currentOrganization, loading: organizationsLoading } = useOrganization();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -47,9 +50,20 @@ export default function AuthenticatedLayout({
     }
   }, [user, loading, router]);
 
-  if (loading || !currentOrganization) return <AppShellSkeleton />;
+  const shellState = resolveShellState({
+    authLoading: loading,
+    hasUser: user !== null,
+    organizationsLoading,
+    hasOrganization: currentOrganization !== null,
+    isAdmin,
+    pathname,
+  });
 
-  if (!user) return null;
+  if (shellState === "loading") return <AppShellSkeleton />;
+
+  if (shellState === "no-organization") {
+    return <NoOrganizationNotice isAdmin={isAdmin} onLogout={logout} />;
+  }
 
   return (
     <div className="app-shell">

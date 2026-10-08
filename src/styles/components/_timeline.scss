@@ -1,0 +1,253 @@
+@use "../mixins" as *;
+
+// =============================================================================
+// Ticket timeline — e-mails, interne notities, notitieblok en activiteit per dag
+// =============================================================================
+
+.ticket-timeline {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+
+  @media (max-width: 767px) {
+    padding: var(--space-3);
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  &__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-0-5) var(--space-3);
+    border: 1px solid var(--glass-border-white);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-container-low);
+    color: var(--color-muted-foreground);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    @include transition-fast((background-color, color));
+
+    &:hover {
+      color: var(--color-foreground);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--color-primary-bg);
+      border-color: var(--color-primary-border);
+      color: var(--color-primary);
+    }
+  }
+
+  &__filter-count {
+    opacity: 0.7;
+  }
+
+  &__list {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: var(--space-2);
+      bottom: var(--space-2);
+      width: 2px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface-container-highest);
+    }
+  }
+
+  &__day {
+    position: relative;
+    margin: var(--space-5) 0 var(--space-3) 40px;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  &__item {
+    position: relative;
+    margin-bottom: var(--space-3);
+    padding-left: 40px;
+  }
+
+  &__collapsed {
+    margin-bottom: var(--space-3);
+    padding-left: 40px;
+  }
+
+  &__dot {
+    position: absolute;
+    left: 4px;
+    top: 14px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-surface-container-highest);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-container);
+    color: var(--color-muted-foreground);
+
+    svg {
+      width: 10px;
+      height: 10px;
+    }
+  }
+
+  &__item--contact &__dot {
+    border-color: var(--color-secondary);
+    color: var(--color-secondary);
+  }
+
+  &__item--agent &__dot {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  &__item--internal &__dot {
+    border-color: var(--color-tertiary);
+    color: var(--color-tertiary);
+  }
+
+  &__item--mention &__dot {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
+  &__item--event &__dot {
+    left: 9px;
+    top: 7px;
+    width: 10px;
+    height: 10px;
+  }
+
+  &__event {
+    margin: 0;
+    padding-top: 2px;
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  // --- Notitie uit het notitieblok ---
+  &__note {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--glass-border-white);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-container);
+  }
+
+  &__item--mention &__note {
+    border-color: var(--color-primary-border);
+    background: var(--color-primary-bg-subtle);
+  }
+
+  &__note-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  &__note-title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  &__note-quote {
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-left: 2px solid var(--color-primary-border-active);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--color-surface-container-low);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    color: var(--color-foreground);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  &__note-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  &__note-context {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
+
+  &__note-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-left: auto;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-primary);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // --- Gelinkt vanuit een melding: kort oplichten ---
+  &__item--highlighted > .email-message,
+  &__note--highlighted {
+    animation: timeline-highlight 2.4s var(--ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      box-shadow: 0 0 0 2px var(--color-primary);
+    }
+  }
+}
+
+@keyframes timeline-highlight {
+  0%,
+  40% {
+    box-shadow: 0 0 0 2px var(--color-primary), var(--shadow-glow);
+  }
+
+  100% {
+    box-shadow: none;
+  }
+}
+
+// Mention-chips in de HTML van interne notities (Tiptap)
+.email-message__content .mention,
+.rich-text-editor .mention {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}

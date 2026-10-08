@@ -111,8 +111,7 @@ export function NotificationBell({ className }: { className?: string }) {
           description: payload.preview || payload.subject || undefined,
           action: {
             label: "Bekijk notitie",
-            onClick: () =>
-              router.push(notepadEntryHref(payload.ticket_id, payload.entry_id)),
+            onClick: () => router.push(payload.link_path),
           },
         },
       );
@@ -242,6 +241,8 @@ export function NotificationBell({ className }: { className?: string }) {
       }
       if (notification.type === "deal_rot") {
         router.push("/crm");
+      } else if (notification.link_path) {
+        router.push(notification.link_path);
       } else if (
         notification.type === "ticket_mention" &&
         notification.ticket_id &&
