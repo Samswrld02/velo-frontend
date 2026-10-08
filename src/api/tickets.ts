@@ -7,6 +7,7 @@ import type {
   TicketActivity,
   PaginatedResponse,
 } from "./types";
+import type { MentionableUser } from "@/lib/mentions";
 
 export interface TicketQueryParams {
   inbox_id?: string;
@@ -196,6 +197,12 @@ export async function reorderNotepadEntries(
 export async function getTicketActivity(ticketId: string): Promise<TicketActivity[]> {
   const { data } = await api.get(`/tickets/${ticketId}/activity`);
   return Array.isArray(data) ? data : data.data ?? [];
+}
+
+/** Collega's die je op dit ticket mag @-vermelden: actief, zelfde organisatie, mogen het ticket zien, niet jezelf. */
+export async function getMentionableUsers(ticketId: string): Promise<MentionableUser[]> {
+  const { data } = await api.get(`/tickets/${ticketId}/mentionable-users`);
+  return data;
 }
 
 // --- Assignees ---

@@ -52,6 +52,7 @@ const SUPPORTED_LANGUAGES = [
 ] as const;
 
 interface TicketNotepadProps {
+  ticketId: string;
   entries: TicketNotepadEntry[];
   onAdd: (entryType: "text" | "code" | "file" | "image", file?: File) => void;
   onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
@@ -89,13 +90,14 @@ function toEditableState(entry: TicketNotepadEntry): {
 }
 
 interface SortableEntryProps {
+  ticketId: string;
   entry: TicketNotepadEntry;
   isHighlighted: boolean;
   onUpdate: (entryId: string, data: { content?: string; language?: string }) => void;
   onDelete: (entryId: string) => void;
 }
 
-function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEntryProps) {
+function SortableEntry({ ticketId, entry, isHighlighted, onUpdate, onDelete }: SortableEntryProps) {
   const isText = entry.entry_type === "text";
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(() => toEditableState(entry).text);
@@ -223,6 +225,7 @@ function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEnt
 
         {editing && isText ? (
           <MentionTextarea
+            ticketId={ticketId}
             value={value}
             onChange={setValue}
             onMention={handleMention}
@@ -305,6 +308,7 @@ function SortableEntry({ entry, isHighlighted, onUpdate, onDelete }: SortableEnt
 }
 
 export function TicketNotepad({
+  ticketId,
   entries,
   onAdd,
   onUpdate,
@@ -387,6 +391,7 @@ export function TicketNotepad({
               {entries.map((entry) => (
                 <SortableEntry
                   key={entry.id}
+                  ticketId={ticketId}
                   entry={entry}
                   isHighlighted={entry.id === highlightedEntryId}
                   onUpdate={onUpdate}

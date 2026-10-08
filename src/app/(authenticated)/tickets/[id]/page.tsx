@@ -174,7 +174,7 @@ export default function TicketDetailPage({
 
   const timeline = useTicketTimeline(id);
   const { messages, notepadEntries } = timeline;
-  const { data: mentionableUsers = [] } = useMentionableUsers();
+  const { data: mentionableUsers = [] } = useMentionableUsers(id);
 
   const { data: assignees = [] } = useQuery({
     queryKey: ["ticket-assignees", id],
@@ -852,6 +852,7 @@ export default function TicketDetailPage({
                   Kladblok
                 </h3>
                 <TicketNotepad
+                  ticketId={id}
                   entries={notepadEntries}
                   highlightedEntryId={notepadHighlightId}
                   onAdd={handleNotepadAdd}
