@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useCallback, useMemo } from "react"
-import { useSearchParams } from "next/navigation"
+import { useState, useCallback, useMemo, useEffect } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { User, Mail, Bell, Shield, RotateCcw } from "lucide-react"
@@ -14,7 +14,9 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { RichTextEditor } from "@/components/tickets/RichTextEditor"
+import { DiscordLinkRow } from "@/components/settings/DiscordLinkRow"
 import { getInitials } from "@/lib/utils"
+import { discordLinkMessage } from "@/lib/discordLinkMessage"
 
 type Tab = "profiel" | "handtekening" | "meldingen"
 
@@ -42,6 +44,8 @@ export default function SettingsPage() {
   const { user, isAdmin, setUser } = useAuth()
   const { currentOrganization } = useOrganization()
   const searchParams = useSearchParams()
+  const router = useRouter()
+  const discordStatus = searchParams.get("discord")
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const tab = searchParams.get("tab")
     return (tab ? TAB_PARAM_MAP[tab] : undefined) ?? "profiel"
@@ -96,6 +100,16 @@ export default function SettingsPage() {
       setNotifSlaWarning(notifs?.sla_warning ?? true)
     }
   }
+
+  // After the Discord OAuth flow the backend sends us back with ?discord=<status>
+  useEffect(() => {
+    const message = discordLinkMessage(discordStatus)
+    if (!message) return
+
+    // A fixed id stops React Strict Mode (which runs effects twice in dev) from showing the toast twice
+    toast[message.type](message.text, { id: "discord-link" })
+    router.replace("/settings")
+  }, [discordStatus, router])
 
   const profileMutation = useMutation({
     mutationFn: (data: Parameters<typeof updateProfile>[1]) =>
@@ -246,6 +260,8 @@ export default function SettingsPage() {
                       </span>
                     </div>
                   </div>
+
+                  <DiscordLinkRow />
 
                   <div className="settings__section-footer">
                     <Button
