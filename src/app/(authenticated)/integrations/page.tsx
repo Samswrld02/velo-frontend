@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DiscordLinkRow } from "@/components/integrations/DiscordLinkRow";
+import { DiscordGuildsCard } from "@/components/integrations/DiscordGuildsCard";
 
 export default function IntegrationsPage() {
   const { currentOrganization, setCurrentOrganization } = useOrganization();
@@ -268,7 +269,10 @@ export default function IntegrationsPage() {
       {/* Discord section */}
       <section className="integrations-section">
         <h2 className="integrations-section__title">Discord</h2>
-        <DiscordLinkRow />
+        <div className="integrations-grid">
+          <DiscordLinkRow />
+          <DiscordGuildsCard />
+        </div>
       </section>
     </div>
   );
