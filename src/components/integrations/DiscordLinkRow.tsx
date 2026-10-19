@@ -7,10 +7,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useDiscordLinkStatus } from "@/hooks/useDiscordLinkStatus";
+import { useDiscordConnection } from "@/hooks/useDiscordConnection";
 
 export function DiscordLinkRow() {
   useDiscordLinkStatus();
+  const { data: discordStatus } = useDiscordConnection();
+  const isConnected = discordStatus?.connected ?? false;
 
   return (
     <Card>
@@ -24,6 +28,14 @@ export function DiscordLinkRow() {
             Koppel je Discord-account zodat de Velo-bot weet wie je bent.
           </CardDescription>
         </div>
+        {/* No badge while loading, so it doesn't flash "Niet verbonden" first */}
+        {discordStatus && (
+          <Badge variant={isConnected ? "default" : "secondary"}>
+            {isConnected
+              ? `Verbonden als ${discordStatus.nickname}`
+              : "Niet verbonden"}
+          </Badge>
+        )}
       </CardHeader>
       <CardContent className="integration-card__actions">
         {/* Full-page navigation: the backend redirects on to Discord, so this can't be an axios call */}
@@ -31,7 +43,7 @@ export function DiscordLinkRow() {
           href="/auth/discord/redirect"
           className={buttonVariants({ size: "sm" })}
         >
-          Discord-account koppelen
+          {isConnected ? "Opnieuw koppelen" : "Discord-account koppelen"}
         </a>
       </CardContent>
     </Card>
