@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DiscordLinkRow } from "@/components/integrations/DiscordLinkRow";
 
 export default function IntegrationsPage() {
   const { currentOrganization, setCurrentOrganization } = useOrganization();
@@ -177,7 +178,7 @@ export default function IntegrationsPage() {
       <div className="integrations-page__header">
         <h1 className="page__title">Integrations</h1>
         <p className="page__description">
-          Beheer je Gmail- en Trello-integraties.
+          Beheer je Gmail-, Trello- en Discord-integraties.
         </p>
       </div>
 
@@ -262,6 +263,12 @@ export default function IntegrationsPage() {
             )}
           </CardContent>
         </Card>
+      </section>
+
+      {/* Discord section */}
+      <section className="integrations-section">
+        <h2 className="integrations-section__title">Discord</h2>
+        <DiscordLinkRow />
       </section>
     </div>
   );

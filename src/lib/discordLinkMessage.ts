@@ -3,7 +3,7 @@ export type DiscordLinkMessage = {
   text: string;
 };
 
-// The backend sends the user back to /settings?discord=<status> after the Discord OAuth flow.
+// The backend sends the user back to /integrations?discord=<status> after the Discord OAuth flow.
 export function discordLinkMessage(status: string | null): DiscordLinkMessage | null {
   if (status === "connected") {
     return { type: "success", text: "Discord-account gekoppeld." };
