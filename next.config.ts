@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
         destination: "http://localhost/sanctum/:path*",
       },
       {
+        source: "/auth/discord/:path*",
+        destination: "http://localhost/auth/discord/:path*",
+      },
+      {
         source: "/broadcasting/:path*",
         destination: "http://localhost/broadcasting/:path*",
       },
