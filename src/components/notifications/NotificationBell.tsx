@@ -16,7 +16,8 @@ import {
   deleteNotification,
 } from "@/api/notifications";
 import type { NotificationsResponse } from "@/api/notifications";
-import type { Notification } from "@/api/types";
+import type { MentionBroadcastPayload, Notification } from "@/api/types";
+import { notepadEntryHref } from "@/lib/mentions";
 import {
   Popover,
   PopoverTrigger,
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 
 const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   new_ticket: "Nieuw ticket",
@@ -33,6 +35,7 @@ const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   sla_warning: "SLA dreigt te verlopen",
   sla_first_response_breached: "Eerste reactie SLA geschonden",
   deal_rot: "Deal koelt af",
+  ticket_mention: "Je bent vermeld",
 };
 
 export function NotificationBell({ className }: { className?: string }) {
@@ -40,6 +43,7 @@ export function NotificationBell({ className }: { className?: string }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const orgId = currentOrganization?.id;
+  const { user } = useAuth();
 
   const { data, error } = useQuery({
     queryKey: ["notifications", orgId],
@@ -68,6 +72,58 @@ export function NotificationBell({ className }: { className?: string }) {
       channel.stopListening("NotificationCreated", handleNotificationCreated);
     };
   }, [orgId, queryClient]);
+
+  //handle notifications for assigned tickets
+  useEffect(() => {
+    if (!echo || !user?.id) return;
+    const channel = echo.private(`user.${user.id}`); // user channel from the backend
+    function handleAssigned(payload: {
+      ticket_id?: string;
+      ticket_number?: number;
+      subject?: string;
+    }) {
+      queryClient.invalidateQueries({ queryKey: ["notifications", orgId] });
+
+      //handle toast
+      toast.info(
+        payload.ticket_number
+          ? `Ticket #${payload.ticket_number} aan jou toegewezen`
+          : "Ticket aan jou toegewezen",
+        {
+          description: payload.subject ?? undefined,
+          action: payload.ticket_id
+            ? {
+                label: "Openen",
+                onClick: () => router.push(`/tickets/${payload.ticket_id}`),
+              }
+            : undefined,
+        },
+      );
+    }
+    function handleMentioned(payload: MentionBroadcastPayload) {
+      queryClient.invalidateQueries({ queryKey: ["notifications", orgId] });
+
+      toast.info(
+        payload.ticket_number
+          ? `${payload.mentioned_by} heeft je vermeld in ticket #${payload.ticket_number}`
+          : `${payload.mentioned_by} heeft je vermeld in een ticket`,
+        {
+          description: payload.preview || payload.subject || undefined,
+          action: {
+            label: "Bekijk notitie",
+            onClick: () => router.push(payload.link_path),
+          },
+        },
+      );
+    }
+
+    channel.listen(".AssignedTicket", handleAssigned);
+    channel.listen(".MentionedInNote", handleMentioned);
+    return () => {
+      channel.stopListening(".AssignedTicket", handleAssigned);
+      channel.stopListening(".MentionedInNote", handleMentioned);
+    };
+  }, [user?.id, orgId, queryClient, router]);
 
   const unreadCount = data?.unread_count ?? 0;
   const notifications = data?.data ?? [];
@@ -185,6 +241,16 @@ export function NotificationBell({ className }: { className?: string }) {
       }
       if (notification.type === "deal_rot") {
         router.push("/crm");
+      } else if (notification.link_path) {
+        router.push(notification.link_path);
+      } else if (
+        notification.type === "ticket_mention" &&
+        notification.ticket_id &&
+        notification.ticket_notepad_entry_id
+      ) {
+        router.push(
+          notepadEntryHref(notification.ticket_id, notification.ticket_notepad_entry_id),
+        );
       } else if (notification.ticket_id) {
         router.push(`/tickets/${notification.ticket_id}`);
       }
@@ -246,9 +312,7 @@ export function NotificationBell({ className }: { className?: string }) {
         </div>
         <ScrollArea className="notification-popover__scroll">
           {notifications.length === 0 ? (
-            <div className="notification-popover__empty">
-              Geen meldingen
-            </div>
+            <div className="notification-popover__empty">Geen meldingen</div>
           ) : (
             <div className="notification-list">
               {notifications.map((notification) => (
@@ -286,15 +350,24 @@ export function NotificationBell({ className }: { className?: string }) {
                   </div>
                   {notification.subject && (
                     <p className="notification-item__subject">
-                      {notification.type !== "deal_rot" && notification.ticket_number
+                      {notification.type !== "deal_rot" &&
+                      notification.ticket_number
                         ? `#${notification.ticket_number} — `
                         : ""}
                       {notification.subject}
                     </p>
                   )}
+                  {notification.type === "ticket_mention" &&
+                    notification.preview && (
+                      <p className="notification-item__preview">
+                        {notification.preview}
+                      </p>
+                    )}
                   {notification.customer_name && (
                     <p className="notification-item__customer">
-                      {notification.customer_name}
+                      {notification.type === "ticket_mention"
+                        ? `Door ${notification.customer_name}`
+                        : notification.customer_name}
                     </p>
                   )}
                   <p className="notification-item__time">

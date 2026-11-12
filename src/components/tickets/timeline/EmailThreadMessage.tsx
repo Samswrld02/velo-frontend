@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import DOMPurify from "dompurify";
 import { formatDistanceToNow, format } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -34,52 +34,26 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { emailSnippet, messageAuthorName } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
 import type { TicketMessage, User, Contact } from "@/api/types";
 
 interface EmailThreadMessageProps {
   message: TicketMessage;
   defaultExpanded?: boolean;
-  onTrelloClick?: () => void;
-  onDelete?: (id: string) => void;
+  /** Alleen meegeven als Trello gekoppeld is; anders verdwijnt de menu-optie. */
+  onTrelloClick?: (messageId: string) => void;
+  onDelete?: (messageId: string) => void;
 }
 
-function getAuthorName(message: TicketMessage): string {
-  if (message.author_type === "system") return "Systeem";
-  if (!message.author) return "Onbekend";
-  return (message.author as User | Contact).name ?? "Onbekend";
-}
-
-function getAuthorEmail(message: TicketMessage): string | null {
+/** E-mailadres van de afzender, of null bij systeemberichten en onbekende afzenders. */
+function authorEmailOf(message: TicketMessage): string | null {
   if (message.author_type === "system") return null;
   if (!message.author) return null;
   return (message.author as User | Contact).email ?? null;
 }
 
-function getAuthorInitial(name: string): string {
-  return name.charAt(0).toUpperCase();
-}
-
-function stripAndTruncate(html: string, maxLength = 100): string {
-  // Strip HTML tags but preserve newlines from block elements
-  const withNewlines = html
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(?:p|div|li|h[1-6]|tr|blockquote)>/gi, "\n")
-    .replace(/<[^>]*>/g, " ");
-  // Strip after signature markers (check BEFORE collapsing whitespace)
-  const sigIndex = Math.min(
-    ...["\n--\n", "\n-- \n", "\n___", "\n— "]
-      .map((m) => withNewlines.indexOf(m))
-      .filter((i) => i >= 0)
-      .concat([withNewlines.length]),
-  );
-  const beforeSig = withNewlines.slice(0, sigIndex);
-  // Now collapse whitespace for display
-  const cleaned = beforeSig.replace(/\s+/g, " ").trim();
-  if (cleaned.length <= maxLength) return cleaned;
-  return cleaned.slice(0, maxLength) + "…";
-}
-
+/** Een e-mail of interne notitie in de tijdlijn. Klik op de kop om hem open of dicht te klappen. */
 export function EmailThreadMessage({
   message,
   defaultExpanded = false,
@@ -89,47 +63,46 @@ export function EmailThreadMessage({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const authorName = useMemo(() => getAuthorName(message), [message]);
-  const authorEmail = useMemo(() => getAuthorEmail(message), [message]);
-  const snippet = useMemo(() => stripAndTruncate(message.body), [message.body]);
-  const date = useMemo(() => new Date(message.created_at), [message.created_at]);
+  // Geen useMemo/useCallback nodig: de React Compiler onthoudt deze waarden en functies zelf.
+  const authorName = messageAuthorName(message);
+  const authorInitial = authorName.charAt(0).toUpperCase();
+  const authorEmail = authorEmailOf(message);
+  const snippet = emailSnippet(message.body);
+  const date = new Date(message.created_at);
 
   const isInternal = message.visibility === "internal";
   const isAgent = message.author_type === "agent";
   const isContact = message.author_type === "contact";
+  const isSystem = message.author_type === "system";
 
-  const toggleExpanded = useCallback(() => {
-    setExpanded((prev) => !prev);
-  }, []);
+  function toggleExpanded() {
+    setExpanded(!expanded);
+  }
 
-  const handleTrelloClick = useCallback(() => {
-    onTrelloClick?.();
-  }, [onTrelloClick]);
+  function handleTrelloClick() {
+    onTrelloClick?.(message.id);
+  }
 
-  const handleDelete = useCallback(() => {
-    setShowDeleteConfirm(true);
-  }, []);
-
-  const handleDeleteConfirm = useCallback(() => {
+  function handleDeleteConfirm() {
     onDelete?.(message.id);
-  }, [onDelete, message.id]);
+  }
 
-  const handleDeleteClose = useCallback((open: boolean) => {
+  function handleDeleteDialogChange(open: boolean) {
     if (!open) setShowDeleteConfirm(false);
-  }, []);
+  }
 
-  const handleStopPropagation = useCallback((e: MouseEvent) => {
-    e.stopPropagation();
-  }, []);
+  // Het menu zit in de klikbare kop; zonder dit klapt het bericht ook open of dicht.
+  function stopClickFromReachingHeader(event: MouseEvent) {
+    event.stopPropagation();
+  }
 
   return (
     <>
     <div
       className={cn(
         "email-message",
-        isInternal
-          ? "email-message--internal"
-          : "email-message--default",
+        isInternal && "email-message--internal",
+        !isInternal && "email-message--default",
       )}
     >
       {/* Header — always visible */}
@@ -150,10 +123,10 @@ export function EmailThreadMessage({
               "email-message__avatar-fallback",
               isAgent && "email-message__avatar-fallback--agent",
               isContact && "email-message__avatar-fallback--contact",
-              message.author_type === "system" && "email-message__avatar-fallback--system",
+              isSystem && "email-message__avatar-fallback--system",
             )}
           >
-            {getAuthorInitial(authorName)}
+            {authorInitial}
           </AvatarFallback>
         </Avatar>
 
@@ -198,7 +171,7 @@ export function EmailThreadMessage({
               <span
                 role="button"
                 tabIndex={0}
-                onClick={handleStopPropagation}
+                onClick={stopClickFromReachingHeader}
                 className="email-message__actions-trigger"
               />
             }
@@ -213,7 +186,7 @@ export function EmailThreadMessage({
               </DropdownMenuItem>
             )}
             {onDelete && (
-              <DropdownMenuItem onClick={handleDelete}>
+              <DropdownMenuItem onClick={() => setShowDeleteConfirm(true)}>
                 <Trash2 className="icon icon--sm dropdown-menu__item-icon" />
                 Verwijderen
               </DropdownMenuItem>
@@ -236,7 +209,7 @@ export function EmailThreadMessage({
       )}
     </div>
 
-    <AlertDialog open={showDeleteConfirm} onOpenChange={handleDeleteClose}>
+    <AlertDialog open={showDeleteConfirm} onOpenChange={handleDeleteDialogChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Bericht verwijderen</AlertDialogTitle>

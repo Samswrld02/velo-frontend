@@ -18,6 +18,7 @@ interface TicketListProps {
   selectedTicketId?: string;
   selectedIds: Set<string>;
   isFiltered?: boolean;
+  isMyQueue?: boolean;
   onSelect: (ticket: Ticket) => void;
   onToggleSelect: (ticketId: string) => void;
   onToggleAll: () => void;
@@ -162,6 +163,7 @@ export function TicketList({
   selectedTicketId,
   selectedIds,
   isFiltered,
+  isMyQueue,
   onSelect,
   onToggleSelect,
   onToggleAll,
@@ -215,6 +217,13 @@ export function TicketList({
                 Filters wissen
               </Button>
             )}
+          </>
+        ) : isMyQueue ? (
+          <>
+            <h3 className="ticket-table__empty-title">Geen tickets aan jou toegewezen</h3>
+            <p className="ticket-table__empty-text">
+              Tickets die aan jou worden toegewezen verschijnen hier.
+            </p>
           </>
         ) : (
           <>

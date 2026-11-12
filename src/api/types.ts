@@ -139,6 +139,24 @@ export interface TicketNotepadEntry {
   created_by: string;
   created_at: string;
   updated_at: string;
+  /** Collega's die in deze notitie zijn vermeld, met het moment van vermelden. */
+  mentions?: NotepadMention[];
+}
+
+export interface NotepadMention {
+  user_id: string;
+  name: string;
+  mentioned_at: string;
+}
+
+/** Eén regel uit het ActivityLog van een ticket (status, toewijzing, tags, ...). */
+export interface TicketActivity {
+  id: string;
+  event_type: string;
+  actor_name: string | null;
+  actor_id: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
 }
 
 export interface TicketAssignee {
@@ -173,16 +191,35 @@ export interface TicketTrelloConnection {
 
 export interface Notification {
   id: string;
-  type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning" | "sla_first_response_breached" | "deal_rot";
+  type: "new_ticket" | "ticket_closed" | "new_reply" | "sla_breached" | "sla_warning" | "sla_first_response_breached" | "deal_rot" | "ticket_mention";
   ticket_id: string | null;
+  ticket_notepad_entry_id: string | null;
+  ticket_message_id: string | null;
   inbox_id: string | null;
   crm_deal_id: string | null;
   user_id: string | null;
   customer_name: string | null;
   subject: string | null;
+  /** Bij ticket_mention: de notitietekst op het moment van vermelden. */
+  preview: string | null;
+  /** Pad in de app waar de melding naartoe linkt, bijv. /tickets/1?tab=timeline&entry=2. */
+  link_path: string | null;
   ticket_number: number | null;
   is_read: boolean;
   created_at: string;
+}
+
+/** Realtime payload van het MentionedInNote-event op het private user-channel. */
+export interface MentionBroadcastPayload {
+  ticket_id: string;
+  ticket_number: number | null;
+  subject: string | null;
+  mentioned_by: string;
+  entry_id: string | null;
+  message_id: string | null;
+  link_path: string;
+  /** Leesbare preview van de notitie, met @Naam in plaats van het opslagformaat. */
+  preview: string;
 }
 
 export interface EmailTemplate {
