@@ -41,6 +41,7 @@ export interface Ticket {
   type: "incident" | "question" | "task" | "change";
   channel: "email" | "portal" | "api" | "phone" | "chat";
   tags: string[];
+  ai_classified_fields: string[] | null;
   organization_id: string;
   inbox_id: string | null;
   requester_id: string | null;

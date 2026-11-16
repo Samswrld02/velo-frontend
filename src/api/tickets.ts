@@ -39,6 +39,7 @@ export interface UpdateTicketData {
   priority?: string;
   type?: string;
   channel?: string;
+  category?: string | null;
   tags?: string[];
 }
 
