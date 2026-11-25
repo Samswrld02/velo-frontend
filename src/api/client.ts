@@ -1,4 +1,5 @@
 import axios from "axios";
+import { isPublicPath } from "@/lib/publicPaths";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || "/api/v1",
@@ -22,10 +23,11 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Een 401 op een publieke pagina (bijv. /reset-password) is normaal: je bent daar niet ingelogd.
     if (
       typeof window !== "undefined" &&
       error.response?.status === 401 &&
-      window.location.pathname !== "/login"
+      !isPublicPath(window.location.pathname)
     ) {
       window.location.href = "/login";
     }
