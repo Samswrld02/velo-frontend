@@ -246,6 +246,19 @@ export function describeActivity(activity: TicketActivity): string {
   }
 }
 
+/**
+ * Id van de nieuwste e-mail (public) in het ticket: daar reageert een antwoord op.
+ * Interne notities zijn alleen voor collega's en worden overgeslagen.
+ */
+export function lastPublicMessageId(messages: TicketMessage[]): string | undefined {
+  let newest: TicketMessage | undefined;
+  for (const message of messages) {
+    if (message.visibility !== "public") continue;
+    if (!newest || message.created_at > newest.created_at) newest = message;
+  }
+  return newest?.id;
+}
+
 /** Naam van de afzender van een bericht, met een nette terugval. */
 export function messageAuthorName(message: TicketMessage): string {
   if (message.author_type === "system") return "Systeem";
