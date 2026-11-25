@@ -9,6 +9,7 @@ import {
   filterTimeline,
   groupByDay,
   hasMention,
+  lastPublicMessageId,
   messageAuthorName,
   parseTicketLink,
   type TimelineItem,
@@ -322,6 +323,30 @@ describe("messageAuthorName", () => {
     expect(messageAuthorName(message("m2", at(5, 9), { author: { id: "c2", name: null, email: "p@b.nl" } as TicketMessage["author"] }))).toBe("p@b.nl");
     expect(messageAuthorName(message("m3", at(5, 9), { author_type: "system" }))).toBe("Systeem");
     expect(messageAuthorName(message("m4", at(5, 9)))).toBe("Onbekend");
+  });
+});
+
+describe("lastPublicMessageId", () => {
+  it("slaat een interne notitie na de e-mail van de klant over", () => {
+    const messages = [
+      message("klant", at(5, 9)),
+      message("notitie", at(5, 10), { visibility: "internal", author_type: "agent" }),
+    ];
+    expect(lastPublicMessageId(messages)).toBe("klant");
+  });
+
+  it("kiest de nieuwste e-mail, ook als de lijst niet gesorteerd is", () => {
+    const messages = [message("nieuw", at(6, 9)), message("oud", at(5, 9))];
+    expect(lastPublicMessageId(messages)).toBe("nieuw");
+  });
+
+  it("geeft undefined als er alleen interne notities zijn", () => {
+    const messages = [message("notitie", at(5, 10), { visibility: "internal" })];
+    expect(lastPublicMessageId(messages)).toBeUndefined();
+  });
+
+  it("geeft undefined bij een lege lijst", () => {
+    expect(lastPublicMessageId([])).toBeUndefined();
   });
 });
 

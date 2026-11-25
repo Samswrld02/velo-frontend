@@ -63,7 +63,7 @@ import { PriorityBadge } from "@/components/tickets/PriorityBadge";
 import { SlaDeadlineBadge } from "@/components/tickets/SlaDeadlineBadge";
 import { TicketTimeline } from "@/components/tickets/timeline/TicketTimeline";
 import { useTicketTimeline } from "@/components/tickets/timeline/useTicketTimeline";
-import { parseTicketLink } from "@/lib/timeline";
+import { lastPublicMessageId, parseTicketLink } from "@/lib/timeline";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
 import type { RichTextEditorHandle } from "@/components/tickets/RichTextEditor";
 import { ReplySuggestions } from "@/components/tickets/ReplySuggestions";
@@ -268,7 +268,8 @@ export default function TicketDetailPage({
   });
 
   const replyMutation = useMutation({
-    mutationFn: (body: string) => sendReply(id, body),
+    // Koppel het antwoord aan de laatste e-mail, nooit aan een interne notitie.
+    mutationFn: (body: string) => sendReply(id, body, lastPublicMessageId(messages)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-messages", id] });
       setReplyBody("");
