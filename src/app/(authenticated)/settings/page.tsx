@@ -4,7 +4,7 @@ import { useState, useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { User, Mail, Bell, Shield, RotateCcw } from "lucide-react";
+import { User, Mail, Bell, Shield, RotateCcw, Lock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import { updateProfile } from "@/api/profiles";
@@ -20,20 +20,23 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { RichTextEditor } from "@/components/tickets/RichTextEditor";
+import { TwoFactorSettings } from "@/components/settings/TwoFactorSettings";
 import { getInitials } from "@/lib/utils";
 
-type Tab = "profiel" | "handtekening" | "meldingen";
+type Tab = "profiel" | "handtekening" | "meldingen" | "beveiliging";
 
 const TAB_PARAM_MAP: Record<string, Tab> = {
   notifications: "meldingen",
   profile: "profiel",
   signature: "handtekening",
+  security: "beveiliging",
 };
 
 const NAV_ITEMS: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: "profiel", label: "Profiel", icon: User },
   { key: "handtekening", label: "E-mailhandtekening", icon: Mail },
   { key: "meldingen", label: "Meldingen", icon: Bell },
+  { key: "beveiliging", label: "Beveiliging", icon: Lock },
 ];
 
 function resolveTemplate(
@@ -197,7 +200,7 @@ export default function SettingsPage() {
         <div>
           <h1 className="page__title">Instellingen</h1>
           <p className="page__description">
-            Beheer je profiel, e-mailhandtekening en meldingsvoorkeuren.
+            Beheer je profiel, e-mailhandtekening, meldingsvoorkeuren en beveiliging.
           </p>
         </div>
       </div>
@@ -474,6 +477,9 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
           )}
+
+          {/* Beveiliging Tab */}
+          {activeTab === "beveiliging" && <TwoFactorSettings />}
         </div>
       </div>
     </div>
