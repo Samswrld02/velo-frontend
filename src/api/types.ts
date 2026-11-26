@@ -4,6 +4,7 @@ export interface User {
   name: string;
   is_admin: boolean;
   active: boolean;
+  two_factor_enabled: boolean;
   email_signature: string | null;
   function_title: string | null;
   phone: string | null;
