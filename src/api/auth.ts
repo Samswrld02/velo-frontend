@@ -11,16 +11,29 @@ async function getCsrfCookie(): Promise<void> {
   await axios.get("/sanctum/csrf-cookie", { withCredentials: true });
 }
 
+export type LoginResult =
+  | { twoFactor: true }
+  | { twoFactor: false; user: User };
+
+/**
+ * Logs in with email and password. When the user has 2FA enabled the backend
+ * does not log in yet: the session waits for a code via submitTwoFactorChallenge.
+ */
 export async function login(
   email: string,
   password: string,
-): Promise<User> {
+): Promise<LoginResult> {
   await getCsrfCookie();
-  const { data } = await api.post<{ user: User }>("/login", {
-    email,
-    password,
-  });
-  return data.user;
+  const { data } = await api.post<{ user: User } | { two_factor: true }>(
+    "/login",
+    { email, password },
+  );
+
+  if ("two_factor" in data) {
+    return { twoFactor: true };
+  }
+
+  return { twoFactor: false, user: data.user };
 }
 
 export async function logout(): Promise<void> {

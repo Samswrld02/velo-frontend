@@ -10,12 +10,18 @@ import {
 import { useRouter } from "next/navigation";
 import type { User } from "@/api/types";
 import { login as apiLogin, logout as apiLogout, getMe } from "@/api/auth";
+import {
+  submitTwoFactorChallenge,
+  type TwoFactorChallenge,
+} from "@/api/twoFactor";
 
 interface AuthContextValue {
   user: User | null;
   isAdmin: boolean;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  /** Resolves with twoFactor: true when a 2FA code is still needed. */
+  login: (email: string, password: string) => Promise<{ twoFactor: boolean }>;
+  completeTwoFactorLogin: (challenge: TwoFactorChallenge) => Promise<void>;
   logout: () => Promise<void>;
   setUser: (user: User) => void;
 }
@@ -36,8 +42,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const loggedInUser = await apiLogin(email, password);
-      setUser(loggedInUser);
+      const result = await apiLogin(email, password);
+      if (result.twoFactor) {
+        return { twoFactor: true };
+      }
+
+      setUser(result.user);
+      router.push("/dashboard");
+      return { twoFactor: false };
+    },
+    [router],
+  );
+
+  const completeTwoFactorLogin = useCallback(
+    async (challenge: TwoFactorChallenge) => {
+      await submitTwoFactorChallenge(challenge);
+      setUser(await getMe());
       router.push("/dashboard");
     },
     [router],
@@ -56,6 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAdmin: user?.is_admin ?? false,
         loading,
         login,
+        completeTwoFactorLogin,
         logout,
         setUser,
       }}
