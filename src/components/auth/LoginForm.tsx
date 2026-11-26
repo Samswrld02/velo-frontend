@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 import { AxiosError } from "axios";
+import { TwoFactorChallengeForm } from "./TwoFactorChallengeForm";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -14,6 +15,7 @@ export function LoginForm() {
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [needsTwoFactor, setNeedsTwoFactor] = useState(false);
   const { login } = useAuth();
 
   async function handleSubmit(e: React.FormEvent) {
@@ -22,7 +24,10 @@ export function LoginForm() {
     setFormError(null);
 
     try {
-      await login(email, password);
+      const { twoFactor } = await login(email, password);
+      if (twoFactor) {
+        setNeedsTwoFactor(true);
+      }
     } catch (err) {
       if (
         err instanceof AxiosError &&
@@ -39,6 +44,17 @@ export function LoginForm() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (needsTwoFactor) {
+    return (
+      <TwoFactorChallengeForm
+        onCancel={() => {
+          setNeedsTwoFactor(false);
+          setPassword("");
+        }}
+      />
+    );
   }
 
   return (

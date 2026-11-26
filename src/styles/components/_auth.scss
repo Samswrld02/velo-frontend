@@ -206,7 +206,8 @@
     padding: 0 var(--space-1);
   }
 
-  &__forgot {
+  &__forgot,
+  &__switch {
     font-size: var(--text-xs);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-wide);
@@ -312,6 +313,35 @@
     color: var(--color-muted-foreground);
     cursor: pointer;
     user-select: none;
+  }
+
+  // --- Two-factor step ---
+  &__intro {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+    line-height: var(--leading-relaxed);
+    text-align: center;
+  }
+
+  &__back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    @include transition(color);
+
+    &:hover {
+      color: var(--color-foreground);
+    }
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
   }
 
   // --- Error banner ---
