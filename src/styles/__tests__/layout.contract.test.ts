@@ -39,8 +39,8 @@ describe("lg < 1280", () => {
   it("media query bestaat", () => {
     expect(mediaQueries()).toContain(LG_DOWN);
   });
-  it("sidebar 256px en minder content-padding", () => {
-    expect(decls(":root", LG_DOWN)["--sidebar-width"]).toBe("256px");
+  it("sidebar 248px en minder content-padding", () => {
+    expect(decls(":root", LG_DOWN)["--sidebar-width"]).toBe("248px");
     expect(decls(".app-shell__content", LG_DOWN).padding).toBe("var(--space-8)");
   });
 });

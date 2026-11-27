@@ -253,41 +253,54 @@ export function TwoFactorSettings() {
 
           {step === "setup" && qrCode && (
             <form onSubmit={handleConfirmSetup} className="stack stack--gap-6">
-              <div className="settings__two-factor-setup">
-                <div
-                  className="settings__qr-code"
-                  role="img"
-                  aria-label="QR-code voor je authenticator-app"
-                  dangerouslySetInnerHTML={{ __html: qrCode.svg }}
-                />
-                <div className="stack stack--gap-2">
-                  <span className="settings__pref-label">
-                    1. Scan de QR-code met je authenticator-app
-                  </span>
-                  <span className="settings__pref-description">
-                    Bijvoorbeeld Google Authenticator, Microsoft Authenticator
-                    of 1Password. Lukt scannen niet? Voer deze sleutel dan
-                    handmatig in:
-                  </span>
-                  <code className="settings__secret-key">{secretKey}</code>
-                </div>
-              </div>
-              <div className="form-field">
-                <Label htmlFor="two-factor-setup-code">
-                  2. Voer de 6-cijferige code uit de app in
-                </Label>
-                <Input
-                  id="two-factor-setup-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  placeholder="123456"
-                  required
-                />
-              </div>
+              {/* Fjord: numbered steps, because this really is a sequence */}
+              <ol className="two-factor-steps">
+                <li className="two-factor-steps__step">
+                  <span className="two-factor-steps__marker" aria-hidden="true">1</span>
+                  <div className="settings__two-factor-setup">
+                    <div className="stack stack--gap-2">
+                      <span className="settings__pref-label">
+                        Scan de QR-code met je authenticator-app
+                      </span>
+                      <span className="settings__pref-description">
+                        Bijvoorbeeld Google Authenticator, Microsoft Authenticator
+                        of 1Password. Lukt scannen niet? Voer deze sleutel dan
+                        met de hand in:
+                      </span>
+                      <code className="settings__secret-key">{secretKey}</code>
+                    </div>
+                    <div
+                      className="settings__qr-code"
+                      role="img"
+                      aria-label="QR-code voor je authenticator-app"
+                      dangerouslySetInnerHTML={{ __html: qrCode.svg }}
+                    />
+                  </div>
+                </li>
+                <li className="two-factor-steps__step">
+                  <span className="two-factor-steps__marker" aria-hidden="true">2</span>
+                  <div className="form-field">
+                    <Label htmlFor="two-factor-setup-code">
+                      Voer de 6-cijferige code uit de app in
+                    </Label>
+                    <Input
+                      id="two-factor-setup-code"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      placeholder="123456"
+                      required
+                      className="two-factor-steps__code"
+                    />
+                    <span className="settings__pref-description">
+                      Daarna krijg je herstelcodes. Daarmee kom je binnen als je je telefoon kwijt bent.
+                    </span>
+                  </div>
+                </li>
+              </ol>
               {error && (
                 <p role="alert" className="settings__form-error">
                   {error}

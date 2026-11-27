@@ -129,3 +129,33 @@
     white-space: nowrap;
   }
 }
+
+// Summary chips above the sections (Fjord)
+.integrations-page__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.integrations-page__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-foreground);
+}
+
+.integrations-page__chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+
+  &--ok { background: #2e9150; }
+  &--warn { background: var(--color-status-in-progress); }
+}

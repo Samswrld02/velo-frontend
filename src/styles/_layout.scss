@@ -292,7 +292,7 @@
 // Responsive
 // =============================================================================
 @include below($bp-lg) {
-  :root { --sidebar-width: 256px; }
+  :root { --sidebar-width: 248px; }
   .app-shell__content { padding: var(--space-8); }
 }
 

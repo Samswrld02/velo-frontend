@@ -26,6 +26,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
       variant="outline"
       className={cn("badge--status", `badge--status-${status}`)}
     >
+      <span className="badge__dot" aria-hidden="true" />
       {label}
     </Badge>
   );

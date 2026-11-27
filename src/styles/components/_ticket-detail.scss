@@ -25,7 +25,7 @@
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md);
     color: var(--color-muted-foreground);
     cursor: pointer;
     flex-shrink: 0;
@@ -56,32 +56,35 @@
   }
 
   &__ticket-number {
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-primary);
+    font-size: 0.78125rem;
+    font-weight: var(--font-weight-normal);
+    color: var(--color-muted-foreground);
     font-family: var(--font-mono);
   }
 
   &__subject {
     font-family: var(--font-headline);
     font-size: var(--text-2xl);
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.02em;
     color: var(--color-foreground);
-    margin-top: var(--space-1);
-    line-height: var(--leading-snug);
+    margin-top: var(--space-1-5);
+    line-height: 1.25;
+    text-wrap: balance;
   }
 
   &__trello-btn {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-full);
-    background: var(--color-surface-container-low);
-    border: 1px solid var(--glass-border-white);
-    font-size: var(--text-xs);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-muted-foreground);
+    height: 36px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
     cursor: pointer;
     flex-shrink: 0;
     @include transition((background-color, border-color, color));
@@ -265,7 +268,6 @@
     font-size: var(--text-xs);
     font-weight: var(--font-weight-semibold);
     color: var(--color-muted-foreground);
-    text-transform: uppercase;
     letter-spacing: var(--tracking-widest);
   }
 

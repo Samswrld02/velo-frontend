@@ -28,26 +28,16 @@ export function SlaDeadlineBadge({
     const minutesRemaining = differenceInMinutes(deadline, new Date());
 
     if (slaBreached || minutesRemaining <= 0) {
-      return {
-        label: "Geschonden",
-        modifier: "breached",
-      };
-    }
-
-    if (minutesRemaining < 240) {
-      const hours = Math.floor(minutesRemaining / 60);
-      const mins = minutesRemaining % 60;
-      return {
-        label: `${hours}u ${mins}m`,
-        modifier: "warning",
-      };
+      return { label: "SLA verlopen", modifier: "breached" };
     }
 
     const hours = Math.floor(minutesRemaining / 60);
     const mins = minutesRemaining % 60;
+    const left = hours > 0 ? `${hours} u ${mins} min` : `${mins} min`;
+
     return {
-      label: `${hours}u ${mins}m`,
-      modifier: "ok",
+      label: `SLA over ${left}`,
+      modifier: minutesRemaining < 240 ? "warning" : "ok",
     };
   }, [slaDeadline, slaBreached]);
 

@@ -60,7 +60,7 @@ describe("DealCard", () => {
     render(<DealCard deal={rottingDeal} onDealClick={vi.fn()} />);
 
     expect(
-      screen.getByText("Deal koelt af — laatste activiteit 14 dagen geleden"),
+      screen.getByText("Koelt af: 14 dagen geen activiteit"),
     ).toBeInTheDocument();
   });
 
@@ -68,7 +68,7 @@ describe("DealCard", () => {
     render(<DealCard deal={baseDeal} onDealClick={vi.fn()} />);
 
     expect(
-      screen.queryByText(/Deal koelt af/),
+      screen.queryByText(/Koelt af/),
     ).not.toBeInTheDocument();
   });
 
@@ -82,7 +82,7 @@ describe("DealCard", () => {
     render(<DealCard deal={rottingNoDays} onDealClick={vi.fn()} />);
 
     expect(
-      screen.getByText("Deal koelt af — geen recente activiteit"),
+      screen.getByText("Koelt af: geen recente activiteit"),
     ).toBeInTheDocument();
   });
 

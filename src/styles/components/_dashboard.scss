@@ -200,7 +200,6 @@
     display: block;
     font-size: 0.625rem;
     font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
     letter-spacing: var(--tracking-widest);
     margin-bottom: var(--space-1);
 
@@ -417,24 +416,15 @@
     gap: var(--space-4);
   }
 
-  &__kpi-tile--assigned {
-    background: var(--color-primary-bg);
-    border-color: var(--color-primary-border);
-  }
-
-  &__kpi-tile--resolved {
-    background: var(--color-status-resolved-bg-dim);
-    border-color: var(--color-status-resolved-bg);
-  }
-
-  &__kpi-tile--rate {
-    background: var(--color-tertiary-container-bg);
-    border-color: var(--color-tertiary-container-border);
-  }
-
+  // Fjord: quiet KPI tiles, separated by a hairline instead of coloured fills
+  &__kpi-tile--assigned,
+  &__kpi-tile--resolved,
+  &__kpi-tile--rate,
   &__kpi-tile--response {
-    background: var(--color-accent-bg);
-    border-color: var(--color-border-subtle);
+    background: transparent;
+    border-color: transparent;
+    border-left: 2px solid var(--color-border-subtle);
+    border-radius: 0;
   }
 
   &__kpi-tile-icon {
@@ -647,4 +637,138 @@
   .dash__chart-wrap { min-height: 220px; }
   .dash-activity__item { flex-wrap: wrap; }
   .dash-activity__meta { width: 100%; padding-left: 3.25rem; }
+}
+
+// =============================================================================
+// Setup checklist — "Velo inrichten" (Fjord)
+// =============================================================================
+.setup-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: var(--space-6);
+  padding: var(--space-5) 22px;
+  max-width: 460px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  &__titles {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+
+  &__count {
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  &__dismiss {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+
+    &:hover { background: var(--color-surface); color: var(--color-foreground); }
+
+    svg { width: 15px; height: 15px; }
+  }
+
+  &__progress {
+    display: flex;
+    gap: 4px;
+  }
+
+  &__segment {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--color-border);
+
+    &--done { background: var(--color-primary); }
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2-5);
+    min-height: 36px;
+  }
+
+  &__mark {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-outline);
+    display: grid;
+    place-items: center;
+
+    svg { width: 11px; height: 11px; color: #ffffff; stroke-width: 3.2; }
+  }
+
+  &__item--done &__mark {
+    border: 0;
+    background: #2e9150;
+  }
+
+  &__label {
+    flex: 1;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+  }
+
+  &__item--done &__label {
+    font-weight: var(--font-weight-normal);
+    color: var(--color-muted-foreground);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-outline);
+  }
+
+  &__cta {
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--space-2-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-card);
+    color: var(--color-foreground);
+    font-size: 0.78125rem;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    @include transition((background-color, transform), var(--duration-fast));
+
+    &:hover { background: var(--color-surface); }
+    &:active { transform: scale(0.97); }
+  }
 }

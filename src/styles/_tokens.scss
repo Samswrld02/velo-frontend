@@ -1,6 +1,6 @@
 // =============================================================================
 // Design Tokens — CSS Custom Properties
-// Clean White Base / Professional Helpdesk Design System
+// Fjord — calm, cool helpdesk design system
 // =============================================================================
 
 :root {
@@ -9,121 +9,121 @@
   // Clean, professional foundation for accent color system
   // ---------------------------------------------------------------------------
 
-  // Core surfaces — White foundation
-  --color-background: #ffffff;
-  --color-foreground: #1a1527;
-  --color-surface: #f8f8fc;
-  --color-surface-dim: #f0f0f8;
+  // Core surfaces — Fjord: cool, light ground with white panels
+  --color-background: #f3f6f9;
+  --color-foreground: #0f1e33;
+  --color-surface: #f6f8fb;
+  --color-surface-dim: #ffffff;
   --color-surface-raised: #ffffff;
-  --color-surface-overlay: rgba(255, 255, 255, 0.85);
+  --color-surface-overlay: rgba(255, 255, 255, 0.88);
 
-  // Extended surface hierarchy (tonal layering)
-  --color-surface-container-lowest: #ebebf5;
-  --color-surface-container-low: #f2f2fa;
-  --color-surface-container: #f5f5fd;
-  --color-surface-container-high: #ededf8;
-  --color-surface-container-highest: #e6e6f4;
+  // Extended surface hierarchy (tonal layering, blue-grey bias)
+  --color-surface-container-lowest: #e4eaf0;
+  --color-surface-container-low: #f6f8fb;
+  --color-surface-container: #f3f6f9;
+  --color-surface-container-high: #ebeff4;
+  --color-surface-container-highest: #dde4ec;
   --color-surface-bright: #ffffff;
-  --color-surface-variant: #e8e8f2;
+  --color-surface-variant: #ebeff4;
 
-  // Primary — Indigo (darker for white-base contrast)
+  // Primary — Fjord blue (action, new, focus)
   // --color-primary is overridden at runtime by OrganizationContext for org accent colors
-  --color-primary: #4e45e4;
+  --color-primary: #2357d9;
   --color-primary-hover: color-mix(in srgb, var(--color-primary) 86%, black);
   --color-primary-foreground: #ffffff;
   --color-primary-muted: color-mix(in srgb, var(--color-primary) 8%, white);
   --color-primary-dim: color-mix(in srgb, var(--color-primary) 80%, white);
-  --color-primary-container: color-mix(in srgb, var(--color-primary) 12%, white);
+  --color-primary-container: color-mix(in srgb, var(--color-primary) 10%, white);
   --color-on-primary: #ffffff;
 
-  // Secondary — Blue-violet
-  --color-secondary: #3d38c0;
-  --color-secondary-hover: #2e2a9a;
+  // Secondary — Ink
+  --color-secondary: #0f1e33;
+  --color-secondary-hover: #1c2f4a;
   --color-secondary-foreground: #ffffff;
-  --color-secondary-container: #e0e0ff;
-  --color-on-secondary-container: #1a1566;
+  --color-secondary-container: #e3eaf5;
+  --color-on-secondary-container: #0f1e33;
 
-  // Tertiary — Purple
-  --color-tertiary: #7c5cc7;
-  --color-tertiary-hover: #6a48b8;
-  --color-tertiary-container: #ede4ff;
-  --color-on-tertiary-fixed: #1f0052;
+  // Tertiary — Teal (waiting / integrations)
+  --color-tertiary: #1a8a86;
+  --color-tertiary-hover: #0e6662;
+  --color-tertiary-container: #ddf2f0;
+  --color-on-tertiary-fixed: #0e4f4c;
 
   // Muted / Accent
-  --color-muted: #f0f0f8;
-  --color-muted-foreground: #6b6b8a;
-  --color-accent: #e8e8f2;
-  --color-accent-foreground: #1a1527;
+  --color-muted: #ebeff4;
+  --color-muted-foreground: #5a6a7e;
+  --color-accent: #ebeff4;
+  --color-accent-foreground: #0f1e33;
 
   // Destructive / Error
-  --color-destructive: #d32f4a;
-  --color-destructive-hover: #b8263f;
+  --color-destructive: #c62828;
+  --color-destructive-hover: #a81f1f;
   --color-destructive-foreground: #ffffff;
-  --color-destructive-muted: rgba(211, 47, 74, 0.08);
-  --color-destructive-border: rgba(211, 47, 74, 0.25);
-  --color-error-container: #fce8ec;
-  --color-on-error-container: #b0003a;
+  --color-destructive-muted: rgba(198, 40, 40, 0.08);
+  --color-destructive-border: rgba(198, 40, 40, 0.25);
+  --color-error-container: #fdecec;
+  --color-on-error-container: #b42318;
 
-  // Borders & Outlines — Neutral, visible on white
-  --color-border: rgba(0, 0, 0, 0.10);
-  --color-border-subtle: rgba(0, 0, 0, 0.05);
-  --color-input: #e8e8f2;
+  // Borders & Outlines
+  --color-border: #dde4ec;
+  --color-border-subtle: #ebeff4;
+  --color-input: #dde4ec;
   --color-ring: color-mix(in srgb, var(--color-primary) 30%, transparent);
-  --color-outline: #9090b0;
-  --color-outline-variant: #c8c8e0;
+  --color-outline: #b6c2d0;
+  --color-outline-variant: #dde4ec;
 
   // Popover / Card
   --color-popover: #ffffff;
-  --color-popover-foreground: #1a1527;
+  --color-popover-foreground: #0f1e33;
   --color-card: #ffffff;
-  --color-card-foreground: #1a1527;
+  --color-card-foreground: #0f1e33;
 
-  // Inverse (for contrast elements)
-  --color-inverse-surface: #1a1527;
-  --color-inverse-on-surface: #e6e2ff;
-  --color-inverse-primary: #a7a5ff;
+  // Inverse (selection bar, toasts)
+  --color-inverse-surface: #0f1e33;
+  --color-inverse-on-surface: #ffffff;
+  --color-inverse-primary: #8db8ff;
 
-  // Status colors — darker text tokens for white-base WCAG AA (~6:1 headroom)
-  --color-status-new: #fce8ec;
-  --color-status-new-text: #b0003a;
-  --color-status-in-progress: #e8e6ff;
-  --color-status-in-progress-text: #3d35d0;
-  --color-status-resolved: #e0e0ff;
-  --color-status-resolved-text: #3030c0;
-  --color-status-on-hold: #fef3e0;
-  --color-status-on-hold-text: #7a5200;
-  --color-status-waiting-for-customer: #e0f2fe;
-  --color-status-waiting-for-customer-text: #0c4a6e;
-  --color-status-closed: #f0f0f8;
-  --color-status-closed-text: #5a5a80;
+  // Status colors — text tokens meet WCAG AA on their tinted backgrounds
+  --color-status-new: #1d4cc2;
+  --color-status-new-text: #1d4cc2;
+  --color-status-in-progress: #d99a1e;
+  --color-status-in-progress-text: #855400;
+  --color-status-resolved: #1e6e3a;
+  --color-status-resolved-text: #1e6e3a;
+  --color-status-on-hold: #8c9aab;
+  --color-status-on-hold-text: #465567;
+  --color-status-waiting-for-customer: #1a8a86;
+  --color-status-waiting-for-customer-text: #0e6662;
+  --color-status-closed: #b6c2d0;
+  --color-status-closed-text: #5a6a7e;
 
-  --color-status-new-bg: rgba(176, 0, 58, 0.08);
-  --color-status-new-bg-dim: rgba(176, 0, 58, 0.04);
-  --color-status-in-progress-bg: rgba(78, 69, 228, 0.08);
-  --color-status-on-hold-bg: rgba(122, 82, 0, 0.08);
-  --color-status-waiting-for-customer-bg: rgba(12, 74, 110, 0.08);
-  --color-status-resolved-bg: rgba(48, 48, 192, 0.08);
-  --color-status-resolved-bg-dim: rgba(48, 48, 192, 0.04);
-  --color-status-closed-bg: rgba(90, 90, 128, 0.08);
+  --color-status-new-bg: #e8effc;
+  --color-status-new-bg-dim: #f1f5fe;
+  --color-status-in-progress-bg: #fcf0d8;
+  --color-status-on-hold-bg: #edf1f5;
+  --color-status-waiting-for-customer-bg: #ddf2f0;
+  --color-status-resolved-bg: #e2f3e7;
+  --color-status-resolved-bg-dim: #eff8f2;
+  --color-status-closed-bg: #f0f2f5;
 
   // Priority colors
-  --color-priority-low: #9090b0;
-  --color-priority-low-text: #5a5880;
-  --color-priority-normal: #6b6b8a;
-  --color-priority-high: #7c5cc7;
-  --color-priority-critical: #d32f4a;
+  --color-priority-low: #b6c2d0;
+  --color-priority-low-text: #3f4f63;
+  --color-priority-normal: #3f4f63;
+  --color-priority-high: #bf530a;
+  --color-priority-critical: #c62828;
 
-  --color-priority-low-bg: rgba(90, 88, 128, 0.08);
-  --color-priority-normal-bg: rgba(107, 107, 138, 0.08);
-  --color-priority-high-bg: rgba(124, 92, 199, 0.08);
-  --color-priority-critical-bg: rgba(211, 47, 74, 0.08);
+  --color-priority-low-bg: #f6f8fb;
+  --color-priority-normal-bg: #edf1f5;
+  --color-priority-high-bg: #fdeee3;
+  --color-priority-critical-bg: #fdecec;
 
   // Chart colors
-  --color-chart-1: #4e45e4;
-  --color-chart-2: #3d38c0;
-  --color-chart-3: #7c5cc7;
-  --color-chart-4: #d32f4a;
-  --color-chart-5: #645efb;
+  --color-chart-1: #2357d9;
+  --color-chart-2: #1a8a86;
+  --color-chart-3: #d99a1e;
+  --color-chart-4: #c62828;
+  --color-chart-5: #8c9aab;
 
   // ---------------------------------------------------------------------------
   // Spacing — 8px grid
@@ -147,11 +147,11 @@
 
   // ---------------------------------------------------------------------------
   // Typography — all sizes in rem (base 16px)
-  // Manrope = headline/display, Inter = body/label
+  // Geist for everything; Geist Mono only for ticket numbers and shortcuts
   // ---------------------------------------------------------------------------
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-headline: var(--font-manrope), system-ui, -apple-system, sans-serif;
-  --font-mono: "SF Mono", "Fira Code", monospace;
+  --font-sans: var(--font-geist), system-ui, -apple-system, sans-serif;
+  --font-headline: var(--font-geist), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 
   // Type scale (rem, base = 16px)
   --text-xs: 0.6875rem;   // 11px — labels, metadata
@@ -179,46 +179,47 @@
   --font-weight-extrabold: 800;
 
   // Tracking
-  --tracking-tight: -0.02em;
+  --tracking-tight: -0.025em;
   --tracking-normal: 0em;
-  --tracking-wide: 0.02em;
-  --tracking-widest: 0.08em;
+  --tracking-wide: 0em;      // Fjord: sentence case labels, no tracked-out caps
+  --tracking-widest: 0.01em;
 
   // ---------------------------------------------------------------------------
   // Border Radius — "pill" for interactive, "lg" for structural
   // ---------------------------------------------------------------------------
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-xl: 16px;
-  --radius-2xl: 24px;
+  --radius-2xl: 16px;
   --radius-3xl: 32px;
   --radius-full: 9999px;
 
   // ---------------------------------------------------------------------------
   // Shadows — Neutral black, not indigo-tinted
   // ---------------------------------------------------------------------------
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.18);
+  --shadow-xs: 0 1px 2px rgba(15, 30, 51, 0.04);
+  --shadow-sm: 0 1px 2px rgba(15, 30, 51, 0.08);
+  --shadow-md: 0 4px 14px rgba(15, 30, 51, 0.08);
+  --shadow-lg: 0 10px 24px rgba(15, 30, 51, 0.12);
+  --shadow-xl: 0 16px 40px rgba(15, 30, 51, 0.14);
+  --shadow-2xl: 0 24px 60px rgba(15, 30, 51, 0.22);
   --shadow-glow: 0 0 20px color-mix(in srgb, var(--color-primary) 12%, transparent);
   --shadow-glow-error: 0 0 8px rgba(211, 47, 74, 0.15);
 
   // ---------------------------------------------------------------------------
   // Glassmorphism — Frosted white on light base
   // ---------------------------------------------------------------------------
-  --glass-bg: rgba(255, 255, 255, 0.75);
-  --glass-bg-heavy: rgba(255, 255, 255, 0.92);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-blur: 12px;
-  --glass-blur-heavy: 24px;
+  // Fjord has no frosted glass: these resolve to flat panels and hairlines.
+  --glass-bg: #ffffff;
+  --glass-bg-heavy: #ffffff;
+  --glass-border: #dde4ec;
+  --glass-blur: 0px;
+  --glass-blur-heavy: 0px;
 
   // Glass border — dark overlay (subtle structural border on white)
-  --glass-border-white: rgba(0, 0, 0, 0.06);
+  --glass-border-white: #e4eaf0;
 
   // Dark overlay variants (ascending opacity) — replaces white overlays
   --glass-bg-white-faint: rgba(0, 0, 0, 0.01);
@@ -228,13 +229,13 @@
   --glass-highlight: rgba(0, 0, 0, 0.06);
 
   // Glass surfaces — tonal cell/row backgrounds
-  --glass-bg-light: rgba(248, 248, 252, 0.8);
-  --glass-bg-dim: rgba(248, 248, 252, 0.6);
+  --glass-bg-light: #ffffff;
+  --glass-bg-dim: #f6f8fb;
 
   // Input surfaces
-  --color-input-surface: rgba(0, 0, 0, 0.03);
-  --color-input-surface-focus: rgba(0, 0, 0, 0.05);
-  --color-input-placeholder: rgba(0, 0, 0, 0.35);
+  --color-input-surface: #ffffff;
+  --color-input-surface-focus: #ffffff;
+  --color-input-placeholder: #6b7a8d;
 
   // Primary opacity variants — derived from --color-primary
   --color-primary-bg-subtle: color-mix(in srgb, var(--color-primary) 4%, transparent);
@@ -245,24 +246,24 @@
   --color-primary-border-active: color-mix(in srgb, var(--color-primary) 25%, transparent);
 
   // Secondary muted
-  --color-secondary-muted: rgba(61, 56, 192, 0.1);
+  --color-secondary-muted: rgba(15, 30, 51, 0.08);
 
   // Tertiary opacity variants
-  --color-tertiary-bg-subtle: rgba(124, 92, 199, 0.04);
-  --color-tertiary-bg: rgba(124, 92, 199, 0.08);
-  --color-tertiary-border: rgba(124, 92, 199, 0.15);
-  --color-tertiary-hover-muted: rgba(106, 72, 184, 0.1);
+  --color-tertiary-bg-subtle: rgba(26, 138, 134, 0.04);
+  --color-tertiary-bg: rgba(26, 138, 134, 0.08);
+  --color-tertiary-border: rgba(26, 138, 134, 0.18);
+  --color-tertiary-hover-muted: rgba(14, 102, 98, 0.1);
 
   // Tertiary container
-  --color-tertiary-container-bg: rgba(124, 92, 199, 0.08);
-  --color-tertiary-container-border: rgba(124, 92, 199, 0.15);
+  --color-tertiary-container-bg: rgba(26, 138, 134, 0.08);
+  --color-tertiary-container-border: rgba(26, 138, 134, 0.18);
 
   // Table header text
-  --color-th: #595959;
+  --color-th: #5a6a7e;
 
   // Row/cell hover
-  --color-row-hover: rgba(0, 0, 0, 0.03);
-  --color-cell-hover: rgba(0, 0, 0, 0.04);
+  --color-row-hover: #f6f8fb;
+  --color-cell-hover: #f1f5fe;
 
   // Surface scrim (subtle darkening)
   --color-surface-scrim: rgba(0, 0, 0, 0.06);
@@ -272,19 +273,24 @@
   --color-outline-variant-muted: rgba(0, 0, 0, 0.06);
 
   // Overlays
-  --overlay-bg: rgba(0, 0, 0, 0.35);
-  --overlay-bg-heavy: rgba(0, 0, 0, 0.5);
+  --overlay-bg: rgba(15, 30, 51, 0.28);
+  --overlay-bg-heavy: rgba(15, 30, 51, 0.5);
 
   // ---------------------------------------------------------------------------
   // Transitions
   // ---------------------------------------------------------------------------
-  --duration-fast: 100ms;
-  --duration-normal: 200ms;
-  --duration-slow: 300ms;
-  --duration-slower: 500ms;
-  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  // Fjord motion: fast, ease-out first. Frequent actions (Ctrl K, J/K,
+  // page switches) do not animate.
+  --duration-press: 140ms;   // button press feedback
+  --duration-fast: 120ms;    // hover colour, row highlight
+  --duration-normal: 200ms;  // menus, popovers, selection bar
+  --duration-slow: 240ms;    // toasts, scrims
+  --duration-slower: 320ms;  // side sheets
+  --ease-default: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); // avoid for UI; exits only
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
@@ -303,7 +309,7 @@
   // ---------------------------------------------------------------------------
   // Layout
   // ---------------------------------------------------------------------------
-  --sidebar-width: 320px;
+  --sidebar-width: 248px;
   --sidebar-collapsed-width: 80px;
   --header-height: 64px;
   --content-max-width: 1440px;
@@ -316,5 +322,6 @@
   --gradient-ambient-3: none;
 
   // Signature gradient for CTAs — derived from --color-primary
-  --gradient-primary: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 85%, black));
+  // Fjord uses flat fills; kept as a gradient value so background-image users still work
+  --gradient-primary: linear-gradient(var(--color-primary), var(--color-primary));
 }

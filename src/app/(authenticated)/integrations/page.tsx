@@ -173,15 +173,37 @@ export default function IntegrationsPage() {
     trelloDisconnectMutation.mutate();
   }, [trelloDisconnectMutation]);
 
+  // Summary chips (Fjord): what works, and what needs a look first.
+  // Trello is optional, so it only counts once it is connected; a Gmail inbox
+  // that exists but isn't connected is the one thing that needs attention.
+  const hasTrello = Boolean(currentOrganization?.has_trello_token);
+  const activeCount = gmailInboxes.filter((i) => i.gmail_connected).length + (hasTrello ? 1 : 0);
+  const attentionCount = gmailInboxes.filter((i) => !i.gmail_connected).length;
+
   // ── Render ─────────────────────────────────────────────────────────
   return (
     <div className="integrations-page">
       <div className="integrations-page__header">
-        <h1 className="page__title">Integrations</h1>
+        <h1 className="page__title">Integraties</h1>
         <p className="page__description">
-          Beheer je Gmail-, Trello- en Discord-integraties.
+          Koppel je mailboxen, borden en chatkanalen aan Velo.
         </p>
       </div>
+
+      {!inboxesLoading && (
+        <div className="integrations-page__summary" role="status">
+          <span className="integrations-page__chip">
+            <span className="integrations-page__chip-dot integrations-page__chip-dot--ok" />
+            {activeCount} actief
+          </span>
+          {attentionCount > 0 && (
+            <span className="integrations-page__chip">
+              <span className="integrations-page__chip-dot integrations-page__chip-dot--warn" />
+              {attentionCount} {attentionCount === 1 ? "vraagt" : "vragen"} je aandacht
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Gmail section */}
       <section className="integrations-section">

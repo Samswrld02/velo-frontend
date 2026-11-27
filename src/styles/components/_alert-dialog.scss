@@ -24,7 +24,7 @@
   transform: translate(-50%, -50%);
   gap: var(--space-4);
   border: 1px solid var(--glass-border-white);
-  background: var(--color-background);
+  background: var(--color-card);
   padding: var(--space-6);
   box-shadow: var(--shadow-lg);
   border-radius: var(--radius-lg);
@@ -99,7 +99,7 @@
   justify-content: center;
   border-radius: var(--radius-md);
   border: 1px solid var(--glass-border-white);
-  background: var(--color-background);
+  background: var(--color-card);
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);

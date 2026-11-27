@@ -261,6 +261,7 @@ export default function TicketDetailPage({
       queryClient.invalidateQueries({ queryKey: ["ticket", id] });
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
       queryClient.invalidateQueries({ queryKey: ["ticket-activity", id] });
+      queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
     },
     onError: () => {
       toast.error("Kon ticket niet bijwerken");
@@ -321,6 +322,7 @@ export default function TicketDetailPage({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] });
       queryClient.invalidateQueries({ queryKey: ["ticket-activity", id] });
+      queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
       announcePolite("Medewerker toegevoegd aan ticket");
     },
     onError: () => {
@@ -333,6 +335,7 @@ export default function TicketDetailPage({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ticket-assignees", id] });
       queryClient.invalidateQueries({ queryKey: ["ticket-activity", id] });
+      queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
       announcePolite("Medewerker verwijderd van ticket");
     },
     onError: () => {
@@ -674,6 +677,12 @@ export default function TicketDetailPage({
             </span>
             <StatusBadge status={ticket.status} />
             <PriorityBadge priority={ticket.priority} />
+            {ticket.status !== "resolved" && ticket.status !== "closed" && (
+              <SlaDeadlineBadge
+                slaDeadline={ticket.sla_deadline}
+                slaBreached={ticket.sla_breached}
+              />
+            )}
           </div>
           <h1 className="ticket-detail__subject">{ticket.subject}</h1>
         </div>

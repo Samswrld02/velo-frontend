@@ -57,8 +57,8 @@ export function DealCard({ deal, onDealClick }: DealCardProps) {
         <div className="deal-card__cooling-badge">
           <span>
             {deal.days_since_activity != null
-              ? `Deal koelt af — laatste activiteit ${deal.days_since_activity} dagen geleden`
-              : "Deal koelt af — geen recente activiteit"}
+              ? `Koelt af: ${deal.days_since_activity} dagen geen activiteit`
+              : "Koelt af: geen recente activiteit"}
           </span>
         </div>
       )}

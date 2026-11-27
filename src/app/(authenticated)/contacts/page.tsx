@@ -101,8 +101,8 @@ export default function ContactsPage() {
       {/* Header */}
       <div className="contacts-page__header">
         <div>
-          <h1 className="contacts-page__title">Contacts</h1>
-          <p className="contacts-page__subtitle">Beheer uw relaties en contactpersonen</p>
+          <h1 className="contacts-page__title">Contacten</h1>
+          <p className="contacts-page__subtitle">De mensen en bedrijven die bij je aankloppen</p>
         </div>
         <div className="contacts-page__header-actions">
           <div className="contacts-page__search">

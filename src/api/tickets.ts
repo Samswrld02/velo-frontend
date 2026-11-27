@@ -116,20 +116,19 @@ export async function restoreTicket(id: string): Promise<Ticket> {
   return response.data;
 }
 
-/**
- * Get count of open (new + in_progress) tickets for a single inbox.
- * Uses per_page=1 and reads meta.total from the paginator for efficiency.
- * Delegates to buildParams for consistent filter serialisation.
- */
-export async function getOpenTicketCount(inboxId: string): Promise<number> {
-  const searchParams = buildParams({
-    inbox_id: inboxId,
-    status: ["new", "in_progress"],
-    per_page: 1,
-  });
+export interface TicketCounts {
+  /** Every status except resolved and closed. */
+  open: number;
+  mine: number;
+  unassigned: number;
+  urgent: number;
+  by_inbox: Record<string, number>;
+}
 
-  const response = await api.get(`/tickets?${searchParams.toString()}`);
-  return response.data?.meta?.total ?? 0;
+/** Open-ticket counts for the view tabs, in one request. */
+export async function getTicketCounts(): Promise<TicketCounts> {
+  const { data } = await api.get<{ data: TicketCounts }>("/tickets/counts");
+  return data.data;
 }
 
 // --- Tags ---

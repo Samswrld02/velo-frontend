@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -7,16 +7,15 @@ import { OrganizationProvider } from "@/contexts/OrganizationContext";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import "@/styles/globals.scss";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -30,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="nl" className={`dark ${inter.variable} ${manrope.variable}`}>
+    <html lang="nl" className={`dark ${geist.variable} ${geistMono.variable}`}>
       <body>
         <a href="#main-content" className="skip-to-content">
           Sla navigatie over

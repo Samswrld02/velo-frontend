@@ -16,7 +16,7 @@
   @include focus-ring;
 
   &:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.97);
   }
 
   &:disabled {

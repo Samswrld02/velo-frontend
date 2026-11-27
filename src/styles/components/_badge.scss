@@ -103,41 +103,69 @@
     color: var(--color-muted-foreground);
   }
 
-  // --- Status modifiers ---
+  // --- Status modifiers (Fjord: tinted pill + coloured dot, no outline) ---
+  &--status {
+    height: 24px;
+    gap: var(--space-1-5);
+    padding: 0 var(--space-2-5) 0 var(--space-2);
+    font-size: 0.78125rem; // 12.5px
+    border-color: transparent;
+  }
+
+  .badge__dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
   &--status-new {
     background: var(--color-status-new-bg);
-    color: var(--color-status-new);
-    border-color: var(--color-status-new);
+    color: var(--color-status-new-text);
+    border-color: transparent;
+
+    .badge__dot { background: var(--color-status-new); }
   }
 
   &--status-in_progress {
     background: var(--color-status-in-progress-bg);
     color: var(--color-status-in-progress-text);
-    border-color: var(--color-status-in-progress);
+    border-color: transparent;
+
+    .badge__dot { background: var(--color-status-in-progress); }
   }
 
   &--status-on_hold {
     background: var(--color-status-on-hold-bg);
     color: var(--color-status-on-hold-text);
-    border-color: var(--color-status-on-hold);
+    border-color: transparent;
+
+    .badge__dot { background: var(--color-status-on-hold); }
   }
 
   &--status-waiting_for_customer {
     background: var(--color-status-waiting-for-customer-bg);
     color: var(--color-status-waiting-for-customer-text);
-    border-color: var(--color-status-waiting-for-customer);
+    border-color: transparent;
+
+    .badge__dot { background: var(--color-status-waiting-for-customer); }
   }
 
   &--status-resolved {
     background: var(--color-status-resolved-bg);
-    color: var(--color-status-resolved);
-    border-color: var(--color-status-resolved);
+    color: var(--color-status-resolved-text);
+    border-color: transparent;
+
+    .badge__dot { background: var(--color-status-resolved); }
   }
 
   &--status-closed {
     background: var(--color-status-closed-bg);
     color: var(--color-status-closed-text);
-    border-color: var(--color-status-closed);
+    border-color: transparent;
+
+    .badge__dot { background: var(--color-status-closed); }
   }
 
   // --- Priority modifiers ---
@@ -163,5 +191,72 @@
     background: var(--color-priority-critical-bg);
     color: var(--color-priority-critical);
     border-color: var(--color-priority-critical);
+  }
+}
+
+// SLA countdown (Fjord: amber when under 4 hours, red when expired)
+.badge--sla {
+  height: 24px;
+  gap: var(--space-1-5);
+  padding: 0 var(--space-2-5);
+  font-size: 0.78125rem;
+  border-color: transparent;
+}
+
+.badge--sla-ok {
+  background: var(--color-status-on-hold-bg);
+  color: var(--color-status-on-hold-text);
+}
+
+.badge--sla-warning {
+  background: var(--color-status-in-progress-bg);
+  color: var(--color-status-in-progress-text);
+}
+
+.badge--sla-breached {
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+// =============================================================================
+// Priority — four rising bars + label (Fjord)
+// =============================================================================
+.priority {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-priority-normal);
+  white-space: nowrap;
+
+  &__bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+
+  &__bar {
+    width: 3px;
+    border-radius: 1px;
+    background: var(--color-border);
+
+    &:nth-child(1) { height: 6px; }
+    &:nth-child(2) { height: 9px; }
+    &:nth-child(3) { height: 12px; }
+    &:nth-child(4) { height: 15px; }
+
+    &--on { background: currentColor; }
+  }
+
+  &--high {
+    color: var(--color-priority-high);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &--critical {
+    color: var(--color-priority-critical);
+    font-weight: var(--font-weight-semibold);
   }
 }

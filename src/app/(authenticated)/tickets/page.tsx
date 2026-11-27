@@ -15,7 +15,7 @@ import { MergeTicketsDialog } from "@/components/tickets/MergeTicketsDialog";
 import {
   getTickets,
   getTags,
-  getOpenTicketCount,
+  getTicketCounts,
   exportTickets,
   bulkUpdateTickets,
   mergeTickets,
@@ -200,22 +200,13 @@ export default function TicketsPage() {
     [tags],
   );
 
-  const inboxIds = useMemo(() => inboxes.map((i) => i.id), [inboxes]);
-
-  const { data: openCounts = {} } = useQuery({
-    queryKey: ["open-ticket-counts", inboxIds],
-    queryFn: async () => {
-      const entries = await Promise.all(
-        inboxIds.map(async (id) => {
-          const count = await getOpenTicketCount(id);
-          return [id, count] as const;
-        }),
-      );
-      return Object.fromEntries(entries) as Record<string, number>;
-    },
-    enabled: inboxIds.length > 0,
+  const { data: ticketCounts } = useQuery({
+    queryKey: ["open-ticket-counts", currentOrganization?.id],
+    queryFn: getTicketCounts,
+    enabled: !!currentOrganization,
     staleTime: 60_000,
   });
+  const openCounts = ticketCounts?.by_inbox ?? {};
 
   const { data: profiles = [] } = useQuery({
     queryKey: ["profiles", currentOrganization?.id],
@@ -712,6 +703,9 @@ export default function TicketsPage() {
           className={cn("tickets-page__inbox-tab", selectedInboxId === MY_TICKETS_ID && "tickets-page__inbox-tab--active")}
         >
           Mijn tickets
+          {ticketCounts && ticketCounts.mine > 0 && (
+            <span className="tickets-page__inbox-badge">{ticketCounts.mine}</span>
+          )}
         </button>
         <button
           type="button"
@@ -719,6 +713,9 @@ export default function TicketsPage() {
           className={cn("tickets-page__inbox-tab", selectedInboxId === ALL_INBOXES_ID && "tickets-page__inbox-tab--active")}
         >
           Alle tickets
+          {ticketCounts && ticketCounts.open > 0 && (
+            <span className="tickets-page__inbox-badge">{ticketCounts.open}</span>
+          )}
         </button>
         {inboxes.map((inbox) => (
           <button

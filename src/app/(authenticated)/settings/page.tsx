@@ -200,7 +200,7 @@ export default function SettingsPage() {
         <div>
           <h1 className="page__title">Instellingen</h1>
           <p className="page__description">
-            Beheer je profiel, e-mailhandtekening, meldingsvoorkeuren en beveiliging.
+            Je profiel, e-mailhandtekening, meldingen en beveiliging.
           </p>
         </div>
       </div>

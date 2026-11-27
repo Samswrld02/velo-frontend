@@ -145,10 +145,10 @@ export function Sidebar() {
               )}
             </div>
             <div className="sidebar__org-info">
-              <span className="sidebar__org-name">
-                {currentOrganization?.name ?? "Velo"}
+              <span className="sidebar__org-name">velo</span>
+              <span className="sidebar__org-plan">
+                {currentOrganization?.name ?? "Geen organisatie"}
               </span>
-              <span className="sidebar__org-plan">Enterprise Plan</span>
             </div>
             <div className="sidebar__org-chevron">
               <ChevronsUpDown />
@@ -186,7 +186,7 @@ export function Sidebar() {
         ))}
         {isAdmin && (
           <>
-            <div className="sidebar__section-label">Beheer</div>
+            <div className="sidebar__section-label">Organisatie</div>
             <Link
               href="/admin"
               className={cn(
@@ -195,7 +195,7 @@ export function Sidebar() {
               )}
             >
               <Shield />
-              <span>Admin</span>
+              <span>Beheer</span>
             </Link>
           </>
         )}

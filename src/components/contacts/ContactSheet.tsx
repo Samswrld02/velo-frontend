@@ -14,24 +14,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  User,
-  Mail,
-  Phone,
-  Building2,
-  Briefcase,
-  AlertTriangle,
-  Shield,
-  Save,
-  Loader2,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const PRIORITY_OPTIONS = (["low", "normal", "high", "critical"] as const).map((value) => ({
+  value,
+  label: PRIORITY_LABELS[value] ?? value,
+}));
 
 interface ContactSheetProps {
   open: boolean;
@@ -162,110 +151,119 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
             {isEditing ? "Contact bewerken" : "Nieuw contact"}
           </SheetTitle>
           <p className="contact-sheet__subtitle">
-            {isEditing ? "Wijzig de gegevens van het contact." : "Voeg een nieuw contact toe aan uw organisatie."}
+            {isEditing ? "Wijzigingen gelden ook voor lopende tickets van dit contact." : "Voeg iemand toe die bij je organisatie aanklopt."}
           </p>
         </SheetHeader>
 
         <form onSubmit={handleSubmit} className="contact-sheet__form">
-          {/* Name */}
           <div className="contact-sheet__field">
-            <label className="contact-sheet__label"><User className="contact-sheet__label-icon" /> Naam</label>
+            <label htmlFor="contact-name" className="contact-sheet__label">Naam</label>
             <input
+              id="contact-name"
               type="text"
+              autoComplete="name"
               className="contact-sheet__input"
               value={form.name}
               onChange={(e) => handleFieldChange("name", e.target.value)}
-              placeholder="Jan Jansen"
+              placeholder="Volledige naam"
               aria-invalid={!!errors.name}
               aria-describedby={errors.name ? "error-contact-name" : undefined}
             />
             {errors.name && <p id="error-contact-name" role="alert" className="contact-sheet__error">{errors.name}</p>}
           </div>
 
-          {/* Email */}
           <div className="contact-sheet__field">
-            <label className="contact-sheet__label"><Mail className="contact-sheet__label-icon" /> E-mailadres</label>
+            <label htmlFor="contact-email" className="contact-sheet__label">E-mailadres</label>
             <input
+              id="contact-email"
               type="email"
+              autoComplete="email"
               className="contact-sheet__input"
               value={form.email}
               onChange={(e) => handleFieldChange("email", e.target.value)}
-              placeholder="jan.jansen@voorbeeld.nl"
+              placeholder="naam@bedrijf.nl"
               aria-invalid={!!errors.email}
               aria-describedby={errors.email ? "error-contact-email" : undefined}
             />
             {errors.email && <p id="error-contact-email" role="alert" className="contact-sheet__error">{errors.email}</p>}
           </div>
 
-          {/* Phone */}
           <div className="contact-sheet__field">
-            <label className="contact-sheet__label"><Phone className="contact-sheet__label-icon" /> Telefoon</label>
+            <label htmlFor="contact-phone" className="contact-sheet__label">Telefoon <span className="contact-sheet__optional">(optioneel)</span></label>
             <input
-              type="text"
+              id="contact-phone"
+              type="tel"
+              autoComplete="tel"
               className="contact-sheet__input"
               value={form.phone}
               onChange={(e) => handleFieldChange("phone", e.target.value)}
-              placeholder="06-12345678"
+              placeholder="06 12 34 56 78"
             />
           </div>
 
-          {/* Company */}
           <div className="contact-sheet__field">
-            <label className="contact-sheet__label"><Building2 className="contact-sheet__label-icon" /> Bedrijf</label>
+            <label htmlFor="contact-company-name" className="contact-sheet__label">Bedrijf <span className="contact-sheet__optional">(optioneel)</span></label>
             <input
+              id="contact-company-name"
               type="text"
+              autoComplete="organization"
               className="contact-sheet__input"
               value={form.company_name}
               onChange={(e) => handleFieldChange("company_name", e.target.value)}
-              placeholder="Voorbeeld BV"
+              placeholder="Bedrijfsnaam"
             />
           </div>
 
-          {/* Function */}
           <div className="contact-sheet__field">
-            <label className="contact-sheet__label"><Briefcase className="contact-sheet__label-icon" /> Functietitel</label>
+            <label htmlFor="contact-function-title" className="contact-sheet__label">Functie <span className="contact-sheet__optional">(optioneel)</span></label>
             <input
+              id="contact-function-title"
               type="text"
+              autoComplete="organization-title"
               className="contact-sheet__input"
               value={form.function_title}
               onChange={(e) => handleFieldChange("function_title", e.target.value)}
-              placeholder="Projectmanager"
+              placeholder="Bijvoorbeeld projectleider"
             />
           </div>
 
-          {/* Priority */}
-          <div className="contact-sheet__field">
-            <label className="contact-sheet__label"><AlertTriangle className="contact-sheet__label-icon" /> Standaard prioriteit</label>
-            <Select value={form.priority} onValueChange={(val) => { if (val !== null) handleFieldChange("priority", val); }}>
-              <SelectTrigger className="contact-sheet__select">
-                <SelectValue>{PRIORITY_LABELS[form.priority] ?? form.priority}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="low">Laag</SelectItem>
-                <SelectItem value="normal">Normaal</SelectItem>
-                <SelectItem value="high">Hoog</SelectItem>
-                <SelectItem value="critical">Kritiek</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          {/* Default priority: four options fit as one row of radio buttons */}
+          <fieldset className="contact-sheet__field contact-sheet__fieldset">
+            <legend className="contact-sheet__label">Standaard prioriteit voor nieuwe tickets</legend>
+            <div className="contact-sheet__segments">
+              {PRIORITY_OPTIONS.map((option) => (
+                <label
+                  key={option.value}
+                  className={cn("contact-sheet__segment", form.priority === option.value && "contact-sheet__segment--active")}
+                >
+                  <input
+                    type="radio"
+                    name="contact-priority"
+                    value={option.value}
+                    checked={form.priority === option.value}
+                    onChange={() => handleFieldChange("priority", option.value)}
+                    className="contact-sheet__segment-input"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-          {/* Flagged */}
-          <div className="contact-sheet__flag">
-            <div className="contact-sheet__flag-toggle">
-              <input
-                type="checkbox"
-                id="contact-flagged"
-                className="contact-sheet__checkbox"
-                checked={form.is_flagged}
-                onChange={(e) => handleFieldChange("is_flagged", e.target.checked)}
-              />
-              <Shield className="contact-sheet__flag-icon" />
-            </div>
-            <div>
-              <label htmlFor="contact-flagged" className="contact-sheet__flag-label">Geblokkeerd</label>
-              <p className="contact-sheet__flag-desc">Inkomende e-mails van dit contact worden genegeerd</p>
-            </div>
-          </div>
+          <label htmlFor="contact-flagged" className="contact-sheet__flag">
+            <span className="contact-sheet__flag-text">
+              <span className="contact-sheet__flag-label">Contact blokkeren</span>
+              <span className="contact-sheet__flag-desc">Nieuwe e-mails van dit adres maken geen ticket meer aan.</span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              id="contact-flagged"
+              className="contact-sheet__checkbox"
+              checked={form.is_flagged}
+              onChange={(e) => handleFieldChange("is_flagged", e.target.checked)}
+            />
+          </label>
 
           {isEditing && contact?.trello_board_name && (
             <div className="contact-sheet__trello">
@@ -279,8 +277,7 @@ export function ContactSheet({ open, onOpenChange, contact }: ContactSheetProps)
               <Loader2 className="contact-sheet__spinner" />
             ) : (
               <>
-                <Save />
-                <span>{isEditing ? "Bijwerken" : "Toevoegen"}</span>
+                <span>{isEditing ? "Wijzigingen opslaan" : "Contact toevoegen"}</span>
               </>
             )}
           </button>

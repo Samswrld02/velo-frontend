@@ -32,6 +32,7 @@ import {
   Legend,
 } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SetupChecklist } from "@/components/dashboard/SetupChecklist";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrganization } from "@/contexts/OrganizationContext";
@@ -162,7 +163,7 @@ function ActivityIcon({
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
   const { currentOrganization } = useOrganization();
   const orgId = currentOrganization?.id;
 
@@ -345,16 +346,24 @@ export default function DashboardPage() {
   const showLossAversion =
     slaBreachingSoon > 0 && complianceDrop != null && complianceDrop > 0;
 
+  const hour = new Date().getHours();
+  const dayPart = hour < 12 ? "Goedemorgen" : hour < 18 ? "Goedemiddag" : "Goedenavond";
+  const firstName = user?.name?.split(" ")[0];
+  const greeting = firstName ? `${dayPart}, ${firstName}` : dayPart;
+  const todayLabel = format(new Date(), "EEEE d MMMM", { locale: nl }).replace(/^./, (c) => c.toUpperCase());
+
   return (
     <div className="dash-page">
       <div className="dash">
         {/* Header */}
         <div className="dash__header">
-          <h1 className="dash__title">Dashboard</h1>
+          <h1 className="dash__title">{greeting}</h1>
           <p className="dash__subtitle">
-            Overzicht van alle tickets en statistieken
+            {todayLabel}. Dit speelt er vandaag in je helpdesk.
           </p>
         </div>
+
+        <SetupChecklist />
 
         {/* Loss-Aversion SLA Warning */}
         {showLossAversion && (

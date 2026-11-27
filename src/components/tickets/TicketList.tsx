@@ -108,7 +108,14 @@ function TicketRow({
         <span className="ticket-row__number">#{ticket.ticket_number}</span>
       </td>
       <td className="ticket-row__cell ticket-row__cell--subject">
-        <span className="ticket-row__subject">{ticket.subject}</span>
+        <span className="ticket-row__subject-line">
+          {!ticket.is_read && (
+            <span className="ticket-row__unread-dot">
+              <span className="visually-hidden">Ongelezen</span>
+            </span>
+          )}
+          <span className="ticket-row__subject">{ticket.subject}</span>
+        </span>
         {ticket.requester && (
           <span className="ticket-row__requester">
             {ticket.requester.name} &bull; {ticket.requester.email}
