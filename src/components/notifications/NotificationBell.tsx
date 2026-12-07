@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -38,12 +38,17 @@ const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   ticket_mention: "Je bent vermeld",
 };
 
+// Hoeveel meldingen we per keer tonen. De API geeft er max 50; "Meer laden" laat
+// er steeds PAGE_SIZE meer zien van wat al geladen is.
+const PAGE_SIZE = 10;
+
 export function NotificationBell({ className }: { className?: string }) {
   const { currentOrganization } = useOrganization();
   const queryClient = useQueryClient();
   const router = useRouter();
   const orgId = currentOrganization?.id;
   const { user } = useAuth();
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const { data, error } = useQuery({
     queryKey: ["notifications", orgId],
@@ -127,6 +132,8 @@ export function NotificationBell({ className }: { className?: string }) {
 
   const unreadCount = data?.unread_count ?? 0;
   const notifications = data?.data ?? [];
+  const visibleNotifications = notifications.slice(0, visibleCount);
+  const hasMore = notifications.length > visibleCount;
 
   const markReadMutation = useMutation({
     mutationFn: markNotificationRead,
@@ -279,7 +286,12 @@ export function NotificationBell({ className }: { className?: string }) {
   }, [queryClient, orgId]);
 
   return (
-    <Popover>
+    <Popover
+      onOpenChange={(open) => {
+        // Bij sluiten weer kort beginnen.
+        if (!open) setVisibleCount(PAGE_SIZE);
+      }}
+    >
       <PopoverTrigger
         render={
           <button
@@ -297,7 +309,13 @@ export function NotificationBell({ className }: { className?: string }) {
           </span>
         )}
       </PopoverTrigger>
-      <PopoverContent align="end" className="notification-popover">
+      <PopoverContent
+        align="end"
+        className={cn(
+          "notification-popover",
+          hasMore && "notification-popover--paged",
+        )}
+      >
         <div className="notification-popover__header">
           <h3 className="notification-popover__title">Meldingen</h3>
           {unreadCount > 0 && (
@@ -315,7 +333,7 @@ export function NotificationBell({ className }: { className?: string }) {
             <div className="notification-popover__empty">Geen meldingen</div>
           ) : (
             <div className="notification-list">
-              {notifications.map((notification) => (
+              {visibleNotifications.map((notification) => (
                 <div
                   key={notification.id}
                   role="button"
@@ -381,6 +399,17 @@ export function NotificationBell({ className }: { className?: string }) {
             </div>
           )}
         </ScrollArea>
+        {hasMore && (
+          <div className="notification-popover__footer">
+            <button
+              type="button"
+              className="notification-popover__more"
+              onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+            >
+              Meer laden
+            </button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

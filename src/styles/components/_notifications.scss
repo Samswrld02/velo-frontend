@@ -35,11 +35,23 @@
 }
 
 // --- Popover ---
+// Nooit hoger dan de vrije ruimte op het scherm (--available-height komt van
+// Base UI). De lijst scrolt binnen de popover in plaats van hem op te rekken.
 .notification-popover {
-  width: 380px;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 2 * var(--space-4)));
+  max-height: min(32rem, var(--available-height));
   padding: 0;
 
+  // Zolang er meer te laden is staat de hoogte vast, zodat "Meer laden" de
+  // popover nooit groter maakt.
+  &--paged {
+    height: min(32rem, var(--available-height));
+  }
+
   &__header {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -64,7 +76,35 @@
   }
 
   &__scroll {
-    max-height: 400px;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+
+    // Flexen i.p.v. max-height: 100%, want een percentage werkt niet zolang de
+    // popover geen vaste hoogte heeft. Base UI zet zelf overflow: scroll.
+    .scroll-area__viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+  }
+
+  &__footer {
+    flex-shrink: 0;
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--glass-border-white);
+  }
+
+  &__more {
+    width: 100%;
+    font-size: var(--text-xs);
+    color: var(--color-primary);
+    cursor: pointer;
+    @include transition-fast(opacity);
+
+    &:hover {
+      opacity: 0.8;
+    }
   }
 
   &__empty {
