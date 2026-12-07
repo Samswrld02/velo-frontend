@@ -17,6 +17,16 @@ describe("basis app-shell", () => {
     expect(decls(".app-header__actions")["flex-shrink"]).toBe("0");
   });
 
+  // Een lang e-mailadres mag het menu niet breder maken dan een telefoonscherm.
+  it("profielmenu kapt een lange naam of e-mail af", () => {
+    for (const sel of [".app-header__user-name", ".app-header__user-email"]) {
+      const d = decls(sel);
+      expect(d["max-width"]).toBe("min(20rem, 100vw - 4rem)");
+      expect(d["text-overflow"]).toBe("ellipsis");
+      expect(d["white-space"]).toBe("nowrap");
+    }
+  });
+
   it("profielmenu toont naam en e-mail onder elkaar", () => {
     expect(decls(".app-header__user-name").display).toBe("block");
     expect(decls(".app-header__user-email").display).toBe("block");

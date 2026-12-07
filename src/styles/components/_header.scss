@@ -227,12 +227,18 @@
   // --- Profielmenu: naam en e-mail bovenaan ---
   &__user-name {
     display: block;
+    // Lange naam/e-mail afkappen, anders wordt het menu breder dan een telefoon.
+    max-width: min(20rem, calc(100vw - 4rem));
+    @include truncate;
     font-weight: var(--font-weight-semibold);
     color: var(--color-foreground);
   }
 
   &__user-email {
     display: block;
+    // Lange naam/e-mail afkappen, anders wordt het menu breder dan een telefoon.
+    max-width: min(20rem, calc(100vw - 4rem));
+    @include truncate;
     font-size: var(--text-xs);
     color: var(--color-muted-foreground);
   }
