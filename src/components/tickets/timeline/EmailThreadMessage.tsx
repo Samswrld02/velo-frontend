@@ -166,7 +166,11 @@ export function EmailThreadMessage({
         </Tooltip>
 
         <DropdownMenu>
+          {/* Een <span>, want de trigger staat in de kop-<button> en een button in een
+              button mag niet. nativeButton={false} laat Base UI de knop-toetsen
+              (Enter/Spatie) zelf afhandelen. */}
           <DropdownMenuTrigger
+            nativeButton={false}
             render={
               <span
                 role="button"
