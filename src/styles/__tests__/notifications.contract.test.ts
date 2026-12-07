@@ -23,12 +23,21 @@ describe("meldingen-popover", () => {
     expect(decls(".notification-popover--paged").height).toBe(CAP);
   });
 
-  it("lijst neemt de resterende ruimte en scrolt zelf", () => {
+  it("lijst neemt de resterende ruimte", () => {
     const scroll = decls(".notification-popover__scroll");
     expect(scroll["min-height"]).toBe("0");
     expect(scroll.flex).toBe("1 1 auto");
-    expect(decls(VIEWPORT)["overflow-y"]).toBe("auto");
-    expect(decls(VIEWPORT)["max-height"]).toBe("100%");
+  });
+
+  // Een percentage-hoogte op de viewport werkt niet zonder vaste popover-hoogte
+  // (bij <= 10 meldingen of na de laatste klik). Daarom flext de viewport mee:
+  // dan wordt hij altijd begrensd en scrolt hij (Base UI zet zelf overflow: scroll).
+  it("viewport krimpt mee met de lijst, ook zonder vaste hoogte", () => {
+    const scroll = decls(".notification-popover__scroll");
+    expect(scroll.display).toBe("flex");
+    expect(scroll["flex-direction"]).toBe("column");
+    expect(decls(VIEWPORT).flex).toBe("1 1 auto");
+    expect(decls(VIEWPORT)["min-height"]).toBe("0");
   });
 
   it("header en footer krimpen niet", () => {

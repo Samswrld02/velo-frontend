@@ -78,10 +78,14 @@
   &__scroll {
     flex: 1 1 auto;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
 
+    // Flexen i.p.v. max-height: 100%, want een percentage werkt niet zolang de
+    // popover geen vaste hoogte heeft. Base UI zet zelf overflow: scroll.
     .scroll-area__viewport {
-      max-height: 100%;
-      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
     }
   }
 
