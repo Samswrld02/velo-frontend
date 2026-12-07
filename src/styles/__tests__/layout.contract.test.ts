@@ -126,3 +126,9 @@ describe("sm < 768", () => {
     expect(decls(".app-header", SM).padding).toBe("0 var(--space-3)");
   });
 });
+
+describe("zwevende menu's", () => {
+  it("dropdown-menu ligt in de popover-laag, boven sticky balken", () => {
+    expect(decls(".dropdown-menu-content")["z-index"]).toBe("var(--z-popover)");
+  });
+});
