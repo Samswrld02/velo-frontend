@@ -3,6 +3,16 @@ import { describe, it, expect } from "vitest";
 import { decls, allDecls, mediaQueries, LG_DOWN, MD_DOWN, MD_ONLY, SM } from "./cssContract";
 
 describe("basis app-shell", () => {
+  it("wie-is-ingelogd staat onderaan de sidebar en is geen knop", () => {
+    expect(decls(".sidebar__spacer").flex).toBe("1");
+    expect(decls(".sidebar__user").cursor).toBeUndefined();
+  });
+
+  it("wie-is-ingelogd verborgen in de smalle sidebar", () => {
+    expect(decls(".sidebar--collapsed .sidebar__user").display).toBe("none");
+    expect(decls(".sidebar .sidebar__user", MD_ONLY).display).toBe("none");
+  });
+
   it("knoppen rechtsboven krimpen nooit", () => {
     expect(decls(".app-header__actions")["flex-shrink"]).toBe("0");
   });
@@ -95,6 +105,9 @@ describe("sm < 768", () => {
     const label = decls(".sidebar__item > span:not(.notification-bell__badge)", SM);
     expect(label.position).toBe("absolute");
     expect(label.display).toBeUndefined();
+  });
+  it("wie-is-ingelogd verborgen in de balk", () => {
+    expect(decls(".sidebar__user", SM).display).toBe("none");
   });
   it("nav ligt horizontaal", () => {
     expect(decls(".sidebar__nav", SM)["flex-direction"]).toBe("row");

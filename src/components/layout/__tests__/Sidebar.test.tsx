@@ -37,7 +37,15 @@ describe("Sidebar — bel en profiel staan in de header", () => {
 
   it("sidebar heeft geen profielmenu meer", () => {
     render(<Sidebar />);
-    expect(document.querySelector(".sidebar__user")).toBeNull();
+    expect(screen.queryByText("Uitloggen")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Sam Test/ })).toBeNull();
+  });
+
+  // Alleen ter info: zo zie je linksonder snel wie er is ingelogd.
+  it("toont linksonder wie er is ingelogd", () => {
+    render(<Sidebar />);
+    expect(screen.getByText("Sam Test")).toBeInTheDocument();
+    expect(screen.getByText("sam@velo.nl")).toBeInTheDocument();
   });
 
   it("navigatie blijft staan", () => {

@@ -91,7 +91,7 @@ function OrgSwitchItem({
 
 export function Sidebar() {
   const pathname = usePathname()
-  const { isAdmin } = useAuth()
+  const { user, isAdmin } = useAuth()
   const { currentOrganization, organizations, setCurrentOrganization } =
     useOrganization()
 
@@ -182,6 +182,14 @@ export function Sidebar() {
           </>
         )}
       </nav>
+
+      <div className="sidebar__spacer" />
+
+      {/* Alleen ter info: wie er is ingelogd. Het profielmenu staat rechtsboven in de header. */}
+      <div className="sidebar__user">
+        <span className="sidebar__user-name">{user?.name}</span>
+        <span className="sidebar__user-email">{user?.email}</span>
+      </div>
     </aside>
   )
 }
