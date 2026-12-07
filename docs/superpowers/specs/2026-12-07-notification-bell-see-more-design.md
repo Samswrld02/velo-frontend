@@ -73,6 +73,12 @@ the layout either.
 - A footer **below** the ScrollArea (`.notification-popover__footer`), not
   inside the list, holds a `<button type="button">Meer laden</button>`, shown
   only when `hasMore`. Click → `setVisibleCount((c) => c + PAGE_SIZE)`.
+- While `hasMore` is true the popover gets the modifier
+  `.notification-popover--paged`, which sets a fixed
+  `height: min(32rem, var(--available-height))`. A click on "Meer laden" can
+  therefore never change the popover's size, even with short items.
+- After a click the scroll position stays where it is (decided by Sam); new
+  items appear below and the user scrolls to them.
 - Closing the popover (`onOpenChange(false)`) resets `visibleCount` to
   `PAGE_SIZE`.
 - Mark-read, mark-all-read and delete behave as today. Deleting a visible item
@@ -87,6 +93,8 @@ Component test: `src/components/notifications/__tests__/NotificationBell.test.ts
 - Click → 20 visible; click → 25 visible and the button is gone.
 - 10 or fewer → no button.
 - The button is not inside the scroll area (it sits in the footer).
+- While there is more to show, the popover has `notification-popover--paged`;
+  once everything is shown, it does not.
 - Close and reopen → back to 10.
 
 CSS contract test (style of `src/styles/__tests__/layout.contract.test.ts`,
@@ -96,6 +104,7 @@ using `cssContract` helpers):
 - `.notification-popover` width uses `min(` with `100vw`.
 - `.notification-popover__scroll` has `min-height: 0`.
 - The scroll viewport inside the popover has `overflow-y: auto`.
+- `.notification-popover--paged` has a fixed `height` using `--available-height`.
 
 jsdom cannot measure layout, so the "does not break" guarantee is checked with
 the CSS contracts plus a manual check in the browser (desktop sidebar and
