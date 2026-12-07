@@ -33,7 +33,7 @@ function DropdownMenuContent({
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
-        style={{ zIndex: "var(--z-dropdown)" as string }}
+        style={{ zIndex: "var(--z-popover)" as string }}
         align={align}
         alignOffset={alignOffset}
         side={side}

@@ -1,7 +1,7 @@
 @use "../mixins" as *;
 
 .dropdown-menu-content {
-  z-index: var(--z-dropdown);
+  z-index: var(--z-popover);
   min-width: 128px;
   overflow-x: hidden;
   overflow-y: auto;

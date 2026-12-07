@@ -1,33 +1,27 @@
 "use client";
 
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { useCallback, useState } from "react"
-import { toast } from "sonner"
 import {
   LayoutDashboard,
   Ticket,
   Users,
-  Settings,
   ChevronsUpDown,
   Shield,
-  LogOut,
   Link2,
   TrendingUp,
   Network,
 } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useOrganization } from "@/contexts/OrganizationContext"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { cn, getInitials } from "@/lib/utils"
-import { NotificationBell } from "@/components/notifications/NotificationBell"
+import { cn } from "@/lib/utils"
 import type { Organization } from "@/api/types"
 
 const NAV_LINKS = [
@@ -97,19 +91,9 @@ function OrgSwitchItem({
 
 export function Sidebar() {
   const pathname = usePathname()
-  const router = useRouter()
-  const { user, isAdmin, logout } = useAuth()
+  const { user, isAdmin } = useAuth()
   const { currentOrganization, organizations, setCurrentOrganization } =
     useOrganization()
-
-  const handleOpenSettings = useCallback(() => {
-    router.push("/settings")
-  }, [router])
-
-  const handleLogout = useCallback(async () => {
-    await logout()
-    toast.success("Je bent succesvol uitgelogd.")
-  }, [logout])
 
   const handleSwitchOrg = useCallback(
     (org: Organization) => {
@@ -117,8 +101,6 @@ export function Sidebar() {
     },
     [setCurrentOrganization],
   )
-
-  const initials = user?.name ? getInitials(user.name) : "?"
 
   const [logoError, setLogoError] = useState(false);
   const handleLogoError = useCallback(() => setLogoError(true), []);
@@ -201,38 +183,12 @@ export function Sidebar() {
         )}
       </nav>
 
-      {/* Spacer */}
       <div className="sidebar__spacer" />
 
-      {/* Footer */}
-      <div className="sidebar__footer">
-        <NotificationBell className="sidebar__item" />
-
-        {/* User */}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<button className="sidebar__user" />}
-          >
-            <Avatar size="sm">
-              <AvatarFallback>{initials}</AvatarFallback>
-            </Avatar>
-            <div className="sidebar__user-info">
-              <span className="sidebar__user-name">{user?.name}</span>
-              <span className="sidebar__user-email">{user?.email}</span>
-            </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="right" sideOffset={8}>
-            <DropdownMenuItem onClick={handleOpenSettings}>
-              <Settings />
-              Instellingen
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} variant="destructive">
-              <LogOut />
-              Uitloggen
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      {/* Alleen ter info: wie er is ingelogd. Het profielmenu staat rechtsboven in de header. */}
+      <div className="sidebar__user">
+        <span className="sidebar__user-name">{user?.name}</span>
+        <span className="sidebar__user-email">{user?.email}</span>
       </div>
     </aside>
   )
