@@ -43,21 +43,12 @@ import {
   getDashboardActivityFeed,
   getMyDashboardStats,
 } from "@/api/dashboard";
-import type { DashboardActivity, DashboardTrendPoint } from "@/api/types";
-
-const EVENT_LABELS: Record<string, string> = {
-  status_changed: "Status gewijzigd",
-  priority_changed: "Prioriteit gewijzigd",
-  assignee_added: "Agent toegewezen",
-  assignee_removed: "Agent verwijderd",
-  tag_added: "Tag toegevoegd",
-  tag_removed: "Tag verwijderd",
-  reply_sent: "Reactie verzonden",
-  contact_changed: "Contact gewijzigd",
-  trello_board_connected: "Trello board gekoppeld",
-  trello_board_disconnected: "Trello board ontkoppeld",
-  trello_card_created: "Trello kaart aangemaakt",
-};
+import type { DashboardTrendPoint } from "@/api/types";
+import {
+  activityLabel,
+  activityType,
+  describeDashboardActivity,
+} from "@/lib/dashboardActivity";
 
 const TYPE_COLORS: Record<string, { bg: string; icon: string }> = {
   status: {
@@ -73,6 +64,10 @@ const TYPE_COLORS: Record<string, { bg: string; icon: string }> = {
     icon: "dash-activity__icon-svg--assignee",
   },
   tag: { bg: "dash-activity__icon--tag", icon: "dash-activity__icon-svg--tag" },
+  ticket: {
+    bg: "dash-activity__icon--ticket",
+    icon: "dash-activity__icon-svg--ticket",
+  },
   message: {
     bg: "dash-activity__icon--message",
     icon: "dash-activity__icon-svg--message",
@@ -91,47 +86,6 @@ const TYPE_COLORS: Record<string, { bg: string; icon: string }> = {
   },
 };
 
-function getActivityType(eventType: string): string {
-  if (eventType.includes("trello")) return "trello";
-  if (eventType === "reply_sent") return "message";
-  if (eventType.includes("assignee")) return "assignee";
-  if (eventType.includes("tag")) return "tag";
-  if (eventType.includes("status")) return "status";
-  if (eventType.includes("priority")) return "priority";
-  if (eventType.includes("contact")) return "contact";
-  return "other";
-}
-
-function getActivityDescription(activity: DashboardActivity): string {
-  const d = (activity.details ?? {}) as Record<string, unknown>;
-  switch (activity.event_type) {
-    case "status_changed":
-      return `${d.old_value ?? "?"} → ${d.new_value ?? "?"}`;
-    case "priority_changed":
-      return `${d.oldPriority ?? "?"} → ${d.newPriority ?? "?"}`;
-    case "assignee_added":
-      return `${d.assigneeName ?? "Agent"} toegevoegd`;
-    case "assignee_removed":
-      return `${d.assigneeName ?? "Agent"} verwijderd`;
-    case "tag_added":
-      return `Tag: ${d.tagName ?? "?"}`;
-    case "tag_removed":
-      return `Tag: ${d.tagName ?? "?"}`;
-    case "reply_sent":
-      return d.isInternal ? "Interne notitie" : "Publieke reactie";
-    case "contact_changed":
-      return `Nieuw contact: ${d.newContactName ?? "?"}`;
-    case "trello_board_connected":
-      return `Board: ${d.boardName ?? "?"}`;
-    case "trello_board_disconnected":
-      return `Board: ${d.boardName ?? "?"}`;
-    case "trello_card_created":
-      return `Kaart: ${d.cardTitle ?? "?"} in ${d.listName ?? "?"}`;
-    default:
-      return JSON.stringify(d).substring(0, 50);
-  }
-}
-
 function ActivityIcon({
   type,
   className,
@@ -149,6 +103,7 @@ function ActivityIcon({
     case "assignee":
       return <User className={iconClass} />;
     case "tag":
+    case "ticket":
       return <Ticket className={iconClass} />;
     case "message":
       return <MessageSquare className={iconClass} />;
@@ -734,7 +689,7 @@ export default function DashboardPage() {
             <div className="dash-activity">
               {activities && activities.length > 0 ? (
                 activities.slice(0, 5).map((activity) => {
-                  const type = getActivityType(activity.event_type);
+                  const type = activityType(activity.event_type);
                   const colors = TYPE_COLORS[type] ?? TYPE_COLORS.other;
                   return (
                     <div key={activity.id} className="dash-activity__item">
@@ -743,11 +698,10 @@ export default function DashboardPage() {
                       </div>
                       <div className="dash-activity__body">
                         <p className="dash-activity__label">
-                          {EVENT_LABELS[activity.event_type] ??
-                            activity.event_type}
+                          {activityLabel(activity.event_type)}
                         </p>
                         <p className="dash-activity__desc">
-                          {getActivityDescription(activity)}
+                          {describeDashboardActivity(activity)}
                           {activity.ticket_number &&
                             ` • #${activity.ticket_number}`}
                         </p>
