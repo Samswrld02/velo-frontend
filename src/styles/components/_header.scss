@@ -179,17 +179,9 @@
   &__actions {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
-    margin-left: auto;
-  }
-
-  &__icon-group {
-    display: flex;
-    align-items: center;
+    flex-shrink: 0;
     gap: var(--space-2);
-    padding-right: var(--space-4);
-    border-right: 1px solid var(--glass-border-white);
-    margin-right: var(--space-4);
+    margin-left: auto;
   }
 
   &__icon-btn {
@@ -214,39 +206,8 @@
     }
   }
 
-  // --- CTA Button ---
-  &__cta {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    background: var(--gradient-primary);
-    color: var(--color-primary-foreground);
-    padding: var(--space-2) var(--space-5);
-    border-radius: var(--radius-full);
-    font-weight: var(--font-weight-semibold);
-    font-size: var(--text-sm);
-    box-shadow: var(--shadow-lg), var(--shadow-glow);
-    cursor: pointer;
-    @include transition((transform, box-shadow));
-
-    &:hover {
-      transform: scale(1.05);
-      box-shadow: var(--shadow-xl), 0 0 30px var(--color-primary-border-active);
-    }
-
-    &:active {
-      transform: scale(0.95);
-    }
-
-    svg {
-      width: 1.125rem;
-      height: 1.125rem;
-    }
-  }
-
   // --- Avatar ---
   &__avatar {
-    margin-left: var(--space-2);
     cursor: pointer;
     background: none;
     border: none;
@@ -262,6 +223,19 @@
       border-radius: var(--radius-full);
     }
   }
+
+  // --- Profielmenu: naam en e-mail bovenaan ---
+  &__user-name {
+    display: block;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+  }
+
+  &__user-email {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+  }
 }
 
 // =============================================================================
@@ -275,6 +249,5 @@
 @include below($bp-sm) {
   .app-header { padding: 0 var(--space-3); gap: var(--space-2); }
   .app-header__actions { gap: var(--space-1); }
-  .app-header__icon-group { gap: 0; padding-right: 0; margin-right: 0; border-right: 0; }
   .app-header__search-input { padding-right: var(--space-3); }
 }

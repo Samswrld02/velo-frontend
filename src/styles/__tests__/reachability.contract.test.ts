@@ -8,7 +8,6 @@ const MUST_STAY_REACHABLE = [
   ".ticket-row__cell:nth-child(1)",
   ".ticket-row__cell:nth-child(8)",
   ".sidebar__item",
-  ".sidebar__user",
   ".sidebar__org-switcher",
   ".sidebar__org-button",
   ".notification-bell",

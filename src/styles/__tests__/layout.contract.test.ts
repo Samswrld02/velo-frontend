@@ -3,6 +3,15 @@ import { describe, it, expect } from "vitest";
 import { decls, allDecls, mediaQueries, LG_DOWN, MD_DOWN, MD_ONLY, SM } from "./cssContract";
 
 describe("basis app-shell", () => {
+  it("knoppen rechtsboven krimpen nooit", () => {
+    expect(decls(".app-header__actions")["flex-shrink"]).toBe("0");
+  });
+
+  it("profielmenu toont naam en e-mail onder elkaar", () => {
+    expect(decls(".app-header__user-name").display).toBe("block");
+    expect(decls(".app-header__user-email").display).toBe("block");
+  });
+
   it("header staat in de flow, niet fixed", () => {
     expect(decls(".app-header").position).toBe("relative");
   });
@@ -87,9 +96,8 @@ describe("sm < 768", () => {
     expect(label.position).toBe("absolute");
     expect(label.display).toBeUndefined();
   });
-  it("nav en footer liggen horizontaal", () => {
+  it("nav ligt horizontaal", () => {
     expect(decls(".sidebar__nav", SM)["flex-direction"]).toBe("row");
-    expect(decls(".sidebar__footer", SM)["flex-direction"]).toBe("row");
   });
   it("header compacter", () => {
     expect(decls(".app-header", SM).padding).toBe("0 var(--space-3)");

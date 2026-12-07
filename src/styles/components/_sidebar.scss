@@ -7,18 +7,13 @@
   .sidebar__org-switcher { padding: 0 var(--space-2); }
   .sidebar__org-info,
   .sidebar__org-chevron,
-  .sidebar__section-label,
-  .sidebar__user-info { display: none; }
+  .sidebar__section-label { display: none; }
   .sidebar__item {
     justify-content: center;
     padding: var(--space-2);
     margin: 0;
 
     > span:not(.notification-bell__badge) { @include visually-hidden-label; }
-  }
-  .sidebar__user {
-    justify-content: center;
-    padding: var(--space-2);
   }
 }
 
@@ -217,60 +212,6 @@
     letter-spacing: var(--tracking-wide);
   }
 
-  // --- Spacer ---
-  &__spacer {
-    flex: 1;
-  }
-
-  // --- Footer ---
-  &__footer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-0-5);
-    padding: var(--space-4) var(--space-2) 0;
-    border-top: 1px solid var(--color-border-subtle);
-    margin-top: var(--space-2);
-
-    .notification-bell {
-      width: 100%;
-    }
-  }
-
-  // --- User ---
-  &__user {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2);
-    margin: 0 var(--space-1);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    @include transition(background-color);
-
-    &:hover {
-      background: var(--color-surface);
-    }
-  }
-
-  &__user-info {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  &__user-name {
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-foreground);
-    @include truncate;
-  }
-
-  &__user-email {
-    font-size: var(--text-xs);
-    color: var(--color-muted-foreground);
-    @include truncate;
-  }
-
   // --- Collapsed ---
   &--collapsed {
     width: var(--sidebar-collapsed-width);
@@ -316,9 +257,7 @@
   .sidebar__org-icon { width: 2rem; height: 2rem; }
   .sidebar__org-info,
   .sidebar__org-chevron,
-  .sidebar__section-label,
-  .sidebar__user-info,
-  .sidebar__spacer { display: none; }
+  .sidebar__section-label { display: none; }
 
   .sidebar__nav {
     flex-direction: row;
@@ -327,18 +266,6 @@
     gap: 0;
     padding: 0;
     flex: 1 1 auto;
-  }
-
-  .sidebar__footer {
-    flex-direction: row;
-    align-items: center;
-    gap: 0;
-    padding: 0;
-    margin: 0;
-    border-top: 0;
-    flex-shrink: 0;
-
-    .notification-bell { width: auto; }
   }
 
   .sidebar__item {
@@ -353,5 +280,4 @@
   }
   .sidebar__item--active { box-shadow: none; }
   .sidebar__item > span:not(.notification-bell__badge) { @include visually-hidden-label; }
-  .sidebar__user { width: auto; padding: var(--space-1); }
 }
