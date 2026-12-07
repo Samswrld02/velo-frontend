@@ -132,3 +132,21 @@ describe("zwevende menu's", () => {
     expect(decls(".dropdown-menu-content")["z-index"]).toBe("var(--z-popover)");
   });
 });
+
+describe("knoppen rechtsboven", () => {
+  // De avatar krijgt dezelfde hover als de meldingenbel (.notification-bell).
+  it("avatar heeft dezelfde hover als de bel", () => {
+    const bell = decls(".notification-bell");
+    const avatar = decls(".app-header__avatar");
+    expect(avatar["border-radius"]).toBe(bell["border-radius"]);
+    expect(decls(".app-header__avatar:hover").background).toBe(
+      decls(".notification-bell:hover").background,
+    );
+  });
+
+  it("avatar is even groot als de bel", () => {
+    const avatar = decls(".app-header__avatar");
+    expect(avatar.width).toBe("2.25rem");
+    expect(avatar.height).toBe("2.25rem");
+  });
+});
