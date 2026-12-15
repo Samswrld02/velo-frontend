@@ -269,6 +269,16 @@
     }
   }
 
+  &__contacts {
+    width: var(--anchor-width);
+  }
+
+  // De focus blijft in het zoekveld, dus de gemarkeerde optie krijgt geen :focus
+  &__contact[data-highlighted] {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+
   &__empty-contacts {
     padding: var(--space-3);
     text-align: center;
