@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Combobox } from "@base-ui/react/combobox";
 import {
   Sheet,
   SheetContent,
@@ -27,6 +28,11 @@ import { AxiosError } from "axios";
 
 type FieldErrors = Partial<Record<"inbox" | "contact" | "subject" | "description", string>>;
 
+const VALID_PRIORITIES = ["low", "normal", "high", "critical"];
+
+const getContactName = (contact: Contact) => contact.name ?? contact.email;
+const isSameContact = (a: Contact, b: Contact) => a.id === b.id;
+
 const API_FIELD_MAP: Record<string, keyof FieldErrors> = {
   inbox_id: "inbox",
   requester_id: "contact",
@@ -49,7 +55,7 @@ export function NewTicketSheet({
 }: NewTicketSheetProps) {
   const queryClient = useQueryClient();
   const [selectedInbox, setSelectedInbox] = useState("");
-  const [selectedContact, setSelectedContact] = useState("");
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [sendEmail, setSendEmail] = useState(false);
@@ -58,14 +64,15 @@ export function NewTicketSheet({
   const [priorityAutoSet, setPriorityAutoSet] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [contactSearch, setContactSearch] = useState("");
-  const [contactsLoading, setContactsLoading] = useState(false);
+  const [loadedSearch, setLoadedSearch] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
     if (open) {
       const inboxId = getInboxFilter(defaultInboxId ?? ALL_INBOXES_ID) ?? inboxes[0]?.id ?? "";
       setSelectedInbox(inboxId);
-      setSelectedContact("");
+      setSelectedContact(null);
+      setContactSearch("");
       setSubject("");
       setDescription("");
       setSendEmail(false);
@@ -77,35 +84,37 @@ export function NewTicketSheet({
 
   useEffect(() => {
     if (!open) return;
+    let cancelled = false;
     const timer = setTimeout(async () => {
-      setContactsLoading(true);
       try {
         const result = await getContacts({ search: contactSearch || undefined, per_page: 50 });
-        setContacts(result.data);
-      } catch { /* silently fail */ } finally { setContactsLoading(false); }
+        if (!cancelled) setContacts(result.data);
+      } catch { /* silently fail */ } finally { if (!cancelled) setLoadedSearch(contactSearch); }
     }, 300);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [open, contactSearch]);
 
   const handleSubjectChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setSubject(e.target.value); setErrors((prev) => ({ ...prev, subject: undefined })); }, []);
   const handleDescriptionChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => { setDescription(e.target.value); setErrors((prev) => ({ ...prev, description: undefined })); }, []);
   const handleSendEmailChange = useCallback((checked: boolean) => { setSendEmail(checked); setErrors((prev) => ({ ...prev, description: undefined })); }, []);
-  const handleContactSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setContactSearch(e.target.value); }, []);
+  // Een keuze vult ook het zoekveld met de naam; alleen wat de gebruiker zelf typt is een zoekopdracht.
+  const handleContactSearchChange = useCallback((value: string, { reason }: Combobox.Root.ChangeEventDetails) => {
+    setContactSearch(reason === "input-change" ? value : "");
+  }, []);
 
-  const handleContactSelect = useCallback(
-    (contactId: string) => {
-      setSelectedContact(contactId);
-      const contact = contacts.find((c) => c.id === contactId);
-      const validPriorities = ["low", "normal", "high", "critical"];
-      if (contact?.priority && validPriorities.includes(contact.priority)) {
-        setPriority(contact.priority);
-        setPriorityAutoSet(true);
-      } else {
-        setPriorityAutoSet(false);
-      }
-    },
-    [contacts],
-  );
+  const handleContactChange = useCallback((contact: Contact | null) => {
+    setSelectedContact(contact);
+    setErrors((prev) => ({ ...prev, contact: undefined }));
+    if (contact?.priority && VALID_PRIORITIES.includes(contact.priority)) {
+      setPriority(contact.priority);
+      setPriorityAutoSet(true);
+    } else {
+      setPriorityAutoSet(false);
+    }
+  }, []);
 
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
@@ -122,16 +131,6 @@ export function NewTicketSheet({
       }
     },
     [],
-  );
-
-  const handleContactValueChange = useCallback(
-    (val: string | null) => {
-      if (val) {
-        handleContactSelect(val);
-        setErrors((prev) => ({ ...prev, contact: undefined }));
-      }
-    },
-    [handleContactSelect],
   );
 
   const handlePriorityChange = useCallback(
@@ -154,7 +153,7 @@ export function NewTicketSheet({
       if (!subject.trim()) fieldErrors.subject = "Vul een onderwerp in.";
       if (sendEmail && !description.trim()) fieldErrors.description = "Vul een beschrijving in, dit wordt de tekst van de e-mail.";
 
-      if (Object.keys(fieldErrors).length > 0) {
+      if (!selectedContact || Object.keys(fieldErrors).length > 0) {
         setErrors(fieldErrors);
         return;
       }
@@ -163,7 +162,7 @@ export function NewTicketSheet({
       try {
         await createTicket({
           inbox_id: selectedInbox,
-          requester_id: selectedContact,
+          requester_id: selectedContact.id,
           subject: subject.trim(),
           description: description.trim() || undefined,
           priority: priority as "low" | "normal" | "high" | "critical",
@@ -230,29 +229,41 @@ export function NewTicketSheet({
               <User className="new-ticket-sheet__label-icon" />
               Contact
             </label>
-            <input
-              type="text"
-              className="new-ticket-sheet__input"
-              placeholder="Zoek contact..."
-              aria-label="Zoek contact op naam of e-mail"
-              value={contactSearch}
-              onChange={handleContactSearchChange}
-            />
-            <Select value={selectedContact} onValueChange={handleContactValueChange}>
-              <SelectTrigger className="select-trigger--full" aria-invalid={!!errors.contact} aria-describedby={errors.contact ? "error-contact" : undefined}>
-                <SelectValue placeholder={contactsLoading ? "Laden..." : "Selecteer een contact"}>{selectedContact ? (contacts.find((c) => c.id === selectedContact)?.name ?? selectedContact) : null}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {contacts.map((contact) => (
-                  <SelectItem key={contact.id} value={contact.id}>
-                    {contact.name} ({contact.email})
-                  </SelectItem>
-                ))}
-                {contacts.length === 0 && !contactsLoading && (
-                  <div className="new-ticket-sheet__empty-contacts">Geen contacten gevonden</div>
-                )}
-              </SelectContent>
-            </Select>
+            <Combobox.Root
+              items={contacts}
+              filter={null}
+              value={selectedContact}
+              onValueChange={handleContactChange}
+              onInputValueChange={handleContactSearchChange}
+              itemToStringLabel={getContactName}
+              isItemEqualToValue={isSameContact}
+            >
+              <Combobox.Input
+                className="new-ticket-sheet__input"
+                placeholder="Zoek contact..."
+                aria-label="Zoek contact op naam of e-mail"
+                aria-invalid={!!errors.contact}
+                aria-describedby={errors.contact ? "error-contact" : undefined}
+              />
+              <Combobox.Portal>
+                <Combobox.Positioner sideOffset={4} style={{ zIndex: "var(--z-popover)" }}>
+                  <Combobox.Popup className="select-content new-ticket-sheet__contacts">
+                    <Combobox.Empty>
+                      <div className="new-ticket-sheet__empty-contacts">
+                        {loadedSearch === contactSearch ? "Geen contacten gevonden" : "Zoeken..."}
+                      </div>
+                    </Combobox.Empty>
+                    <Combobox.List>
+                      {(contact: Contact) => (
+                        <Combobox.Item key={contact.id} value={contact} className="select-item new-ticket-sheet__contact">
+                          {contact.name} ({contact.email})
+                        </Combobox.Item>
+                      )}
+                    </Combobox.List>
+                  </Combobox.Popup>
+                </Combobox.Positioner>
+              </Combobox.Portal>
+            </Combobox.Root>
             {errors.contact && <p id="error-contact" role="alert" className="new-ticket-sheet__error">{errors.contact}</p>}
           </div>
 
