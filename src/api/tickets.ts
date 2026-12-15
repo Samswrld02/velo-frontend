@@ -29,6 +29,8 @@ export interface CreateTicketData {
   priority?: "low" | "normal" | "high" | "critical";
   type?: "incident" | "question" | "task" | "change";
   channel?: "email" | "portal" | "api" | "phone" | "chat";
+  /** Mail de beschrijving direct naar het contact, met het onderwerp van het ticket. */
+  send_email?: boolean;
   tags?: string[];
 }
 

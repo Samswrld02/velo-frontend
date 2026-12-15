@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, Inbox, User, FileText, AlignLeft, AlertTriangle, Send } from "lucide-react";
 import { PRIORITY_LABELS } from "@/lib/labels";
 import { createTicket } from "@/api/tickets";
@@ -23,12 +24,13 @@ import { getContacts } from "@/api/contacts";
 import type { ApiError, Inbox as InboxType, Contact } from "@/api/types";
 import { AxiosError } from "axios";
 
-type FieldErrors = Partial<Record<"inbox" | "contact" | "subject", string>>;
+type FieldErrors = Partial<Record<"inbox" | "contact" | "subject" | "description", string>>;
 
 const API_FIELD_MAP: Record<string, keyof FieldErrors> = {
   inbox_id: "inbox",
   requester_id: "contact",
   subject: "subject",
+  description: "description",
 };
 
 interface NewTicketSheetProps {
@@ -49,6 +51,7 @@ export function NewTicketSheet({
   const [selectedContact, setSelectedContact] = useState("");
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
+  const [sendEmail, setSendEmail] = useState(false);
   const [priority, setPriority] = useState("normal");
   const [loading, setLoading] = useState(false);
   const [priorityAutoSet, setPriorityAutoSet] = useState(false);
@@ -64,6 +67,7 @@ export function NewTicketSheet({
       setSelectedContact("");
       setSubject("");
       setDescription("");
+      setSendEmail(false);
       setPriority("normal");
       setPriorityAutoSet(false);
       setErrors({});
@@ -83,7 +87,8 @@ export function NewTicketSheet({
   }, [open, contactSearch]);
 
   const handleSubjectChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setSubject(e.target.value); setErrors((prev) => ({ ...prev, subject: undefined })); }, []);
-  const handleDescriptionChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => { setDescription(e.target.value); }, []);
+  const handleDescriptionChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => { setDescription(e.target.value); setErrors((prev) => ({ ...prev, description: undefined })); }, []);
+  const handleSendEmailChange = useCallback((checked: boolean) => { setSendEmail(checked); setErrors((prev) => ({ ...prev, description: undefined })); }, []);
   const handleContactSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => { setContactSearch(e.target.value); }, []);
 
   const handleContactSelect = useCallback(
@@ -146,6 +151,7 @@ export function NewTicketSheet({
       if (!selectedInbox) fieldErrors.inbox = "Selecteer een inbox.";
       if (!selectedContact) fieldErrors.contact = "Selecteer een contact.";
       if (!subject.trim()) fieldErrors.subject = "Vul een onderwerp in.";
+      if (sendEmail && !description.trim()) fieldErrors.description = "Vul een beschrijving in, dit wordt de tekst van de e-mail.";
 
       if (Object.keys(fieldErrors).length > 0) {
         setErrors(fieldErrors);
@@ -162,6 +168,7 @@ export function NewTicketSheet({
           priority: priority as "low" | "normal" | "high" | "critical",
           type: "incident",
           channel: "portal",
+          send_email: sendEmail,
         });
         queryClient.invalidateQueries({ queryKey: ["tickets"] });
         queryClient.invalidateQueries({ queryKey: ["open-ticket-counts"] });
@@ -185,7 +192,7 @@ export function NewTicketSheet({
         setLoading(false);
       }
     },
-    [selectedInbox, selectedContact, subject, description, priority, queryClient, onClose],
+    [selectedInbox, selectedContact, subject, description, sendEmail, priority, queryClient, onClose],
   );
 
   return (
@@ -278,7 +285,17 @@ export function NewTicketSheet({
               onChange={handleDescriptionChange}
               placeholder="Gedetailleerde beschrijving van het probleem"
               rows={5}
+              aria-invalid={!!errors.description}
+              aria-describedby={errors.description ? "error-description" : undefined}
             />
+            {errors.description && <p id="error-description" role="alert" className="new-ticket-sheet__error">{errors.description}</p>}
+            <div className="new-ticket-sheet__check">
+              <Checkbox id="new-ticket-send-email" checked={sendEmail} onCheckedChange={handleSendEmailChange} />
+              <label htmlFor="new-ticket-send-email">Verstuur als e-mail naar contact</label>
+            </div>
+            {sendEmail && (
+              <p className="new-ticket-sheet__hint">Het contact krijgt direct een e-mail met dit onderwerp en deze beschrijving.</p>
+            )}
           </div>
 
           {/* Priority */}
