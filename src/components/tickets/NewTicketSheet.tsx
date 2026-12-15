@@ -19,6 +19,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, Inbox, User, FileText, AlignLeft, AlertTriangle, Send } from "lucide-react";
 import { PRIORITY_LABELS } from "@/lib/labels";
+import { ALL_INBOXES_ID, getInboxFilter } from "@/lib/ticketQueue";
 import { createTicket } from "@/api/tickets";
 import { getContacts } from "@/api/contacts";
 import type { ApiError, Inbox as InboxType, Contact } from "@/api/types";
@@ -62,7 +63,7 @@ export function NewTicketSheet({
 
   useEffect(() => {
     if (open) {
-      const inboxId = defaultInboxId && defaultInboxId !== "all" ? defaultInboxId : inboxes[0]?.id ?? "";
+      const inboxId = getInboxFilter(defaultInboxId ?? ALL_INBOXES_ID) ?? inboxes[0]?.id ?? "";
       setSelectedInbox(inboxId);
       setSelectedContact("");
       setSubject("");

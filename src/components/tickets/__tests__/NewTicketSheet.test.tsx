@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NewTicketSheet } from "../NewTicketSheet";
+import { ALL_INBOXES_ID, MY_TICKETS_ID } from "@/lib/ticketQueue";
 import type { Inbox } from "@/api/types";
 
 const createTicket = vi.fn(async (data: unknown) => data);
@@ -19,12 +20,16 @@ vi.stubGlobal("PointerEvent", window.PointerEvent ?? class PointerEvent extends 
 
 const inboxes = [{ id: "i1", name: "Support" }] as Inbox[];
 
-async function renderWithContact() {
+function renderSheet(defaultInboxId?: string) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <NewTicketSheet open onClose={vi.fn()} inboxes={inboxes} />
+      <NewTicketSheet open onClose={vi.fn()} inboxes={inboxes} defaultInboxId={defaultInboxId} />
     </QueryClientProvider>,
   );
+}
+
+async function renderWithContact() {
+  renderSheet();
   const contactSelect = (await screen.findByText("Selecteer een contact")).closest("button") as HTMLButtonElement;
   fireEvent.click(contactSelect);
   const option = await screen.findByRole("option", { name: /Jan de Vries/ });
@@ -70,5 +75,12 @@ describe("NewTicketSheet", () => {
 
     expect(await screen.findByText("Vul een beschrijving in, dit wordt de tekst van de e-mail.")).toBeInTheDocument();
     expect(createTicket).not.toHaveBeenCalled();
+  });
+
+  it.each([MY_TICKETS_ID, ALL_INBOXES_ID])("kiest een echte inbox als het formulier opent vanuit het tabblad '%s'", async (tabId) => {
+    renderSheet(tabId);
+
+    expect(await screen.findByText("Support")).toBeInTheDocument();
+    expect(screen.queryByText(tabId)).not.toBeInTheDocument();
   });
 });
